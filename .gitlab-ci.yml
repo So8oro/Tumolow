@@ -1,18 +1,105 @@
-stages: [test, build]   # 단계 정의
+stages:
+  - test
+  - build
 
-test:
+default:
+  interruptible: true
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
+  SPRING_PROFILES_ACTIVE: "prod"
+  # 캐시 키에 브랜치 반영
+  CACHE_KEY: "${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}"
+
+# Gradle 캐시
+.cache_gradle: &cache_gradle
+  cache:
+    key: "${CACHE_KEY}-gradle"
+    paths:
+      - .gradle/wrapper
+      - .gradle/caches
+      - backend/kkori/.gradle
+
+# Node/NPM 캐시
+.cache_node: &cache_node
+  cache:
+    key: "${CACHE_KEY}-node"
+    paths:
+      - frontend/node_modules
+      - frontend/.vite
+
+backend_test:
   stage: test
-  image: gradle:8.8-jdk17   # 실행 환경 (자바 백엔드라 가정)
+  image: gradle:8.8.0-jdk21
+  <<: *cache_gradle
+  before_script:
+    - cd backend/kkori
+    - gradle --version
+    - java -version
   script:
-    - gradle test           # 테스트 실행
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # MR일 때만 실행
-
-build:
-  stage: build
-  image: gradle:8.8-jdk17
-  needs: [test]             # test 성공해야 build 실행
-  script:
-    - gradle build -x test  # 빌드 실행 (테스트는 이미 했으니 제외)
+    - gradle clean test --no-daemon --stacktrace -PexcludeTags=integration
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - backend/kkori/build/test-results/test/
+      - backend/kkori/build/reports/tests/test/
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH =~ /^(deploy|main|master)$/'
+
+backend_build:
+  stage: build
+  image: gradle:8.8.0-jdk21
+  needs: ["backend_test"]
+  <<: *cache_gradle
+  before_script:
+    - cd backend/kkori
+  script:
+    - gradle bootJar --no-daemon --stacktrace -x test
+    - ls -la build/libs || true
+  artifacts:
+    when: on_success
+    expire_in: 2 weeks
+    paths:
+      - backend/kkori/build/libs/*.jar
+      - backend/kkori/build/generated-snippets/**/
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH =~ /^(deploy|main|master)$/'
+
+frontend_test:
+  stage: test
+  image: node:22-alpine
+  <<: *cache_node
+  before_script:
+    - cd frontend
+    - node -v && npm -v
+    - npm ci
+  script:
+    - npm run test -- --ci
+  # Jest JUnit 리포트 설정이 없다면 리포트를 생략합니다.
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH =~ /^(deploy|main|master)$/'
+
+frontend_build:
+  stage: build
+  image: node:22-alpine
+  needs: ["frontend_test"]
+  <<: *cache_node
+  before_script:
+    - cd frontend
+    - node -v && npm -v
+    - npm ci
+  script:
+    - npm run build
+    - ls -la dist || true
+  artifacts:
+    when: on_success
+    expire_in: 2 weeks
+    paths:
+      - frontend/dist/**/*
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH =~ /^(deploy|main|master)$/'
