@@ -30,6 +30,8 @@ pipeline {
         KAKAO_CLIENT_SECRET = credentials('kakao-client-secret')
         KAKAO_REDIRECT_URL = "http://tumolow.store/oauth2/authorization/kakao/callback"
         KAKAO_TOKEN_URL = "http://kauth.kakao.com/oauth/token"
+        APP_FRONTEND_URL = "https://tumolow.store"
+        APP_CORS_ALLOWED_ORIGINS = "https://tumolow.store"
         
         // 배포 환경 설정
         SPRING_PROFILES_ACTIVE = "prod"
@@ -164,6 +166,8 @@ pipeline {
                               -e KAKAO_CLIENT_SECRET=${KAKAO_CLIENT_SECRET} \\
                               -e KAKAO_REDIRECT_URL=${KAKAO_REDIRECT_URL} \\
                               -e KAKAO_TOKEN_URL=${KAKAO_TOKEN_URL} \\
+                              -e APP_FRONTEND_URL=${APP_FRONTEND_URL} \\
+                              -e APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS} \\
                               -e TZ=Asia/Seoul \\
                               ${DOCKER_IMAGE}:${DOCKER_TAG}
                         """
