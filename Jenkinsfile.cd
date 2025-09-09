@@ -40,7 +40,7 @@ pipeline {
         FRONTEND_DIR = "frontend"
         CONTAINER_NAME = "tumolow-backend"
         SERVICE_PORT = "8081"
-        NGINX_DOC_ROOT = "/var/www/tumolow"
+        NGINX_DOC_ROOT = "${HOME}/tumolow"
         PUBLIC_HOST = "http://tumolow.store"
     }
 
@@ -207,9 +207,10 @@ pipeline {
                           mkdir -p ${NGINX_DOC_ROOT}/frontend
                           
                           if [ -f "frontend-dist.tar.gz" ]; then
-                            tar -xzf frontend-dist.tar.gz -C ${NGINX_DOC_ROOT}/
+                            # dist/ 상위 폴더를 제거하고 HOME 경로 하위로 직접 전개
+                            tar -xzf frontend-dist.tar.gz -C ${NGINX_DOC_ROOT}/frontend --strip-components=1
                             echo "✅ Frontend files extracted successfully"
-                            chown -R 1000:1000 ${NGINX_DOC_ROOT}/frontend 2>/dev/null || true
+                            chown -R $(id -u):$(id -g) ${NGINX_DOC_ROOT}/frontend 2>/dev/null || true
                             chmod -R 755 ${NGINX_DOC_ROOT}/frontend
                             echo "Deployment status:"
                             ls -la ${NGINX_DOC_ROOT}/frontend/
