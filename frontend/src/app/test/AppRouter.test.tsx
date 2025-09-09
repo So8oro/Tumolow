@@ -21,4 +21,8 @@ describe('AppRouter', () => {
       });
     });
   });
+
+  test("일부러 무조건 틀리는 테스트 작성", () => {
+    expect(true).toBe(false);
+  });
 });
