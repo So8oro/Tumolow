@@ -21,8 +21,8 @@ pipeline {
 
     stages {
         stage('🔧 Prepare Environment') {
-            steps { updateGitlabCommitStatus name: 'pipeline', state: 'pending' }
             steps {
+                updateGitlabCommitStatus name: 'pipeline', state: 'pending'
                 echo '🔧 Preparing build environment...'
                 script {
                     def nodeJS = tool name: 'NodeJS-22', type: 'jenkins.plugins.nodejs.tools.NodeJSInstallation'
