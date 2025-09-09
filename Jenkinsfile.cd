@@ -40,8 +40,8 @@ pipeline {
         FRONTEND_DIR = "frontend"
         CONTAINER_NAME = "tumolow-backend"
         SERVICE_PORT = "8081"
-        NGINX_DOC_ROOT = "${HOME}/tumolow"
-        PUBLIC_HOST = "http://tumolow.store"
+        NGINX_DOC_ROOT = "${HOME}/jenkins/tumolow"
+        PUBLIC_HOST = "https://tumolow.store"
     }
 
     stages {
@@ -187,9 +187,9 @@ pipeline {
             }
         }
 
-        stage('�� Deploy Frontend to Nginx') {
+        stage('🌐 Deploy Frontend to Nginx') {
             steps {
-                echo '�� Deploying frontend to Nginx...'
+                echo '🌐 Deploying frontend to Nginx...'
                 script {
                     try {
                         sh '''
