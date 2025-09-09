@@ -33,4 +33,8 @@ describe('AppRouter', () => {
   test('일부러 무조건 틀리는 테스트 작성3', () => {
     expect(true).toBe(false);
   });
+
+  test('일부러 무조건 틀리는 테스트 작성4', () => {
+    expect(true).toBe(false);
+  });
 });
