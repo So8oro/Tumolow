@@ -193,22 +193,35 @@ pipeline {
                 script {
                     try {
                         sh '''
-                            echo "Creating deployment package..."
-                             tar -czf frontend-dist.tar.gz -C ${FRONTEND_DIR} dist/
+                        set -e
 
-                            echo "Copying files to Nginx directory..."
-                            sudo mkdir -p ${NGINX_DOC_ROOT}/frontend
-                            sudo tar -xzf frontend-dist.tar.gz -C ${NGINX_DOC_ROOT}/frontend --strip-components=1
-                            sudo chown -R jenkins:jenkins ${NGINX_DOC_ROOT}/frontend
-                            sudo chmod -R 755 ${NGINX_DOC_ROOT}/frontend
-                            ls -la ${NGINX_DOC_ROOT}/frontend/
+                        echo "Creating deployment package..."
+                        tar -czf frontend-dist.tar.gz -C ${FRONTEND_DIR} dist/
 
-                            echo "Testing & reloading Nginx..."
-                            sudo /usr/sbin/nginx -t
-                            sudo /usr/bin/systemctl reload nginx
+                        DOC_ROOT="/var/lib/jenkins/tumolow"   # 절대경로 고정! ${HOME} 쓰지 말기
+                        echo "Copying files to Nginx directory..."
+                        mkdir -p "$DOC_ROOT/frontend"
 
-                            rm -f frontend-dist.tar.gz
-                          echo "✅ Frontend deployed successfully"
+                        if [ -f "frontend-dist.tar.gz" ]; then
+                            tar -xzf frontend-dist.tar.gz -C "$DOC_ROOT/frontend" --strip-components=1
+                            echo "✅ Frontend files extracted successfully"
+                            # jenkins 소유 디렉토리라 chown/chmod 필요 없음 (필요하면 아래 주석 해제)
+                            # chown -R $(id -u):$(id -g) "$DOC_ROOT/frontend"
+                            # chmod -R 755 "$DOC_ROOT/frontend"
+                            echo "Deployment status:"
+                            ls -la "$DOC_ROOT/frontend/"
+                        else
+                            echo "❌ Frontend tar file not found"
+                            exit 1
+                        fi
+
+                        echo "Testing & reloading Nginx (sudo only for nginx)..."
+                        sudo /usr/sbin/nginx -t
+                        sudo /usr/bin/systemctl reload nginx
+                        echo "✅ Nginx reloaded successfully"
+
+                        rm -f frontend-dist.tar.gz
+                        echo "✅ Frontend deployed successfully"
                         '''
                     } catch (Exception e) {
                         error "❌ Frontend deployment failed: ${e.getMessage()}"
