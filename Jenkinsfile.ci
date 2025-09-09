@@ -21,6 +21,7 @@ pipeline {
 
     stages {
         stage('🔧 Prepare Environment') {
+            steps { updateGitlabCommitStatus name: 'pipeline', state: 'pending' }
             steps {
                 echo '🔧 Preparing build environment...'
                 script {
@@ -155,6 +156,7 @@ pipeline {
 
     post {
         success {
+            updateGitlabCommitStatus name: 'pipeline', state: 'success'
             echo """
             ✅ ==============================
                 CI PIPELINE SUCCESSFUL!
@@ -169,8 +171,10 @@ pipeline {
 
             ==============================
             """
+            
         }
         failure {
+            updateGitlabCommitStatus name: 'pipeline', state: 'failed'
             echo """
             ❌ ==============================
                 CI PIPELINE FAILED!
