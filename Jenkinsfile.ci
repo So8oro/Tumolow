@@ -38,7 +38,7 @@ pipeline {
             }
         }
 
-        stage('�� Frontend Test') {
+        stage('🧪 Frontend Test') {
             steps {
                 echo '🧪 Running frontend tests...'
                 dir("${FRONTEND_DIR}") {
@@ -138,9 +138,9 @@ pipeline {
         //     }
         // }
 
-        stage('�� Backend Build') {
+        stage('🏥 Backend Build') {
             steps {
-                echo '�� Building backend JAR...'
+                echo '🏥 Building backend JAR...'
                 dir("${BACKEND_DIR}") {
                     sh '''
                         ./gradlew bootJar --no-daemon --stacktrace -x test
