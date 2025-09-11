@@ -3,10 +3,7 @@ import {
   Clock,
   TrendingUp,
   User,
-  X,
   Plus,
-  ChevronLeft,
-  ChevronRight,
   Trophy,
   Home,
   MessageCircle,
@@ -15,8 +12,9 @@ import {
 } from 'lucide-react';
 
 export type SidebarButtonProps = {
-  text: string;
-  icon: LucideIcon;
+  text?: string;
+  ICON: LucideIcon;
+  label: string;
   onClick: () => void;
 };
 
