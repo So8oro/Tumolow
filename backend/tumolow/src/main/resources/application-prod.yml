@@ -52,6 +52,10 @@ gms:
   whisper-url: ${GMS_WHISPER_URL:https://gms.ssafy.io/gmsapi/api.openai.com/v1/audio/transcriptions}
   gpt-url: ${GMS_GPT_URL:https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions}
 
+dbsecurity:
+  appkey: ${DBSECURITY_APPKEY}
+  appsecretkey: ${DBSECURITY_APPSECRETKEY}
+
 # Actuator 설정 (헬스체크용)
 management:
   endpoints:
