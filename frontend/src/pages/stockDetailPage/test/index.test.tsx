@@ -1,0 +1,12 @@
+import { render, screen } from '@testing-library/react';
+import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
+import StockDetailPage from '@/pages/stockDetailPage/page/index';
+
+describe('StockDetailPage', () => {
+  test('StockDetailPage가 렌더링 된다', () => {
+    render(<MemoryRouterWrapped component={<StockDetailPage />} />);
+    expect(
+      screen.getByRole('main', { name: '주식 상세 페이지' }),
+    ).toBeInTheDocument();
+  });
+});
