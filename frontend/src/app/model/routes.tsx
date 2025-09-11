@@ -15,8 +15,8 @@ const mainLayoutRoutes: readonly Route[] = [
   { path: '/', element: <HomePage />, label: 'home-page' },
   { path: '/login', element: <LoginPage />, label: 'login-page' },
   {
-    path: '/stockDetail/:stockId',
-    element: <StockDetailPage stockId={':stockId'} />,
+    path: '/stockDetail/:stockCode',
+    element: <StockDetailPage />,
     label: 'stock-detail-page',
   },
 ];
