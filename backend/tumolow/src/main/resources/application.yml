@@ -1,0 +1,46 @@
+# Spring Boot 공통 설정
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  
+  # 로컬/개발 환경별 설정 파일 import
+  config:
+    import: 
+      - optional:classpath:application-local.yml
+      - optional:classpath:application-prod.yml
+
+  # 기본 JPA 설정
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
+        default_batch_fetch_size: 100
+    open-in-view: false
+
+  # WebSocket 설정
+  websocket:
+    message-size-limit: 64KB
+    send-buffer-size-limit: 512KB
+
+  # HTTP 설정
+  mvc:
+    format:
+      date: yyyy-MM-dd
+      date-time: yyyy-MM-dd HH:mm:ss
+      time: HH:mm:ss
+
+# 기본 서버 설정
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# 기본 로깅 설정
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
