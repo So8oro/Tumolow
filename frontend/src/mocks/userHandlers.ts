@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw';
-
-const BASE_URL = process.env.API_URL || 'http://localhost:8080';
+import { BASE_URL } from '@mocks/constants';
 
 export const userHandlers = [
   http.get(`${BASE_URL}/api/users/me`, async () => {
