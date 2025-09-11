@@ -1,10 +1,46 @@
+version: "3.8"
+
 services:
-  backend:
-    image: yooyoonji/tumolow-backend:latest
-    container_name: tumolow-backend
+  grafana:
+    image: grafana/grafana
     ports:
-      - "8080:8080"
+      - 3000:3000
+    volumes:
+      - ./grafana-provisioning:/etc/grafana/provisioning
+      - ./grafana-dashboard:/dashboard
+    depends_on:
+      - prometheus
+    networks:
+      - app-network
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - 9090:9090
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - --web.enable-remote-write-receiver
+      - --enable-feature=native-histograms
+      - --config.file=/etc/prometheus/prometheus.yml
+    networks:
+      - app-network
+
+  k6:
+    image: grafana/k6:latest
+    volumes:
+      - ./k6-scripts:/scripts
+    command: run -o experimental-prometheus-rw /scripts/1-polling-500users.js
     environment:
-      SPRING_DATASOURCE_URL: jdbc:h2:tcp://host.docker.internal/~/tumolow
-      SPRING_DATASOURCE_USERNAME: sa
-      SPRING_DATASOURCE_PASSWORD:
+      - K6_PROMETHEUS_RW_SERVER_URL=http://prometheus:9090/api/v1/write
+      - K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM=false
+      - K6_PROMETHEUS_RW_PUSH_INTERVAL=1s
+      - K6_PROMETHEUS_RW_EXPORT_DEFAULT=true
+    depends_on:
+      - prometheus
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

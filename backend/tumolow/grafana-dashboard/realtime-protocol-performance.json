@@ -1,0 +1,266 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Real-time Protocol Performance Comparison",
+    "tags": ["k6", "performance", "real-time", "protocols"],
+    "style": "dark",
+    "timezone": "browser",
+    "refresh": "5s",
+    "time": {
+      "from": "now-30m",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "사용자 수 증가에 따른 Throughput 변화",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "rate(k6_http_reqs_total[5m])",
+            "legendFormat": "Requests/sec",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 50},
+                {"color": "red", "value": 100}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "사용자 수 증가에 따른 Latency 변화 (P95)",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, k6_http_req_duration_seconds_bucket)",
+            "legendFormat": "HTTP P95 Latency",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.95, polling_latency_bucket)",
+            "legendFormat": "Polling P95 Latency",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth"
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Error Rate 변화 곡선",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(k6_http_req_failed_total[5m])",
+            "legendFormat": "HTTP Error Rate",
+            "refId": "A"
+          },
+          {
+            "expr": "error_rate",
+            "legendFormat": "Custom Error Rate",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 20
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Message Overhead - Bytes Sent/Received",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "rate(bytes_sent_total[5m])",
+            "legendFormat": "Bytes Sent/sec",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(bytes_received_total[5m])",
+            "legendFormat": "Bytes Received/sec",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "Bps",
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "현재 동시 사용자 수 (VUs)",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 12, "y": 16},
+        "targets": [
+          {
+            "expr": "k6_vus",
+            "legendFormat": "Active VUs",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 100},
+                {"color": "red", "value": 300}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "평균 메시지 크기",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 16},
+        "targets": [
+          {
+            "expr": "avg(message_overhead)",
+            "legendFormat": "Avg Message Size",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "메시지 전송 주기에 따른 성능 비교",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 24},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(k6_http_req_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95 Response Time",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(k6_http_reqs_total[5m])",
+            "legendFormat": "Request Rate",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth"
+            }
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "Protocol Comparison - Throughput",
+        "type": "barchart",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 32},
+        "targets": [
+          {
+            "expr": "avg(rate(k6_http_reqs_total{scenario=~\".*polling.*\"}[5m]))",
+            "legendFormat": "Polling",
+            "refId": "A"
+          },
+          {
+            "expr": "avg(rate(k6_http_reqs_total{scenario=~\".*longpolling.*\"}[5m]))",
+            "legendFormat": "Long Polling", 
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          }
+        }
+      },
+      {
+        "id": 9,
+        "title": "Protocol Comparison - Latency",
+        "type": "barchart",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 32},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, polling_latency_bucket)",
+            "legendFormat": "Polling P95",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.95, long_polling_latency_bucket)", 
+            "legendFormat": "Long Polling P95",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms"
+          }
+        }
+      },
+      {
+        "id": 10,
+        "title": "실시간 연결 상태 (SSE/WebSocket)",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 40},
+        "targets": [
+          {
+            "expr": "active_sse_connections",
+            "legendFormat": "Active SSE Connections",
+            "refId": "A"
+          },
+          {
+            "expr": "active_websocket_connections",
+            "legendFormat": "Active WebSocket Connections", 
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 20
+            }
+          }
+        }
+      }
+    ],
+    "version": 1,
+    "editable": true
+  }
+}

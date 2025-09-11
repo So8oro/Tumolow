@@ -1,0 +1,23 @@
+apiVersion: 1
+
+providers:
+  - name: "k6 Stress Test"
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    options:
+      path: /dashboard/k6.json
+      foldersFromFilesStructure: true
+      
+  - name: "Real-time Protocol Performance"
+    orgId: 1
+    folder: "Performance Tests"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /dashboard/realtime-protocol-performance.json
+      foldersFromFilesStructure: false
