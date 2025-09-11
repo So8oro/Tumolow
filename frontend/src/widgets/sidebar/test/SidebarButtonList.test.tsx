@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import SidebarButtonList from '../ui/SidebarButtonList';
 import { SIDEBAR_CONTENTS } from '../model/constants';
+import useSidebarStore from '../model/useSidebarStore';
 
 describe('사이드바 버튼 리스트', () => {
   beforeEach(() => {
@@ -11,10 +12,30 @@ describe('사이드바 버튼 리스트', () => {
     expect(screen.getByLabelText('사이드바 버튼 리스트')).toBeInTheDocument();
   });
 
+  test('사이드바가 열려있으면 접기 버튼이 랜더링된다.', () => {
+    act(() => {
+      useSidebarStore.setState({ isOpen: true });
+    });
+
+    expect(
+      screen.getByRole('button', { name: '사이드바 접기' }),
+    ).toBeInTheDocument();
+  });
+
+  test('사이드바가 닫혀있으면 펼치기 버튼이 랜더링된다.', () => {
+    act(() => {
+      useSidebarStore.setState({ isOpen: false });
+    });
+
+    expect(
+      screen.getByRole('button', { name: '사이드바 펼치기' }),
+    ).toBeInTheDocument();
+  });
+
   test('사이드바 버튼 리스트에 버튼이 랜더링된다.', () => {
     SIDEBAR_CONTENTS.forEach(content => {
       expect(
-        screen.getByRole('button', { name: content.text }),
+        screen.getByRole('button', { name: content.label }),
       ).toBeInTheDocument();
     });
   });
