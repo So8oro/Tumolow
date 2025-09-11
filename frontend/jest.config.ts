@@ -13,6 +13,7 @@ export default {
     '@shared/*': '<rootDir>/src/shared/*',
     '@widgets/*': '<rootDir>/src/widgets/*',
     '@assets/*': '<rootDir>/src/assets/*',
+    '@mocks/*': '<rootDir>/src/mocks/*',
     '\\.(png|jpg|jpeg|gif|svg|webp)$': '<rootDir>/__mocks__/fileMock.ts',
   },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
