@@ -1,6 +1,10 @@
 function StockMetadataSkeleton() {
   return (
-    <div className="mb-4 flex items-center justify-between">
+    <div
+      aria-label="주식 메타데이터 스켈레톤"
+      className="mb-4 flex items-center justify-between"
+      aria-hidden="true"
+    >
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <div className="h-12 w-12 animate-pulse rounded-md bg-gray-200" />
