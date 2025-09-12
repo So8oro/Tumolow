@@ -1,34 +1,34 @@
 import { create } from 'zustand';
 interface SidebarState {
-  selectedItem: string;
-  lastSelectedItem: string;
+  sidebarState: string;
+  lastSidebarState: string;
 }
 interface SidebarAction {
-  changeSelectedItem: (selectedItem: string) => void;
-  toggleSelectedItem: () => void;
+  changeSidebarState: (sidebarState: string) => void;
+  toggleSidebarState: () => void;
 }
 
 const initialState: SidebarState = {
-  selectedItem: 'closed',
-  lastSelectedItem: 'my-investment-page',
+  sidebarState: 'closed',
+  lastSidebarState: 'my-investment-page',
 };
 
 const useSidebarStore = create<SidebarState & SidebarAction>()((set, get) => ({
   ...initialState,
-  changeSelectedItem: (selectedItem: string) => {
-    if (selectedItem === get().selectedItem) {
-      set({ lastSelectedItem: get().selectedItem });
-      set({ selectedItem: 'closed' });
+  changeSidebarState: (sidebarState: string) => {
+    if (sidebarState === get().sidebarState) {
+      set({ lastSidebarState: get().sidebarState });
+      set({ sidebarState: 'closed' });
     } else {
-      set({ selectedItem: selectedItem });
+      set({ sidebarState: sidebarState });
     }
   },
-  toggleSelectedItem: () => {
-    if (get().selectedItem === 'closed') {
-      set({ selectedItem: get().lastSelectedItem });
+  toggleSidebarState: () => {
+    if (get().sidebarState === 'closed') {
+      set({ sidebarState: get().lastSidebarState });
     } else {
-      set({ lastSelectedItem: get().selectedItem });
-      set({ selectedItem: 'closed' });
+      set({ lastSidebarState: get().sidebarState });
+      set({ sidebarState: 'closed' });
     }
   },
 }));

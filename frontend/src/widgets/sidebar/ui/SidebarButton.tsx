@@ -19,7 +19,7 @@ function SidebarButton({
   const { Icon, text, onClick, label } = sidebarButtonProps;
 
   const isActive = useSidebarStore(
-    s => s.selectedItem === sidebarButtonProps.label,
+    s => s.sidebarState === sidebarButtonProps.label,
   );
   return (
     <button

@@ -6,6 +6,7 @@ import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 describe('사이드바 버튼 리스트', () => {
   beforeEach(() => {
     render(<SidebarButtonList items={SIDEBAR_CONTENTS} />);
+    useSidebarStore.setState({ sidebarState: 'closed' });
   });
 
   test('사이드바 버튼 리스트가 랜더링된다.', () => {
@@ -14,7 +15,7 @@ describe('사이드바 버튼 리스트', () => {
 
   test('사이드바가 열려있으면 접기 버튼이 랜더링된다.', () => {
     act(() => {
-      useSidebarStore.getState().toggleSelectedItem();
+      useSidebarStore.getState().toggleSidebarState();
     });
 
     expect(
@@ -23,10 +24,6 @@ describe('사이드바 버튼 리스트', () => {
   });
 
   test('사이드바가 닫혀있으면 펼치기 버튼이 랜더링된다.', () => {
-    act(() => {
-      useSidebarStore.getState().toggleSelectedItem();
-    });
-
     expect(
       screen.getByRole('button', { name: '사이드바 펼치기' }),
     ).toBeInTheDocument();

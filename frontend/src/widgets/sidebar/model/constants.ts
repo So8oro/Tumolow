@@ -21,7 +21,7 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     Icon: Wallet,
     label: 'my-investment-page',
     onClick: () => {
-      useSidebarStore.getState().changeSelectedItem('my-investment-page');
+      useSidebarStore.getState().changeSidebarState('my-investment-page');
     },
   },
   {
@@ -29,7 +29,7 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     Icon: Heart,
     label: 'interest-page',
     onClick: () => {
-      useSidebarStore.getState().changeSelectedItem('interest-page');
+      useSidebarStore.getState().changeSidebarState('interest-page');
     },
   },
   {
@@ -37,7 +37,7 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     Icon: Clock,
     label: 'recent-page',
     onClick: () => {
-      useSidebarStore.getState().changeSelectedItem('recent-page');
+      useSidebarStore.getState().changeSidebarState('recent-page');
     },
   },
   {
@@ -45,7 +45,7 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     Icon: TrendingUp,
     label: 'real-time-page',
     onClick: () => {
-      useSidebarStore.getState().changeSelectedItem('real-time-page');
+      useSidebarStore.getState().changeSidebarState('real-time-page');
     },
   },
   {
@@ -53,7 +53,7 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     Icon: MessageCircle,
     label: 'chat-page',
     onClick: () => {
-      useSidebarStore.getState().changeSelectedItem('chat-page');
+      useSidebarStore.getState().changeSidebarState('chat-page');
     },
   },
 ];
