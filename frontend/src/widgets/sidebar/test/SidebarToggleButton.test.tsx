@@ -1,19 +1,20 @@
-jest.mock('../model');
-import { fireEvent, render, screen } from '@testing-library/react';
-import SidebarToggleButton from '../ui/SidebarToggleButton';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import SidebarToggleButton from '@/widgets/sidebar/ui/SidebarToggleButton';
+import * as storeModule from '@/widgets/sidebar/model/useSidebarStore';
 
-import { toggleSidebar } from '../model';
-const mockToggleSidebar = toggleSidebar as jest.Mock;
+const spy = jest.spyOn(storeModule.default.getState(), 'toggleIsOpen');
 
 describe('SidebarToggleButton', () => {
-  test('SidebarToggleButton이 렌더링된다.', () => {
+  beforeEach(() => {
+    storeModule.default.setState({ isOpen: false });
     render(<SidebarToggleButton />);
+  });
+  test('SidebarToggleButton이 렌더링된다.', () => {
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
-
-  test('SidebarToggleButton을 클릭하면 해당 함수가 호출된다.', () => {
-    render(<SidebarToggleButton />);
-    fireEvent.click(screen.getByRole('button'));
-    expect(mockToggleSidebar).toHaveBeenCalled();
+  test('SidebarToggleButton을 클릭하면 해당 함수가 호출된다.', async () => {
+    await userEvent.click(screen.getByRole('button'));
+    expect(spy).toHaveBeenCalled();
   });
 });
