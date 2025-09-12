@@ -1,4 +1,7 @@
-import { getStockMetadata } from '@/entities/stock/model/requests';
+import {
+  getStockMetadata,
+  getStockInitialCandle,
+} from '@/entities/stock/model/requests';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 const useStockMetadata = (stockCode: string) => {
@@ -9,4 +12,12 @@ const useStockMetadata = (stockCode: string) => {
   return { data, error };
 };
 
-export { useStockMetadata };
+const useStockInitialCandle = (stockCode: string) => {
+  const { data, error } = useSuspenseQuery({
+    queryKey: ['stockInitialCandle', stockCode],
+    queryFn: () => getStockInitialCandle(stockCode),
+  });
+  return { data, error };
+};
+
+export { useStockMetadata, useStockInitialCandle };

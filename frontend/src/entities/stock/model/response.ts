@@ -6,4 +6,16 @@ interface getStockMetadataResponse {
   changeRate: number;
 }
 
-export type { getStockMetadataResponse };
+interface getStockInitialCandleResponse {
+  Out: {
+    baseTime: string;
+    stockCode: string;
+    volume: number;
+    low: number;
+    open: number;
+    close: number;
+    high: number;
+  };
+}
+
+export type { getStockMetadataResponse, getStockInitialCandleResponse };

@@ -1,0 +1,2702 @@
+[
+  {
+    "baseTime": 1757602800000,
+    "stockCode": "A005930",
+    "volume": 40166507,
+    "low": 73100,
+    "open": 73400,
+    "close": 75400,
+    "high": 75600
+  },
+  {
+    "baseTime": 1757516400000,
+    "stockCode": "A005930",
+    "volume": 28252901,
+    "low": 72000,
+    "open": 72700,
+    "close": 73000,
+    "high": 73600
+  },
+  {
+    "baseTime": 1757430000000,
+    "stockCode": "A005930",
+    "volume": 28740923,
+    "low": 71400,
+    "open": 71500,
+    "close": 72500,
+    "high": 72800
+  },
+  {
+    "baseTime": 1757343600000,
+    "stockCode": "A005930",
+    "volume": 19646533,
+    "low": 70000,
+    "open": 70200,
+    "close": 71400,
+    "high": 71500
+  },
+  {
+    "baseTime": 1757257200000,
+    "stockCode": "A005930",
+    "volume": 11896543,
+    "low": 69300,
+    "open": 69500,
+    "close": 70100,
+    "high": 70500
+  },
+  {
+    "baseTime": 1756998000000,
+    "stockCode": "A005930",
+    "volume": 14162993,
+    "low": 69500,
+    "open": 70300,
+    "close": 69600,
+    "high": 70600
+  },
+  {
+    "baseTime": 1756911600000,
+    "stockCode": "A005930",
+    "volume": 14404805,
+    "low": 69300,
+    "open": 69800,
+    "close": 70000,
+    "high": 70100
+  },
+  {
+    "baseTime": 1756825200000,
+    "stockCode": "A005930",
+    "volume": 12802437,
+    "low": 68500,
+    "open": 68800,
+    "close": 69900,
+    "high": 69900
+  },
+  {
+    "baseTime": 1756738800000,
+    "stockCode": "A005930",
+    "volume": 14470182,
+    "low": 67500,
+    "open": 67600,
+    "close": 68800,
+    "high": 69500
+  },
+  {
+    "baseTime": 1756652400000,
+    "stockCode": "A005930",
+    "volume": 19791580,
+    "low": 67500,
+    "open": 69600,
+    "close": 67800,
+    "high": 69600
+  },
+  {
+    "baseTime": 1756393200000,
+    "stockCode": "A005930",
+    "volume": 14607568,
+    "low": 69700,
+    "open": 69800,
+    "close": 69800,
+    "high": 70500
+  },
+  {
+    "baseTime": 1756306800000,
+    "stockCode": "A005930",
+    "volume": 15324193,
+    "low": 69600,
+    "open": 70500,
+    "close": 69800,
+    "high": 70500
+  },
+  {
+    "baseTime": 1756220400000,
+    "stockCode": "A005930",
+    "volume": 13646135,
+    "low": 69800,
+    "open": 70600,
+    "close": 70700,
+    "high": 70900
+  },
+  {
+    "baseTime": 1756134000000,
+    "stockCode": "A005930",
+    "volume": 18660805,
+    "low": 70300,
+    "open": 71600,
+    "close": 70500,
+    "high": 71600
+  },
+  {
+    "baseTime": 1756047600000,
+    "stockCode": "A005930",
+    "volume": 14829230,
+    "low": 71000,
+    "open": 72100,
+    "close": 71300,
+    "high": 72600
+  },
+  {
+    "baseTime": 1755788400000,
+    "stockCode": "A005930",
+    "volume": 12559409,
+    "low": 70600,
+    "open": 70800,
+    "close": 71300,
+    "high": 71800
+  },
+  {
+    "baseTime": 1755702000000,
+    "stockCode": "A005930",
+    "volume": 25896064,
+    "low": 70600,
+    "open": 71400,
+    "close": 70900,
+    "high": 71900
+  },
+  {
+    "baseTime": 1755615600000,
+    "stockCode": "A005930",
+    "volume": 27887770,
+    "low": 68700,
+    "open": 69600,
+    "close": 71200,
+    "high": 71800
+  },
+  {
+    "baseTime": 1755529200000,
+    "stockCode": "A005930",
+    "volume": 13841868,
+    "low": 69700,
+    "open": 70000,
+    "close": 70100,
+    "high": 70700
+  },
+  {
+    "baseTime": 1755442800000,
+    "stockCode": "A005930",
+    "volume": 18699957,
+    "low": 70000,
+    "open": 71100,
+    "close": 70200,
+    "high": 71700
+  },
+  {
+    "baseTime": 1755097200000,
+    "stockCode": "A005930",
+    "volume": 14968595,
+    "low": 71200,
+    "open": 72100,
+    "close": 71700,
+    "high": 72100
+  },
+  {
+    "baseTime": 1755010800000,
+    "stockCode": "A005930",
+    "volume": 17251574,
+    "low": 71400,
+    "open": 72200,
+    "close": 71800,
+    "high": 72500
+  },
+  {
+    "baseTime": 1754924400000,
+    "stockCode": "A005930",
+    "volume": 22894016,
+    "low": 71000,
+    "open": 71100,
+    "close": 71400,
+    "high": 72400
+  },
+  {
+    "baseTime": 1754838000000,
+    "stockCode": "A005930",
+    "volume": 17278081,
+    "low": 70800,
+    "open": 72600,
+    "close": 71000,
+    "high": 72600
+  },
+  {
+    "baseTime": 1754578800000,
+    "stockCode": "A005930",
+    "volume": 32899992,
+    "low": 70100,
+    "open": 70500,
+    "close": 71800,
+    "high": 72400
+  },
+  {
+    "baseTime": 1754492400000,
+    "stockCode": "A005930",
+    "volume": 25047221,
+    "low": 69700,
+    "open": 70000,
+    "close": 70600,
+    "high": 71800
+  },
+  {
+    "baseTime": 1754406000000,
+    "stockCode": "A005930",
+    "volume": 18320292,
+    "low": 68300,
+    "open": 69900,
+    "close": 68900,
+    "high": 69900
+  },
+  {
+    "baseTime": 1754319600000,
+    "stockCode": "A005930",
+    "volume": 20952747,
+    "low": 69700,
+    "open": 70200,
+    "close": 69900,
+    "high": 71500
+  },
+  {
+    "baseTime": 1754233200000,
+    "stockCode": "A005930",
+    "volume": 21658475,
+    "low": 68700,
+    "open": 69000,
+    "close": 69900,
+    "high": 70200
+  },
+  {
+    "baseTime": 1753974000000,
+    "stockCode": "A005930",
+    "volume": 38305292,
+    "low": 68800,
+    "open": 71000,
+    "close": 69000,
+    "high": 72000
+  },
+  {
+    "baseTime": 1753887600000,
+    "stockCode": "A005930",
+    "volume": 41657737,
+    "low": 71000,
+    "open": 73300,
+    "close": 71100,
+    "high": 74400
+  },
+  {
+    "baseTime": 1753801200000,
+    "stockCode": "A005930",
+    "volume": 53270840,
+    "low": 70000,
+    "open": 70300,
+    "close": 72600,
+    "high": 73700
+  },
+  {
+    "baseTime": 1753714800000,
+    "stockCode": "A005930",
+    "volume": 44895307,
+    "low": 68700,
+    "open": 70500,
+    "close": 70600,
+    "high": 71600
+  },
+  {
+    "baseTime": 1753628400000,
+    "stockCode": "A005930",
+    "volume": 58465482,
+    "low": 65600,
+    "open": 65700,
+    "close": 70300,
+    "high": 70400
+  },
+  {
+    "baseTime": 1753369200000,
+    "stockCode": "A005930",
+    "volume": 11257857,
+    "low": 65500,
+    "open": 66000,
+    "close": 65900,
+    "high": 66300
+  },
+  {
+    "baseTime": 1753282800000,
+    "stockCode": "A005930",
+    "volume": 18311856,
+    "low": 65900,
+    "open": 66200,
+    "close": 66000,
+    "high": 66800
+  },
+  {
+    "baseTime": 1753196400000,
+    "stockCode": "A005930",
+    "volume": 22768297,
+    "low": 64900,
+    "open": 65100,
+    "close": 66200,
+    "high": 66500
+  },
+  {
+    "baseTime": 1753110000000,
+    "stockCode": "A005930",
+    "volume": 31732490,
+    "low": 65600,
+    "open": 67800,
+    "close": 65900,
+    "high": 68500
+  },
+  {
+    "baseTime": 1753023600000,
+    "stockCode": "A005930",
+    "volume": 25542553,
+    "low": 66700,
+    "open": 67000,
+    "close": 68000,
+    "high": 68800
+  },
+  {
+    "baseTime": 1752764400000,
+    "stockCode": "A005930",
+    "volume": 34616269,
+    "low": 66300,
+    "open": 66700,
+    "close": 66900,
+    "high": 67800
+  },
+  {
+    "baseTime": 1752678000000,
+    "stockCode": "A005930",
+    "volume": 57235338,
+    "low": 64300,
+    "open": 64700,
+    "close": 66700,
+    "high": 66800
+  },
+  {
+    "baseTime": 1752591600000,
+    "stockCode": "A005930",
+    "volume": 32496567,
+    "low": 63100,
+    "open": 63700,
+    "close": 64600,
+    "high": 64700
+  },
+  {
+    "baseTime": 1752505200000,
+    "stockCode": "A005930",
+    "volume": 25427730,
+    "low": 62000,
+    "open": 62300,
+    "close": 63700,
+    "high": 63800
+  },
+  {
+    "baseTime": 1752418800000,
+    "stockCode": "A005930",
+    "volume": 17804943,
+    "low": 61800,
+    "open": 62500,
+    "close": 62400,
+    "high": 62800
+  },
+  {
+    "baseTime": 1752159600000,
+    "stockCode": "A005930",
+    "volume": 27983240,
+    "low": 61100,
+    "open": 61400,
+    "close": 62400,
+    "high": 62800
+  },
+  {
+    "baseTime": 1752073200000,
+    "stockCode": "A005930",
+    "volume": 19713011,
+    "low": 60400,
+    "open": 60900,
+    "close": 61200,
+    "high": 61200
+  },
+  {
+    "baseTime": 1751986800000,
+    "stockCode": "A005930",
+    "volume": 24011672,
+    "low": 60200,
+    "open": 61800,
+    "close": 60600,
+    "high": 61900
+  },
+  {
+    "baseTime": 1751900400000,
+    "stockCode": "A005930",
+    "volume": 30885395,
+    "low": 60100,
+    "open": 61500,
+    "close": 61600,
+    "high": 62400
+  },
+  {
+    "baseTime": 1751814000000,
+    "stockCode": "A005930",
+    "volume": 24978150,
+    "low": 61700,
+    "open": 63000,
+    "close": 62000,
+    "high": 63500
+  },
+  {
+    "baseTime": 1751554800000,
+    "stockCode": "A005930",
+    "volume": 38743103,
+    "low": 63000,
+    "open": 64200,
+    "close": 63200,
+    "high": 65000
+  },
+  {
+    "baseTime": 1751468400000,
+    "stockCode": "A005930",
+    "volume": 51201397,
+    "low": 60800,
+    "open": 61000,
+    "close": 64100,
+    "high": 64100
+  },
+  {
+    "baseTime": 1751382000000,
+    "stockCode": "A005930",
+    "volume": 20048107,
+    "low": 59800,
+    "open": 60600,
+    "close": 60700,
+    "high": 60900
+  },
+  {
+    "baseTime": 1751295600000,
+    "stockCode": "A005930",
+    "volume": 19977719,
+    "low": 59900,
+    "open": 59900,
+    "close": 60600,
+    "high": 61100
+  },
+  {
+    "baseTime": 1751209200000,
+    "stockCode": "A005930",
+    "volume": 23076134,
+    "low": 59800,
+    "open": 61500,
+    "close": 60100,
+    "high": 61500
+  },
+  {
+    "baseTime": 1750950000000,
+    "stockCode": "A005930",
+    "volume": 25560423,
+    "low": 60000,
+    "open": 60600,
+    "close": 60800,
+    "high": 61600
+  },
+  {
+    "baseTime": 1750863600000,
+    "stockCode": "A005930",
+    "volume": 29043557,
+    "low": 59900,
+    "open": 61500,
+    "close": 60300,
+    "high": 62100
+  },
+  {
+    "baseTime": 1750777200000,
+    "stockCode": "A005930",
+    "volume": 37190882,
+    "low": 60300,
+    "open": 60800,
+    "close": 61300,
+    "high": 61600
+  },
+  {
+    "baseTime": 1750690800000,
+    "stockCode": "A005930",
+    "volume": 37090008,
+    "low": 58500,
+    "open": 58500,
+    "close": 60500,
+    "high": 60600
+  },
+  {
+    "baseTime": 1750604400000,
+    "stockCode": "A005930",
+    "volume": 24099197,
+    "low": 57600,
+    "open": 58500,
+    "close": 58300,
+    "high": 58900
+  },
+  {
+    "baseTime": 1750345200000,
+    "stockCode": "A005930",
+    "volume": 23317219,
+    "low": 59100,
+    "open": 59300,
+    "close": 59600,
+    "high": 59800
+  },
+  {
+    "baseTime": 1750258800000,
+    "stockCode": "A005930",
+    "volume": 24176784,
+    "low": 59000,
+    "open": 60000,
+    "close": 59200,
+    "high": 60600
+  },
+  {
+    "baseTime": 1750172400000,
+    "stockCode": "A005930",
+    "volume": 25964251,
+    "low": 57600,
+    "open": 57900,
+    "close": 59700,
+    "high": 59800
+  },
+  {
+    "baseTime": 1750086000000,
+    "stockCode": "A005930",
+    "volume": 41250908,
+    "low": 57400,
+    "open": 57500,
+    "close": 58200,
+    "high": 59800
+  },
+  {
+    "baseTime": 1749999600000,
+    "stockCode": "A005930",
+    "volume": 29931844,
+    "low": 56900,
+    "open": 57900,
+    "close": 57400,
+    "high": 58300
+  },
+  {
+    "baseTime": 1749740400000,
+    "stockCode": "A005930",
+    "volume": 29747479,
+    "low": 57700,
+    "open": 59700,
+    "close": 57900,
+    "high": 60200
+  },
+  {
+    "baseTime": 1749654000000,
+    "stockCode": "A005930",
+    "volume": 22582598,
+    "low": 59300,
+    "open": 59800,
+    "close": 59500,
+    "high": 60100
+  },
+  {
+    "baseTime": 1749567600000,
+    "stockCode": "A005930",
+    "volume": 19933234,
+    "low": 59300,
+    "open": 59400,
+    "close": 59900,
+    "high": 60100
+  },
+  {
+    "baseTime": 1749481200000,
+    "stockCode": "A005930",
+    "volume": 21914132,
+    "low": 58800,
+    "open": 60100,
+    "close": 59200,
+    "high": 60500
+  },
+  {
+    "baseTime": 1749394800000,
+    "stockCode": "A005930",
+    "volume": 28179267,
+    "low": 59200,
+    "open": 59300,
+    "close": 60000,
+    "high": 60400
+  },
+  {
+    "baseTime": 1749049200000,
+    "stockCode": "A005930",
+    "volume": 33466984,
+    "low": 57800,
+    "open": 58000,
+    "close": 59200,
+    "high": 59900
+  },
+  {
+    "baseTime": 1748962800000,
+    "stockCode": "A005930",
+    "volume": 25516087,
+    "low": 56800,
+    "open": 57300,
+    "close": 57800,
+    "high": 58000
+  },
+  {
+    "baseTime": 1748790000000,
+    "stockCode": "A005930",
+    "volume": 16416858,
+    "low": 55900,
+    "open": 56200,
+    "close": 56900,
+    "high": 57300
+  },
+  {
+    "baseTime": 1748530800000,
+    "stockCode": "A005930",
+    "volume": 31303579,
+    "low": 55600,
+    "open": 55900,
+    "close": 56300,
+    "high": 57200
+  },
+  {
+    "baseTime": 1748444400000,
+    "stockCode": "A005930",
+    "volume": 17613329,
+    "low": 55600,
+    "open": 56000,
+    "close": 56200,
+    "high": 56600
+  },
+  {
+    "baseTime": 1748358000000,
+    "stockCode": "A005930",
+    "volume": 24179188,
+    "low": 54200,
+    "open": 54200,
+    "close": 56000,
+    "high": 56100
+  },
+  {
+    "baseTime": 1748271600000,
+    "stockCode": "A005930",
+    "volume": 16684863,
+    "low": 53800,
+    "open": 54700,
+    "close": 54200,
+    "high": 54700
+  },
+  {
+    "baseTime": 1748185200000,
+    "stockCode": "A005930",
+    "volume": 15023721,
+    "low": 53500,
+    "open": 54300,
+    "close": 54600,
+    "high": 55000
+  },
+  {
+    "baseTime": 1747926000000,
+    "stockCode": "A005930",
+    "volume": 14806546,
+    "low": 54100,
+    "open": 54900,
+    "close": 54500,
+    "high": 55200
+  },
+  {
+    "baseTime": 1747839600000,
+    "stockCode": "A005930",
+    "volume": 18522438,
+    "low": 54500,
+    "open": 55300,
+    "close": 54900,
+    "high": 55600
+  },
+  {
+    "baseTime": 1747753200000,
+    "stockCode": "A005930",
+    "volume": 10493490,
+    "low": 55700,
+    "open": 55900,
+    "close": 55800,
+    "high": 56600
+  },
+  {
+    "baseTime": 1747666800000,
+    "stockCode": "A005930",
+    "volume": 11586243,
+    "low": 55700,
+    "open": 56100,
+    "close": 56000,
+    "high": 56700
+  },
+  {
+    "baseTime": 1747580400000,
+    "stockCode": "A005930",
+    "volume": 13284148,
+    "low": 55500,
+    "open": 56500,
+    "close": 55700,
+    "high": 56800
+  },
+  {
+    "baseTime": 1747321200000,
+    "stockCode": "A005930",
+    "volume": 13477007,
+    "low": 56700,
+    "open": 57300,
+    "close": 57000,
+    "high": 57700
+  },
+  {
+    "baseTime": 1747234800000,
+    "stockCode": "A005930",
+    "volume": 17731751,
+    "low": 57100,
+    "open": 57500,
+    "close": 57300,
+    "high": 58600
+  },
+  {
+    "baseTime": 1747148400000,
+    "stockCode": "A005930",
+    "volume": 17337370,
+    "low": 57000,
+    "open": 57200,
+    "close": 57400,
+    "high": 57900
+  },
+  {
+    "baseTime": 1747062000000,
+    "stockCode": "A005930",
+    "volume": 24035136,
+    "low": 56800,
+    "open": 58400,
+    "close": 57000,
+    "high": 58400
+  },
+  {
+    "baseTime": 1746975600000,
+    "stockCode": "A005930",
+    "volume": 25552157,
+    "low": 55000,
+    "open": 55000,
+    "close": 58200,
+    "high": 58200
+  },
+  {
+    "baseTime": 1746716400000,
+    "stockCode": "A005930",
+    "volume": 10145783,
+    "low": 54400,
+    "open": 54900,
+    "close": 54900,
+    "high": 55000
+  },
+  {
+    "baseTime": 1746630000000,
+    "stockCode": "A005930",
+    "volume": 20197481,
+    "low": 54500,
+    "open": 54800,
+    "close": 54900,
+    "high": 55500
+  },
+  {
+    "baseTime": 1746543600000,
+    "stockCode": "A005930",
+    "volume": 19912797,
+    "low": 54300,
+    "open": 54500,
+    "close": 54600,
+    "high": 55000
+  },
+  {
+    "baseTime": 1746111600000,
+    "stockCode": "A005930",
+    "volume": 27056688,
+    "low": 54200,
+    "open": 55700,
+    "close": 54500,
+    "high": 55900
+  },
+  {
+    "baseTime": 1745938800000,
+    "stockCode": "A005930",
+    "volume": 15250560,
+    "low": 55300,
+    "open": 55800,
+    "close": 55500,
+    "high": 56200
+  },
+  {
+    "baseTime": 1745852400000,
+    "stockCode": "A005930",
+    "volume": 12523084,
+    "low": 55600,
+    "open": 56100,
+    "close": 55900,
+    "high": 56500
+  },
+  {
+    "baseTime": 1745766000000,
+    "stockCode": "A005930",
+    "volume": 11372146,
+    "low": 55500,
+    "open": 56400,
+    "close": 55800,
+    "high": 56400
+  },
+  {
+    "baseTime": 1745506800000,
+    "stockCode": "A005930",
+    "volume": 15202945,
+    "low": 55600,
+    "open": 56200,
+    "close": 55700,
+    "high": 57100
+  },
+  {
+    "baseTime": 1745420400000,
+    "stockCode": "A005930",
+    "volume": 12750635,
+    "low": 54500,
+    "open": 55000,
+    "close": 55700,
+    "high": 56200
+  },
+  {
+    "baseTime": 1745334000000,
+    "stockCode": "A005930",
+    "volume": 14808273,
+    "low": 55500,
+    "open": 55800,
+    "close": 56000,
+    "high": 56100
+  },
+  {
+    "baseTime": 1745247600000,
+    "stockCode": "A005930",
+    "volume": 11581477,
+    "low": 54700,
+    "open": 55000,
+    "close": 55300,
+    "high": 55500
+  },
+  {
+    "baseTime": 1745161200000,
+    "stockCode": "A005930",
+    "volume": 7988328,
+    "low": 55100,
+    "open": 55300,
+    "close": 55200,
+    "high": 56000
+  },
+  {
+    "baseTime": 1744902000000,
+    "stockCode": "A005930",
+    "volume": 7467970,
+    "low": 54500,
+    "open": 55200,
+    "close": 55400,
+    "high": 55600
+  },
+  {
+    "baseTime": 1744815600000,
+    "stockCode": "A005930",
+    "volume": 13480253,
+    "low": 54000,
+    "open": 54400,
+    "close": 55200,
+    "high": 55300
+  },
+  {
+    "baseTime": 1744729200000,
+    "stockCode": "A005930",
+    "volume": 18848013,
+    "low": 54500,
+    "open": 56200,
+    "close": 54900,
+    "high": 56300
+  },
+  {
+    "baseTime": 1744642800000,
+    "stockCode": "A005930",
+    "volume": 11572161,
+    "low": 55800,
+    "open": 56100,
+    "close": 56800,
+    "high": 57100
+  },
+  {
+    "baseTime": 1744556400000,
+    "stockCode": "A005930",
+    "volume": 17522451,
+    "low": 55500,
+    "open": 55500,
+    "close": 56300,
+    "high": 56700
+  },
+  {
+    "baseTime": 1744297200000,
+    "stockCode": "A005930",
+    "volume": 17425019,
+    "low": 54800,
+    "open": 56000,
+    "close": 55400,
+    "high": 56000
+  },
+  {
+    "baseTime": 1744210800000,
+    "stockCode": "A005930",
+    "volume": 32126507,
+    "low": 55000,
+    "open": 55700,
+    "close": 55900,
+    "high": 58000
+  },
+  {
+    "baseTime": 1744124400000,
+    "stockCode": "A005930",
+    "volume": 24847669,
+    "low": 52000,
+    "open": 52900,
+    "close": 53700,
+    "high": 54300
+  },
+  {
+    "baseTime": 1744038000000,
+    "stockCode": "A005930",
+    "volume": 30830102,
+    "low": 53300,
+    "open": 55000,
+    "close": 53900,
+    "high": 55900
+  },
+  {
+    "baseTime": 1743951600000,
+    "stockCode": "A005930",
+    "volume": 38801892,
+    "low": 53100,
+    "open": 54700,
+    "close": 53900,
+    "high": 54900
+  },
+  {
+    "baseTime": 1743692400000,
+    "stockCode": "A005930",
+    "volume": 30586235,
+    "low": 55700,
+    "open": 56900,
+    "close": 55700,
+    "high": 58200
+  },
+  {
+    "baseTime": 1743606000000,
+    "stockCode": "A005930",
+    "volume": 23402608,
+    "low": 56900,
+    "open": 57600,
+    "close": 57600,
+    "high": 58500
+  },
+  {
+    "baseTime": 1743519600000,
+    "stockCode": "A005930",
+    "volume": 16667089,
+    "low": 58300,
+    "open": 58800,
+    "close": 58900,
+    "high": 59400
+  },
+  {
+    "baseTime": 1743433200000,
+    "stockCode": "A005930",
+    "volume": 17187024,
+    "low": 57900,
+    "open": 58100,
+    "close": 59100,
+    "high": 59600
+  },
+  {
+    "baseTime": 1743346800000,
+    "stockCode": "A005930",
+    "volume": 22579326,
+    "low": 57700,
+    "open": 58500,
+    "close": 57800,
+    "high": 59900
+  },
+  {
+    "baseTime": 1743087600000,
+    "stockCode": "A005930",
+    "volume": 19722002,
+    "low": 60000,
+    "open": 61300,
+    "close": 60200,
+    "high": 61700
+  },
+  {
+    "baseTime": 1743001200000,
+    "stockCode": "A005930",
+    "volume": 23448702,
+    "low": 60400,
+    "open": 61200,
+    "close": 61600,
+    "high": 62000
+  },
+  {
+    "baseTime": 1742914800000,
+    "stockCode": "A005930",
+    "volume": 19754371,
+    "low": 59500,
+    "open": 59800,
+    "close": 61200,
+    "high": 61400
+  },
+  {
+    "baseTime": 1742828400000,
+    "stockCode": "A005930",
+    "volume": 21390078,
+    "low": 59500,
+    "open": 60800,
+    "close": 59800,
+    "high": 61300
+  },
+  {
+    "baseTime": 1742742000000,
+    "stockCode": "A005930",
+    "volume": 18106944,
+    "low": 60500,
+    "open": 61600,
+    "close": 60800,
+    "high": 62100
+  },
+  {
+    "baseTime": 1742482800000,
+    "stockCode": "A005930",
+    "volume": 40155612,
+    "low": 60400,
+    "open": 60900,
+    "close": 61700,
+    "high": 61700
+  },
+  {
+    "baseTime": 1742396400000,
+    "stockCode": "A005930",
+    "volume": 34989004,
+    "low": 58500,
+    "open": 59200,
+    "close": 60200,
+    "high": 60300
+  },
+  {
+    "baseTime": 1742310000000,
+    "stockCode": "A005930",
+    "volume": 29421759,
+    "low": 57400,
+    "open": 57400,
+    "close": 58500,
+    "high": 59200
+  },
+  {
+    "baseTime": 1742223600000,
+    "stockCode": "A005930",
+    "volume": 28138594,
+    "low": 57300,
+    "open": 58800,
+    "close": 57600,
+    "high": 59000
+  },
+  {
+    "baseTime": 1742137200000,
+    "stockCode": "A005930",
+    "volume": 35559021,
+    "low": 55400,
+    "open": 55500,
+    "close": 57600,
+    "high": 57800
+  },
+  {
+    "baseTime": 1741878000000,
+    "stockCode": "A005930",
+    "volume": 10845154,
+    "low": 54400,
+    "open": 54500,
+    "close": 54700,
+    "high": 55100
+  },
+  {
+    "baseTime": 1741791600000,
+    "stockCode": "A005930",
+    "volume": 24132151,
+    "low": 54200,
+    "open": 55800,
+    "close": 54700,
+    "high": 55900
+  },
+  {
+    "baseTime": 1741705200000,
+    "stockCode": "A005930",
+    "volume": 17973221,
+    "low": 53600,
+    "open": 53800,
+    "close": 54900,
+    "high": 55300
+  },
+  {
+    "baseTime": 1741618800000,
+    "stockCode": "A005930",
+    "volume": 17740891,
+    "low": 52500,
+    "open": 52500,
+    "close": 53600,
+    "high": 54100
+  },
+  {
+    "baseTime": 1741532400000,
+    "stockCode": "A005930",
+    "volume": 12921670,
+    "low": 53500,
+    "open": 53500,
+    "close": 53700,
+    "high": 54800
+  },
+  {
+    "baseTime": 1741273200000,
+    "stockCode": "A005930",
+    "volume": 14274992,
+    "low": 53400,
+    "open": 53500,
+    "close": 53700,
+    "high": 54200
+  },
+  {
+    "baseTime": 1741186800000,
+    "stockCode": "A005930",
+    "volume": 12258101,
+    "low": 54000,
+    "open": 54100,
+    "close": 54300,
+    "high": 54500
+  },
+  {
+    "baseTime": 1741100400000,
+    "stockCode": "A005930",
+    "volume": 16578817,
+    "low": 54000,
+    "open": 55100,
+    "close": 54000,
+    "high": 55400
+  },
+  {
+    "baseTime": 1741014000000,
+    "stockCode": "A005930",
+    "volume": 18553933,
+    "low": 53800,
+    "open": 53900,
+    "close": 54500,
+    "high": 55000
+  },
+  {
+    "baseTime": 1740668400000,
+    "stockCode": "A005930",
+    "volume": 28036698,
+    "low": 54500,
+    "open": 55400,
+    "close": 54500,
+    "high": 55700
+  },
+  {
+    "baseTime": 1740582000000,
+    "stockCode": "A005930",
+    "volume": 14975356,
+    "low": 56200,
+    "open": 56500,
+    "close": 56300,
+    "high": 57100
+  },
+  {
+    "baseTime": 1740495600000,
+    "stockCode": "A005930",
+    "volume": 18117091,
+    "low": 56100,
+    "open": 57000,
+    "close": 56600,
+    "high": 57100
+  },
+  {
+    "baseTime": 1740409200000,
+    "stockCode": "A005930",
+    "volume": 14625181,
+    "low": 56500,
+    "open": 56600,
+    "close": 57200,
+    "high": 57800
+  },
+  {
+    "baseTime": 1740322800000,
+    "stockCode": "A005930",
+    "volume": 14138471,
+    "low": 57200,
+    "open": 57300,
+    "close": 57300,
+    "high": 57700
+  },
+  {
+    "baseTime": 1740063600000,
+    "stockCode": "A005930",
+    "volume": 22198428,
+    "low": 57100,
+    "open": 58400,
+    "close": 58200,
+    "high": 58500
+  },
+  {
+    "baseTime": 1739977200000,
+    "stockCode": "A005930",
+    "volume": 21589059,
+    "low": 58100,
+    "open": 59100,
+    "close": 58400,
+    "high": 59100
+  },
+  {
+    "baseTime": 1739890800000,
+    "stockCode": "A005930",
+    "volume": 25395151,
+    "low": 57300,
+    "open": 57400,
+    "close": 58700,
+    "high": 58900
+  },
+  {
+    "baseTime": 1739804400000,
+    "stockCode": "A005930",
+    "volume": 22131007,
+    "low": 55900,
+    "open": 56200,
+    "close": 56900,
+    "high": 57200
+  },
+  {
+    "baseTime": 1739718000000,
+    "stockCode": "A005930",
+    "volume": 11916027,
+    "low": 55700,
+    "open": 56100,
+    "close": 56000,
+    "high": 56500
+  },
+  {
+    "baseTime": 1739458800000,
+    "stockCode": "A005930",
+    "volume": 23979779,
+    "low": 56000,
+    "open": 56000,
+    "close": 56000,
+    "high": 57300
+  },
+  {
+    "baseTime": 1739372400000,
+    "stockCode": "A005930",
+    "volume": 22448377,
+    "low": 55600,
+    "open": 56100,
+    "close": 55800,
+    "high": 56400
+  },
+  {
+    "baseTime": 1739286000000,
+    "stockCode": "A005930",
+    "volume": 26428596,
+    "low": 54500,
+    "open": 55100,
+    "close": 55800,
+    "high": 55900
+  },
+  {
+    "baseTime": 1739199600000,
+    "stockCode": "A005930",
+    "volume": 24596196,
+    "low": 55000,
+    "open": 55500,
+    "close": 55700,
+    "high": 56300
+  },
+  {
+    "baseTime": 1739113200000,
+    "stockCode": "A005930",
+    "volume": 27577591,
+    "low": 52900,
+    "open": 53000,
+    "close": 55600,
+    "high": 55900
+  },
+  {
+    "baseTime": 1738854000000,
+    "stockCode": "A005930",
+    "volume": 14476866,
+    "low": 53600,
+    "open": 53900,
+    "close": 53700,
+    "high": 54200
+  },
+  {
+    "baseTime": 1738767600000,
+    "stockCode": "A005930",
+    "volume": 16466025,
+    "low": 53200,
+    "open": 53400,
+    "close": 54000,
+    "high": 54000
+  },
+  {
+    "baseTime": 1738681200000,
+    "stockCode": "A005930",
+    "volume": 15974885,
+    "low": 52800,
+    "open": 53600,
+    "close": 52900,
+    "high": 53800
+  },
+  {
+    "baseTime": 1738594800000,
+    "stockCode": "A005930",
+    "volume": 27214851,
+    "low": 51500,
+    "open": 51600,
+    "close": 52700,
+    "high": 53600
+  },
+  {
+    "baseTime": 1738508400000,
+    "stockCode": "A005930",
+    "volume": 32344897,
+    "low": 50800,
+    "open": 51100,
+    "close": 51000,
+    "high": 51400
+  },
+  {
+    "baseTime": 1738249200000,
+    "stockCode": "A005930",
+    "volume": 42186279,
+    "low": 51700,
+    "open": 52200,
+    "close": 52400,
+    "high": 53000
+  },
+  {
+    "baseTime": 1737644400000,
+    "stockCode": "A005930",
+    "volume": 11867631,
+    "low": 53200,
+    "open": 53600,
+    "close": 53700,
+    "high": 53800
+  },
+  {
+    "baseTime": 1737558000000,
+    "stockCode": "A005930",
+    "volume": 15588067,
+    "low": 53500,
+    "open": 53700,
+    "close": 53700,
+    "high": 54100
+  },
+  {
+    "baseTime": 1737471600000,
+    "stockCode": "A005930",
+    "volume": 18341991,
+    "low": 53100,
+    "open": 53400,
+    "close": 54300,
+    "high": 54400
+  },
+  {
+    "baseTime": 1737385200000,
+    "stockCode": "A005930",
+    "volume": 13535702,
+    "low": 53300,
+    "open": 53700,
+    "close": 53500,
+    "high": 54300
+  },
+  {
+    "baseTime": 1737298800000,
+    "stockCode": "A005930",
+    "volume": 11822531,
+    "low": 53300,
+    "open": 53600,
+    "close": 53400,
+    "high": 53900
+  },
+  {
+    "baseTime": 1737039600000,
+    "stockCode": "A005930",
+    "volume": 18805344,
+    "low": 53200,
+    "open": 53800,
+    "close": 53700,
+    "high": 54100
+  },
+  {
+    "baseTime": 1736953200000,
+    "stockCode": "A005930",
+    "volume": 18627298,
+    "low": 54100,
+    "open": 54200,
+    "close": 54300,
+    "high": 55000
+  },
+  {
+    "baseTime": 1736866800000,
+    "stockCode": "A005930",
+    "volume": 18625025,
+    "low": 53500,
+    "open": 54100,
+    "close": 53700,
+    "high": 54700
+  },
+  {
+    "baseTime": 1736780400000,
+    "stockCode": "A005930",
+    "volume": 17465926,
+    "low": 53700,
+    "open": 54200,
+    "close": 53900,
+    "high": 54600
+  },
+  {
+    "baseTime": 1736694000000,
+    "stockCode": "A005930",
+    "volume": 16868600,
+    "low": 54100,
+    "open": 54600,
+    "close": 54100,
+    "high": 55000
+  },
+  {
+    "baseTime": 1736434800000,
+    "stockCode": "A005930",
+    "volume": 16059223,
+    "low": 55200,
+    "open": 56100,
+    "close": 55300,
+    "high": 56500
+  },
+  {
+    "baseTime": 1736348400000,
+    "stockCode": "A005930",
+    "volume": 24490592,
+    "low": 56100,
+    "open": 57600,
+    "close": 56100,
+    "high": 57700
+  },
+  {
+    "baseTime": 1736262000000,
+    "stockCode": "A005930",
+    "volume": 26593553,
+    "low": 54700,
+    "open": 54800,
+    "close": 57300,
+    "high": 57500
+  },
+  {
+    "baseTime": 1736175600000,
+    "stockCode": "A005930",
+    "volume": 17030235,
+    "low": 55400,
+    "open": 56800,
+    "close": 55400,
+    "high": 57300
+  },
+  {
+    "baseTime": 1736089200000,
+    "stockCode": "A005930",
+    "volume": 19034284,
+    "low": 54300,
+    "open": 54400,
+    "close": 55900,
+    "high": 56200
+  },
+  {
+    "baseTime": 1735830000000,
+    "stockCode": "A005930",
+    "volume": 19318046,
+    "low": 52800,
+    "open": 52800,
+    "close": 54400,
+    "high": 55100
+  },
+  {
+    "baseTime": 1735743600000,
+    "stockCode": "A005930",
+    "volume": 16630538,
+    "low": 52300,
+    "open": 52700,
+    "close": 53400,
+    "high": 53600
+  },
+  {
+    "baseTime": 1735484400000,
+    "stockCode": "A005930",
+    "volume": 12624702,
+    "low": 53100,
+    "open": 53300,
+    "close": 53200,
+    "high": 54000
+  },
+  {
+    "baseTime": 1735225200000,
+    "stockCode": "A005930",
+    "volume": 10747196,
+    "low": 53200,
+    "open": 53500,
+    "close": 53700,
+    "high": 54100
+  },
+  {
+    "baseTime": 1735138800000,
+    "stockCode": "A005930",
+    "volume": 10517075,
+    "low": 53500,
+    "open": 54500,
+    "close": 53600,
+    "high": 54600
+  },
+  {
+    "baseTime": 1734966000000,
+    "stockCode": "A005930",
+    "volume": 11634677,
+    "low": 53600,
+    "open": 53700,
+    "close": 54400,
+    "high": 54500
+  },
+  {
+    "baseTime": 1734879600000,
+    "stockCode": "A005930",
+    "volume": 13672650,
+    "low": 53300,
+    "open": 53400,
+    "close": 53500,
+    "high": 54000
+  },
+  {
+    "baseTime": 1734620400000,
+    "stockCode": "A005930",
+    "volume": 24674774,
+    "low": 51900,
+    "open": 52700,
+    "close": 53000,
+    "high": 53100
+  },
+  {
+    "baseTime": 1734534000000,
+    "stockCode": "A005930",
+    "volume": 22481925,
+    "low": 53100,
+    "open": 53500,
+    "close": 53100,
+    "high": 53800
+  },
+  {
+    "baseTime": 1734447600000,
+    "stockCode": "A005930",
+    "volume": 13698937,
+    "low": 54000,
+    "open": 54100,
+    "close": 54900,
+    "high": 55400
+  },
+  {
+    "baseTime": 1734361200000,
+    "stockCode": "A005930",
+    "volume": 20215230,
+    "low": 54000,
+    "open": 54700,
+    "close": 54200,
+    "high": 55200
+  },
+  {
+    "baseTime": 1734274800000,
+    "stockCode": "A005930",
+    "volume": 15277277,
+    "low": 55200,
+    "open": 56300,
+    "close": 55600,
+    "high": 56600
+  },
+  {
+    "baseTime": 1734015600000,
+    "stockCode": "A005930",
+    "volume": 15908823,
+    "low": 55500,
+    "open": 55800,
+    "close": 56100,
+    "high": 56300
+  },
+  {
+    "baseTime": 1733929200000,
+    "stockCode": "A005930",
+    "volume": 33476698,
+    "low": 53900,
+    "open": 54000,
+    "close": 55900,
+    "high": 56500
+  },
+  {
+    "baseTime": 1733842800000,
+    "stockCode": "A005930",
+    "volume": 14565947,
+    "low": 53400,
+    "open": 53600,
+    "close": 54000,
+    "high": 54200
+  },
+  {
+    "baseTime": 1733756400000,
+    "stockCode": "A005930",
+    "volume": 20783970,
+    "low": 53700,
+    "open": 54500,
+    "close": 54000,
+    "high": 54500
+  },
+  {
+    "baseTime": 1733670000000,
+    "stockCode": "A005930",
+    "volume": 26227680,
+    "low": 53200,
+    "open": 53500,
+    "close": 53400,
+    "high": 54600
+  },
+  {
+    "baseTime": 1733410800000,
+    "stockCode": "A005930",
+    "volume": 22861874,
+    "low": 52700,
+    "open": 53900,
+    "close": 54100,
+    "high": 54400
+  },
+  {
+    "baseTime": 1733324400000,
+    "stockCode": "A005930",
+    "volume": 23588277,
+    "low": 53200,
+    "open": 53200,
+    "close": 53700,
+    "high": 54400
+  },
+  {
+    "baseTime": 1733238000000,
+    "stockCode": "A005930",
+    "volume": 29004766,
+    "low": 52000,
+    "open": 52000,
+    "close": 53100,
+    "high": 53400
+  },
+  {
+    "baseTime": 1733151600000,
+    "stockCode": "A005930",
+    "volume": 23374603,
+    "low": 53100,
+    "open": 53100,
+    "close": 53600,
+    "high": 54400
+  },
+  {
+    "baseTime": 1733065200000,
+    "stockCode": "A005930",
+    "volume": 22044867,
+    "low": 53100,
+    "open": 54300,
+    "close": 53600,
+    "high": 54400
+  },
+  {
+    "baseTime": 1732806000000,
+    "stockCode": "A005930",
+    "volume": 24513531,
+    "low": 53800,
+    "open": 55100,
+    "close": 54200,
+    "high": 55300
+  },
+  {
+    "baseTime": 1732719600000,
+    "stockCode": "A005930",
+    "volume": 20001134,
+    "low": 55200,
+    "open": 56000,
+    "close": 55500,
+    "high": 56400
+  },
+  {
+    "baseTime": 1732633200000,
+    "stockCode": "A005930",
+    "volume": 21808387,
+    "low": 56000,
+    "open": 57700,
+    "close": 56300,
+    "high": 57800
+  },
+  {
+    "baseTime": 1732546800000,
+    "stockCode": "A005930",
+    "volume": 23209405,
+    "low": 57500,
+    "open": 57900,
+    "close": 58300,
+    "high": 58900
+  },
+  {
+    "baseTime": 1732460400000,
+    "stockCode": "A005930",
+    "volume": 36237325,
+    "low": 56700,
+    "open": 57400,
+    "close": 57900,
+    "high": 57900
+  },
+  {
+    "baseTime": 1732201200000,
+    "stockCode": "A005930",
+    "volume": 15281543,
+    "low": 55900,
+    "open": 56000,
+    "close": 56000,
+    "high": 56700
+  },
+  {
+    "baseTime": 1732114800000,
+    "stockCode": "A005930",
+    "volume": 19096850,
+    "low": 54700,
+    "open": 54900,
+    "close": 56400,
+    "high": 56900
+  },
+  {
+    "baseTime": 1732028400000,
+    "stockCode": "A005930",
+    "volume": 20864667,
+    "low": 54800,
+    "open": 56100,
+    "close": 55300,
+    "high": 56500
+  },
+  {
+    "baseTime": 1731942000000,
+    "stockCode": "A005930",
+    "volume": 31539632,
+    "low": 55900,
+    "open": 56500,
+    "close": 56300,
+    "high": 57500
+  },
+  {
+    "baseTime": 1731855600000,
+    "stockCode": "A005930",
+    "volume": 48095234,
+    "low": 55900,
+    "open": 57000,
+    "close": 56700,
+    "high": 57500
+  },
+  {
+    "baseTime": 1731596400000,
+    "stockCode": "A005930",
+    "volume": 46774485,
+    "low": 50300,
+    "open": 50300,
+    "close": 53500,
+    "high": 54200
+  },
+  {
+    "baseTime": 1731510000000,
+    "stockCode": "A005930",
+    "volume": 48510715,
+    "low": 49900,
+    "open": 50200,
+    "close": 49900,
+    "high": 51800
+  },
+  {
+    "baseTime": 1731423600000,
+    "stockCode": "A005930",
+    "volume": 52527995,
+    "low": 50500,
+    "open": 52000,
+    "close": 50600,
+    "high": 53000
+  },
+  {
+    "baseTime": 1731337200000,
+    "stockCode": "A005930",
+    "volume": 37962881,
+    "low": 53000,
+    "open": 54600,
+    "close": 53000,
+    "high": 54600
+  },
+  {
+    "baseTime": 1731250800000,
+    "stockCode": "A005930",
+    "volume": 29811326,
+    "low": 55000,
+    "open": 56700,
+    "close": 55000,
+    "high": 56800
+  },
+  {
+    "baseTime": 1730991600000,
+    "stockCode": "A005930",
+    "volume": 13877396,
+    "low": 57000,
+    "open": 58000,
+    "close": 57000,
+    "high": 58300
+  },
+  {
+    "baseTime": 1730905200000,
+    "stockCode": "A005930",
+    "volume": 17043102,
+    "low": 56800,
+    "open": 56900,
+    "close": 57500,
+    "high": 58100
+  },
+  {
+    "baseTime": 1730818800000,
+    "stockCode": "A005930",
+    "volume": 22092218,
+    "low": 56300,
+    "open": 57600,
+    "close": 57300,
+    "high": 58000
+  },
+  {
+    "baseTime": 1730732400000,
+    "stockCode": "A005930",
+    "volume": 17484474,
+    "low": 57200,
+    "open": 57800,
+    "close": 57600,
+    "high": 58100
+  },
+  {
+    "baseTime": 1730646000000,
+    "stockCode": "A005930",
+    "volume": 15586947,
+    "low": 58400,
+    "open": 58600,
+    "close": 58700,
+    "high": 59400
+  },
+  {
+    "baseTime": 1730386800000,
+    "stockCode": "A005930",
+    "volume": 19083180,
+    "low": 58100,
+    "open": 59000,
+    "close": 58300,
+    "high": 59600
+  },
+  {
+    "baseTime": 1730300400000,
+    "stockCode": "A005930",
+    "volume": 35809196,
+    "low": 58300,
+    "open": 58500,
+    "close": 59200,
+    "high": 61200
+  },
+  {
+    "baseTime": 1730214000000,
+    "stockCode": "A005930",
+    "volume": 19838511,
+    "low": 58600,
+    "open": 59100,
+    "close": 59100,
+    "high": 59800
+  },
+  {
+    "baseTime": 1730127600000,
+    "stockCode": "A005930",
+    "volume": 28369314,
+    "low": 57300,
+    "open": 58000,
+    "close": 59600,
+    "high": 59600
+  },
+  {
+    "baseTime": 1730041200000,
+    "stockCode": "A005930",
+    "volume": 27775009,
+    "low": 55700,
+    "open": 55700,
+    "close": 58100,
+    "high": 58500
+  },
+  {
+    "baseTime": 1729782000000,
+    "stockCode": "A005930",
+    "volume": 25829315,
+    "low": 55800,
+    "open": 56000,
+    "close": 55900,
+    "high": 56900
+  },
+  {
+    "baseTime": 1729695600000,
+    "stockCode": "A005930",
+    "volume": 31499922,
+    "low": 56600,
+    "open": 58200,
+    "close": 56600,
+    "high": 58500
+  },
+  {
+    "baseTime": 1729609200000,
+    "stockCode": "A005930",
+    "volume": 27300780,
+    "low": 57100,
+    "open": 57500,
+    "close": 59100,
+    "high": 60000
+  },
+  {
+    "baseTime": 1729522800000,
+    "stockCode": "A005930",
+    "volume": 27582527,
+    "low": 57700,
+    "open": 58800,
+    "close": 57700,
+    "high": 58900
+  },
+  {
+    "baseTime": 1729436400000,
+    "stockCode": "A005930",
+    "volume": 18514905,
+    "low": 58500,
+    "open": 59000,
+    "close": 59000,
+    "high": 59600
+  },
+  {
+    "baseTime": 1729177200000,
+    "stockCode": "A005930",
+    "volume": 14420260,
+    "low": 59100,
+    "open": 59900,
+    "close": 59200,
+    "high": 60100
+  },
+  {
+    "baseTime": 1729090800000,
+    "stockCode": "A005930",
+    "volume": 23372873,
+    "low": 59100,
+    "open": 59400,
+    "close": 59700,
+    "high": 60100
+  },
+  {
+    "baseTime": 1729004400000,
+    "stockCode": "A005930",
+    "volume": 23303268,
+    "low": 59200,
+    "open": 59400,
+    "close": 59500,
+    "high": 60000
+  },
+  {
+    "baseTime": 1728918000000,
+    "stockCode": "A005930",
+    "volume": 22715239,
+    "low": 60100,
+    "open": 61100,
+    "close": 61000,
+    "high": 61400
+  },
+  {
+    "baseTime": 1728831600000,
+    "stockCode": "A005930",
+    "volume": 20886249,
+    "low": 59400,
+    "open": 59500,
+    "close": 60800,
+    "high": 61200
+  },
+  {
+    "baseTime": 1728572400000,
+    "stockCode": "A005930",
+    "volume": 29623969,
+    "low": 59000,
+    "open": 59100,
+    "close": 59300,
+    "high": 60100
+  },
+  {
+    "baseTime": 1728486000000,
+    "stockCode": "A005930",
+    "volume": 45262214,
+    "low": 58900,
+    "open": 60100,
+    "close": 58900,
+    "high": 60200
+  },
+  {
+    "baseTime": 1728313200000,
+    "stockCode": "A005930",
+    "volume": 27411786,
+    "low": 59900,
+    "open": 60000,
+    "close": 60300,
+    "high": 61000
+  },
+  {
+    "baseTime": 1728226800000,
+    "stockCode": "A005930",
+    "volume": 35066533,
+    "low": 59500,
+    "open": 60200,
+    "close": 61000,
+    "high": 61900
+  },
+  {
+    "baseTime": 1727967600000,
+    "stockCode": "A005930",
+    "volume": 24247578,
+    "low": 60500,
+    "open": 61000,
+    "close": 60600,
+    "high": 61700
+  },
+  {
+    "baseTime": 1727794800000,
+    "stockCode": "A005930",
+    "volume": 28473536,
+    "low": 59900,
+    "open": 60500,
+    "close": 61300,
+    "high": 61900
+  },
+  {
+    "baseTime": 1727622000000,
+    "stockCode": "A005930",
+    "volume": 32694163,
+    "low": 61500,
+    "open": 64200,
+    "close": 61500,
+    "high": 64300
+  },
+  {
+    "baseTime": 1727362800000,
+    "stockCode": "A005930",
+    "volume": 28433030,
+    "low": 64200,
+    "open": 64700,
+    "close": 64200,
+    "high": 65400
+  },
+  {
+    "baseTime": 1727276400000,
+    "stockCode": "A005930",
+    "volume": 37566015,
+    "low": 63700,
+    "open": 63900,
+    "close": 64700,
+    "high": 64900
+  },
+  {
+    "baseTime": 1727190000000,
+    "stockCode": "A005930",
+    "volume": 28652438,
+    "low": 62200,
+    "open": 63800,
+    "close": 62200,
+    "high": 64200
+  },
+  {
+    "baseTime": 1727103600000,
+    "stockCode": "A005930",
+    "volume": 26957500,
+    "low": 62400,
+    "open": 62800,
+    "close": 63200,
+    "high": 63400
+  },
+  {
+    "baseTime": 1727017200000,
+    "stockCode": "A005930",
+    "volume": 28542376,
+    "low": 62200,
+    "open": 62300,
+    "close": 62600,
+    "high": 63500
+  },
+  {
+    "baseTime": 1726758000000,
+    "stockCode": "A005930",
+    "volume": 32746056,
+    "low": 63000,
+    "open": 63800,
+    "close": 63000,
+    "high": 64700
+  },
+  {
+    "baseTime": 1726671600000,
+    "stockCode": "A005930",
+    "volume": 49402713,
+    "low": 62200,
+    "open": 64000,
+    "close": 63100,
+    "high": 64400
+  },
+  {
+    "baseTime": 1726153200000,
+    "stockCode": "A005930",
+    "volume": 25045135,
+    "low": 64300,
+    "open": 65000,
+    "close": 64400,
+    "high": 65500
+  },
+  {
+    "baseTime": 1726066800000,
+    "stockCode": "A005930",
+    "volume": 35884106,
+    "low": 65200,
+    "open": 66000,
+    "close": 66300,
+    "high": 66600
+  },
+  {
+    "baseTime": 1725980400000,
+    "stockCode": "A005930",
+    "volume": 35809707,
+    "low": 64200,
+    "open": 65100,
+    "close": 64900,
+    "high": 65500
+  },
+  {
+    "baseTime": 1725894000000,
+    "stockCode": "A005930",
+    "volume": 30651376,
+    "low": 66000,
+    "open": 67000,
+    "close": 66200,
+    "high": 67300
+  },
+  {
+    "baseTime": 1725807600000,
+    "stockCode": "A005930",
+    "volume": 23263298,
+    "low": 66600,
+    "open": 66900,
+    "close": 67500,
+    "high": 68200
+  },
+  {
+    "baseTime": 1725548400000,
+    "stockCode": "A005930",
+    "volume": 19022299,
+    "low": 68000,
+    "open": 69100,
+    "close": 68900,
+    "high": 69700
+  },
+  {
+    "baseTime": 1725462000000,
+    "stockCode": "A005930",
+    "volume": 25686769,
+    "low": 69000,
+    "open": 70100,
+    "close": 69000,
+    "high": 71200
+  },
+  {
+    "baseTime": 1725375600000,
+    "stockCode": "A005930",
+    "volume": 27366563,
+    "low": 69800,
+    "open": 69800,
+    "close": 70000,
+    "high": 71100
+  },
+  {
+    "baseTime": 1725289200000,
+    "stockCode": "A005930",
+    "volume": 16314599,
+    "low": 72500,
+    "open": 74100,
+    "close": 72500,
+    "high": 74300
+  },
+  {
+    "baseTime": 1725202800000,
+    "stockCode": "A005930",
+    "volume": 12641376,
+    "low": 73500,
+    "open": 74500,
+    "close": 74400,
+    "high": 74700
+  },
+  {
+    "baseTime": 1724943600000,
+    "stockCode": "A005930",
+    "volume": 16358520,
+    "low": 74100,
+    "open": 74400,
+    "close": 74300,
+    "high": 75000
+  },
+  {
+    "baseTime": 1724857200000,
+    "stockCode": "A005930",
+    "volume": 16884479,
+    "low": 73500,
+    "open": 73600,
+    "close": 74000,
+    "high": 74700
+  },
+  {
+    "baseTime": 1724770800000,
+    "stockCode": "A005930",
+    "volume": 9794514,
+    "low": 75400,
+    "open": 75800,
+    "close": 76400,
+    "high": 76400
+  },
+  {
+    "baseTime": 1724684400000,
+    "stockCode": "A005930",
+    "volume": 11130145,
+    "low": 75600,
+    "open": 75700,
+    "close": 75800,
+    "high": 76500
+  },
+  {
+    "baseTime": 1724598000000,
+    "stockCode": "A005930",
+    "volume": 15655938,
+    "low": 76000,
+    "open": 78100,
+    "close": 76100,
+    "high": 78200
+  },
+  {
+    "baseTime": 1724338800000,
+    "stockCode": "A005930",
+    "volume": 9420306,
+    "low": 77500,
+    "open": 77700,
+    "close": 77700,
+    "high": 78400
+  },
+  {
+    "baseTime": 1724252400000,
+    "stockCode": "A005930",
+    "volume": 8149101,
+    "low": 77800,
+    "open": 78700,
+    "close": 78300,
+    "high": 78900
+  },
+  {
+    "baseTime": 1724166000000,
+    "stockCode": "A005930",
+    "volume": 7805598,
+    "low": 77800,
+    "open": 77900,
+    "close": 78300,
+    "high": 78600
+  },
+  {
+    "baseTime": 1724079600000,
+    "stockCode": "A005930",
+    "volume": 10683836,
+    "low": 78700,
+    "open": 79500,
+    "close": 78900,
+    "high": 79800
+  },
+  {
+    "baseTime": 1723993200000,
+    "stockCode": "A005930",
+    "volume": 14146565,
+    "low": 78000,
+    "open": 80100,
+    "close": 78300,
+    "high": 80100
+  },
+  {
+    "baseTime": 1723734000000,
+    "stockCode": "A005930",
+    "volume": 22061478,
+    "low": 78700,
+    "open": 79400,
+    "close": 80200,
+    "high": 80200
+  },
+  {
+    "baseTime": 1723561200000,
+    "stockCode": "A005930",
+    "volume": 13246168,
+    "low": 77000,
+    "open": 77400,
+    "close": 77200,
+    "high": 77800
+  },
+  {
+    "baseTime": 1723474800000,
+    "stockCode": "A005930",
+    "volume": 10716261,
+    "low": 75500,
+    "open": 76500,
+    "close": 76100,
+    "high": 76600
+  },
+  {
+    "baseTime": 1723388400000,
+    "stockCode": "A005930",
+    "volume": 9839259,
+    "low": 74800,
+    "open": 75200,
+    "close": 75500,
+    "high": 75900
+  },
+  {
+    "baseTime": 1723129200000,
+    "stockCode": "A005930",
+    "volume": 16388222,
+    "low": 74200,
+    "open": 75700,
+    "close": 74700,
+    "high": 75800
+  },
+  {
+    "baseTime": 1723042800000,
+    "stockCode": "A005930",
+    "volume": 28414729,
+    "low": 72500,
+    "open": 73200,
+    "close": 73400,
+    "high": 73900
+  },
+  {
+    "baseTime": 1722956400000,
+    "stockCode": "A005930",
+    "volume": 32710428,
+    "low": 72800,
+    "open": 73000,
+    "close": 74700,
+    "high": 76000
+  },
+  {
+    "baseTime": 1722870000000,
+    "stockCode": "A005930",
+    "volume": 47295226,
+    "low": 72300,
+    "open": 74900,
+    "close": 72500,
+    "high": 75300
+  },
+  {
+    "baseTime": 1722783600000,
+    "stockCode": "A005930",
+    "volume": 54608790,
+    "low": 70200,
+    "open": 76700,
+    "close": 71400,
+    "high": 76900
+  },
+  {
+    "baseTime": 1722524400000,
+    "stockCode": "A005930",
+    "volume": 25800275,
+    "low": 79500,
+    "open": 81000,
+    "close": 79600,
+    "high": 81400
+  },
+  {
+    "baseTime": 1722438000000,
+    "stockCode": "A005930",
+    "volume": 20900338,
+    "low": 83100,
+    "open": 86000,
+    "close": 83100,
+    "high": 86100
+  },
+  {
+    "baseTime": 1722351600000,
+    "stockCode": "A005930",
+    "volume": 20744323,
+    "low": 80900,
+    "open": 81200,
+    "close": 83900,
+    "high": 83900
+  },
+  {
+    "baseTime": 1722265200000,
+    "stockCode": "A005930",
+    "volume": 13169636,
+    "low": 80000,
+    "open": 80400,
+    "close": 81000,
+    "high": 81000
+  },
+  {
+    "baseTime": 1722178800000,
+    "stockCode": "A005930",
+    "volume": 12797136,
+    "low": 81100,
+    "open": 81600,
+    "close": 81200,
+    "high": 82000
+  },
+  {
+    "baseTime": 1721919600000,
+    "stockCode": "A005930",
+    "volume": 14508334,
+    "low": 80400,
+    "open": 80700,
+    "close": 80900,
+    "high": 81300
+  },
+  {
+    "baseTime": 1721833200000,
+    "stockCode": "A005930",
+    "volume": 20323811,
+    "low": 80100,
+    "open": 80400,
+    "close": 80400,
+    "high": 81000
+  },
+  {
+    "baseTime": 1721746800000,
+    "stockCode": "A005930",
+    "volume": 16939083,
+    "low": 81900,
+    "open": 82900,
+    "close": 82000,
+    "high": 83300
+  },
+  {
+    "baseTime": 1721660400000,
+    "stockCode": "A005930",
+    "volume": 15766389,
+    "low": 83400,
+    "open": 84200,
+    "close": 83900,
+    "high": 84700
+  },
+  {
+    "baseTime": 1721574000000,
+    "stockCode": "A005930",
+    "volume": 18987560,
+    "low": 82600,
+    "open": 84400,
+    "close": 83000,
+    "high": 84900
+  },
+  {
+    "baseTime": 1721314800000,
+    "stockCode": "A005930",
+    "volume": 18569122,
+    "low": 84100,
+    "open": 85600,
+    "close": 84400,
+    "high": 86100
+  },
+  {
+    "baseTime": 1721228400000,
+    "stockCode": "A005930",
+    "volume": 24721790,
+    "low": 83800,
+    "open": 83800,
+    "close": 86900,
+    "high": 86900
+  },
+  {
+    "baseTime": 1721142000000,
+    "stockCode": "A005930",
+    "volume": 18186490,
+    "low": 86400,
+    "open": 87100,
+    "close": 86700,
+    "high": 88000
+  },
+  {
+    "baseTime": 1721055600000,
+    "stockCode": "A005930",
+    "volume": 16166688,
+    "low": 86700,
+    "open": 86900,
+    "close": 87700,
+    "high": 88000
+  },
+  {
+    "baseTime": 1720969200000,
+    "stockCode": "A005930",
+    "volume": 25193080,
+    "low": 84100,
+    "open": 84700,
+    "close": 86700,
+    "high": 87300
+  },
+  {
+    "baseTime": 1720710000000,
+    "stockCode": "A005930",
+    "volume": 26344386,
+    "low": 84100,
+    "open": 85900,
+    "close": 84400,
+    "high": 86100
+  },
+  {
+    "baseTime": 1720623600000,
+    "stockCode": "A005930",
+    "volume": 24677608,
+    "low": 86700,
+    "open": 88500,
+    "close": 87600,
+    "high": 88800
+  },
+  {
+    "baseTime": 1720537200000,
+    "stockCode": "A005930",
+    "volume": 17813847,
+    "low": 87100,
+    "open": 87600,
+    "close": 87800,
+    "high": 88000
+  },
+  {
+    "baseTime": 1720450800000,
+    "stockCode": "A005930",
+    "volume": 21336201,
+    "low": 86900,
+    "open": 87800,
+    "close": 87800,
+    "high": 88200
+  },
+  {
+    "baseTime": 1720364400000,
+    "stockCode": "A005930",
+    "volume": 24035809,
+    "low": 86900,
+    "open": 87900,
+    "close": 87400,
+    "high": 88600
+  },
+  {
+    "baseTime": 1720105200000,
+    "stockCode": "A005930",
+    "volume": 45791193,
+    "low": 85200,
+    "open": 85600,
+    "close": 87100,
+    "high": 87100
+  },
+  {
+    "baseTime": 1720018800000,
+    "stockCode": "A005930",
+    "volume": 43857229,
+    "low": 82400,
+    "open": 82900,
+    "close": 84600,
+    "high": 84700
+  },
+  {
+    "baseTime": 1719932400000,
+    "stockCode": "A005930",
+    "volume": 11440328,
+    "low": 81000,
+    "open": 82300,
+    "close": 81800,
+    "high": 82300
+  },
+  {
+    "baseTime": 1719846000000,
+    "stockCode": "A005930",
+    "volume": 14471904,
+    "low": 81500,
+    "open": 82500,
+    "close": 81800,
+    "high": 82600
+  },
+  {
+    "baseTime": 1719759600000,
+    "stockCode": "A005930",
+    "volume": 11317202,
+    "low": 81300,
+    "open": 81500,
+    "close": 81800,
+    "high": 82100
+  },
+  {
+    "baseTime": 1719500400000,
+    "stockCode": "A005930",
+    "volume": 9455929,
+    "low": 80800,
+    "open": 81900,
+    "close": 81500,
+    "high": 81900
+  },
+  {
+    "baseTime": 1719414000000,
+    "stockCode": "A005930",
+    "volume": 11739720,
+    "low": 80500,
+    "open": 81300,
+    "close": 81600,
+    "high": 81600
+  },
+  {
+    "baseTime": 1719327600000,
+    "stockCode": "A005930",
+    "volume": 17783242,
+    "low": 79900,
+    "open": 80100,
+    "close": 81300,
+    "high": 81400
+  },
+  {
+    "baseTime": 1719241200000,
+    "stockCode": "A005930",
+    "volume": 19088458,
+    "low": 80100,
+    "open": 80600,
+    "close": 80800,
+    "high": 81800
+  },
+  {
+    "baseTime": 1719154800000,
+    "stockCode": "A005930",
+    "volume": 15454227,
+    "low": 79500,
+    "open": 79700,
+    "close": 80600,
+    "high": 80900
+  },
+  {
+    "baseTime": 1718895600000,
+    "stockCode": "A005930",
+    "volume": 17907523,
+    "low": 80000,
+    "open": 80700,
+    "close": 80000,
+    "high": 80800
+  }
+]
