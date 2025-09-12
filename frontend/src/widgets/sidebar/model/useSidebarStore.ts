@@ -1,26 +1,34 @@
 import { create } from 'zustand';
 interface SidebarState {
-  isOpen: boolean;
   selectedItem: string;
+  lastSelectedItem: string;
 }
 interface SidebarAction {
-  toggleIsOpen: () => void;
   changeSelectedItem: (selectedItem: string) => void;
+  toggleSelectedItem: () => void;
 }
 
 const initialState: SidebarState = {
-  isOpen: false,
-  selectedItem: 'default',
+  selectedItem: 'closed',
+  lastSelectedItem: 'my-investment-page',
 };
 
 const useSidebarStore = create<SidebarState & SidebarAction>()((set, get) => ({
   ...initialState,
-  toggleIsOpen: () => set({ isOpen: !get().isOpen }),
   changeSelectedItem: (selectedItem: string) => {
     if (selectedItem === get().selectedItem) {
-      set({ selectedItem: 'default' });
+      set({ lastSelectedItem: get().selectedItem });
+      set({ selectedItem: 'closed' });
     } else {
       set({ selectedItem: selectedItem });
+    }
+  },
+  toggleSelectedItem: () => {
+    if (get().selectedItem === 'closed') {
+      set({ selectedItem: get().lastSelectedItem });
+    } else {
+      set({ lastSelectedItem: get().selectedItem });
+      set({ selectedItem: 'closed' });
     }
   },
 }));
