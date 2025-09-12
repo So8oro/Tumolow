@@ -1,22 +1,52 @@
 import { SidebarButtonProps } from '../model/constants';
+import clsx from 'clsx';
+import useSidebarStore from '../model/useSidebarStore';
 
 function SidebarButton({
   sidebarButtonProps,
 }: {
   sidebarButtonProps: SidebarButtonProps;
 }) {
+  const base =
+    'group inline-flex h-16 w-full flex-col items-center justify-center rounded-xl border transition-colors ' +
+    'focus:outline-none focus:ring-2 focus:ring-blue-200';
+
+  const normal = 'bg-white border-slate-200 text-slate-700 hover:bg-blue-50';
+
+  const active = 'bg-teal-600 border-teal-600 text-white hover:bg-teal-600';
+  const { Icon, text, onClick } = sidebarButtonProps;
+
+  const isActive = useSidebarStore(
+    s => s.selectedItem === sidebarButtonProps.label,
+  );
   return (
     <button
-      className="border-border flex h-12 w-120 items-center justify-center gap-2 hover:bg-blue-50"
-      aria-label={sidebarButtonProps.label}
-      onClick={sidebarButtonProps.onClick}
+      type="button"
+      onClick={onClick}
+      className={clsx(base, isActive ? active : normal)}
+      aria-current={isActive ? 'page' : undefined}
+      aria-label={text}
+      title={text}
     >
-      <sidebarButtonProps.ICON className="h-4 w-4" />
-      {sidebarButtonProps.text && (
-        <span className="text-sm">{sidebarButtonProps.text}</span>
+      <Icon
+        className={clsx(
+          'h-5 w-5 transition-transform',
+          isActive ? 'text-white' : 'text-slate-700',
+          'group-hover:-translate-y-0.5',
+        )}
+        aria-hidden="true"
+      />
+      {text && (
+        <span
+          className={clsx(
+            'mt-1 text-[11px] leading-none font-medium',
+            isActive ? 'text-white' : 'text-slate-700',
+          )}
+        >
+          {text}
+        </span>
       )}
     </button>
   );
 }
-
 export default SidebarButton;

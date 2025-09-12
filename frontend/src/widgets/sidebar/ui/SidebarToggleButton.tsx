@@ -9,11 +9,17 @@ function SidebarToggleButton() {
 
   return (
     <button
-      className="border-border flex h-12 w-120 items-center justify-center gap-2 hover:bg-blue-50"
+      type="button"
       onClick={toggleSidebar}
+      aria-pressed={isOpen}
       aria-label={label}
+      title={label}
+      className="group inline-flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-blue-50 focus:ring-2 focus:ring-blue-200 focus:outline-none"
     >
-      <Icon className="h-4 w-4" />
+      <Icon
+        className="h-5 w-5 text-slate-700 transition-transform group-hover:-translate-y-0.5"
+        aria-hidden="true"
+      />
     </button>
   );
 }
