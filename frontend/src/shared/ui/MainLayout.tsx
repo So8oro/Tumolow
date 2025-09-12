@@ -6,10 +6,8 @@ function MainLayout() {
   return (
     <div className="bg-background relative flex h-full min-h-screen flex-col">
       <Header />
-      <div className="flex">
-        <Outlet />
-        <Sidebar />
-      </div>
+      <Outlet />
+      <Sidebar />
     </div>
   );
 }
