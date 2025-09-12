@@ -1,12 +1,12 @@
 import { getStockMetadata } from '@/entities/stock/model/requests';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 
 const useStockMetadata = (stockCode: string) => {
-  const { data, isLoading, error } = useQuery({
+  const { data, error } = useSuspenseQuery({
     queryKey: ['stockMetadata', stockCode],
     queryFn: () => getStockMetadata(stockCode),
   });
-  return { data, isLoading, error };
+  return { data, error };
 };
 
 export { useStockMetadata };
