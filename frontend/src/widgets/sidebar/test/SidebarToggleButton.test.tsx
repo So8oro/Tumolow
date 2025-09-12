@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event';
 import SidebarToggleButton from '@/widgets/sidebar/ui/SidebarToggleButton';
 import * as storeModule from '@/widgets/sidebar/model/useSidebarStore';
 
-const spy = jest.spyOn(storeModule.default.getState(), 'toggleIsOpen');
+const spy = jest.spyOn(storeModule.default.getState(), 'toggleSelectedItem');
 
 describe('SidebarToggleButton', () => {
   beforeEach(() => {
-    storeModule.default.setState({ isOpen: false });
+    storeModule.default.setState({ selectedItem: 'closed' });
     render(<SidebarToggleButton />);
   });
   test('SidebarToggleButton이 렌더링된다.', () => {

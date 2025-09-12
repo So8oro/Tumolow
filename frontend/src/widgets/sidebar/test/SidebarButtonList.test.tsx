@@ -14,7 +14,7 @@ describe('사이드바 버튼 리스트', () => {
 
   test('사이드바가 열려있으면 접기 버튼이 랜더링된다.', () => {
     act(() => {
-      useSidebarStore.setState({ isOpen: true });
+      useSidebarStore.getState().toggleSelectedItem();
     });
 
     expect(
@@ -24,7 +24,7 @@ describe('사이드바 버튼 리스트', () => {
 
   test('사이드바가 닫혀있으면 펼치기 버튼이 랜더링된다.', () => {
     act(() => {
-      useSidebarStore.setState({ isOpen: false });
+      useSidebarStore.getState().toggleSelectedItem();
     });
 
     expect(
