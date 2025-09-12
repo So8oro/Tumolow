@@ -1,6 +1,6 @@
-import { SidebarButtonProps } from '../model/constants';
+import { SidebarButtonProps } from '@/widgets/sidebar/model/constants';
 import clsx from 'clsx';
-import useSidebarStore from '../model/useSidebarStore';
+import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 
 function SidebarButton({
   sidebarButtonProps,
@@ -21,10 +21,10 @@ function SidebarButton({
   );
   return (
     <button
-      type="button"
       onClick={onClick}
       className={clsx(base, isActive ? active : normal)}
       aria-current={isActive ? 'page' : undefined}
+      aria-pressed={isActive}
       aria-label={label}
     >
       <Icon

@@ -1,6 +1,6 @@
-import { SidebarButtonProps } from '../model/constants';
-import SidebarButton from './SidebarButton';
-import SidebarToggleButton from './SidebarToggleButton';
+import { SidebarButtonProps } from '@/widgets/sidebar/model/constants';
+import SidebarButton from '@/widgets/sidebar/ui/SidebarButton';
+import SidebarToggleButton from '@/widgets/sidebar/ui/SidebarToggleButton';
 
 function SidebarButtonList({ items }: { items: SidebarButtonProps[] }) {
   return (
@@ -10,10 +10,7 @@ function SidebarButtonList({ items }: { items: SidebarButtonProps[] }) {
     >
       <SidebarToggleButton />
       {items.map(item => (
-        <SidebarButton
-          key={item.label} // 키 보완
-          sidebarButtonProps={item}
-        />
+        <SidebarButton key={item.label} sidebarButtonProps={item} />
       ))}
     </nav>
   );

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import SidebarButton from '../ui/SidebarButton';
-import { SidebarButtonProps } from '../model/constants';
-import { LucideIcon, Settings } from 'lucide-react';
+import SidebarButton from '@/widgets/sidebar/ui/SidebarButton';
+import { SidebarButtonProps } from '@/widgets/sidebar/model/constants';
+import { Settings } from 'lucide-react';
 import userEvent from '@testing-library/user-event';
 
 const mockSidebarButtonProps: SidebarButtonProps = {

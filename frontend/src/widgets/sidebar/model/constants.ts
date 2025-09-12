@@ -11,7 +11,7 @@ import {
   LucideIcon,
   Settings,
 } from 'lucide-react';
-import useSidebarStore from './useSidebarStore';
+import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 
 export type SidebarButtonProps = {
   text: string;

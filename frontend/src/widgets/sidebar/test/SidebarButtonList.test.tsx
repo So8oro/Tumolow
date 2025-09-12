@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
-import SidebarButtonList from '../ui/SidebarButtonList';
-import { SIDEBAR_CONTENTS } from '../model/constants';
-import useSidebarStore from '../model/useSidebarStore';
+import SidebarButtonList from '@/widgets/sidebar/ui/SidebarButtonList';
+import { SIDEBAR_CONTENTS } from '@/widgets/sidebar/model/constants';
+import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 
 describe('사이드바 버튼 리스트', () => {
   beforeEach(() => {
