@@ -14,7 +14,7 @@ function SidebarButton({
   const normal = 'bg-white border-slate-200 text-slate-700 hover:bg-blue-50';
 
   const active = 'bg-teal-600 border-teal-600 text-white hover:bg-teal-600';
-  const { Icon, text, onClick } = sidebarButtonProps;
+  const { Icon, text, onClick, label } = sidebarButtonProps;
 
   const isActive = useSidebarStore(
     s => s.selectedItem === sidebarButtonProps.label,
@@ -25,8 +25,7 @@ function SidebarButton({
       onClick={onClick}
       className={clsx(base, isActive ? active : normal)}
       aria-current={isActive ? 'page' : undefined}
-      aria-label={text}
-      title={text}
+      aria-label={label}
     >
       <Icon
         className={clsx(
@@ -36,16 +35,14 @@ function SidebarButton({
         )}
         aria-hidden="true"
       />
-      {text && (
-        <span
-          className={clsx(
-            'mt-1 text-[11px] leading-none font-medium',
-            isActive ? 'text-white' : 'text-slate-700',
-          )}
-        >
-          {text}
-        </span>
-      )}
+      <span
+        className={clsx(
+          'mt-1 text-[11px] leading-none font-medium',
+          isActive ? 'text-white' : 'text-slate-700',
+        )}
+      >
+        {text}
+      </span>
     </button>
   );
 }

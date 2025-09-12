@@ -13,7 +13,6 @@ function SidebarToggleButton() {
       onClick={toggleSidebar}
       aria-pressed={isOpen}
       aria-label={label}
-      title={label}
       className="group inline-flex h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-blue-50 focus:ring-2 focus:ring-blue-200 focus:outline-none"
     >
       <Icon

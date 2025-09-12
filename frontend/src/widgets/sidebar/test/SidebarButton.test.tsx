@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 
 const mockSidebarButtonProps: SidebarButtonProps = {
   text: 'test',
-  ICON: Settings,
+  Icon: Settings,
   label: '테스트',
   onClick: jest.fn(),
 };

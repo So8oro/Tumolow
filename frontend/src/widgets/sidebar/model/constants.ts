@@ -14,7 +14,7 @@ import {
 import useSidebarStore from './useSidebarStore';
 
 export type SidebarButtonProps = {
-  text?: string;
+  text: string;
   Icon: LucideIcon;
   label: string;
   onClick: () => void;
