@@ -10,6 +10,7 @@ import {
   Send,
   LucideIcon,
   Settings,
+  Wallet,
 } from 'lucide-react';
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 
@@ -25,9 +26,7 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     text: 'Home',
     Icon: Home,
     label: 'home-page',
-    onClick: () => {
-      useSidebarStore.setState({ selectedItem: 'home-page' });
-    },
+    onClick: () => {},
   },
   {
     text: 'Profile',
@@ -40,5 +39,13 @@ export const SIDEBAR_CONTENTS: SidebarButtonProps[] = [
     Icon: Settings,
     label: 'settings-page',
     onClick: () => {},
+  },
+  {
+    text: '내 투자',
+    Icon: Wallet,
+    label: 'my-investment-page',
+    onClick: () => {
+      useSidebarStore.getState().changeSelectedItem('my-investment-page');
+    },
   },
 ];

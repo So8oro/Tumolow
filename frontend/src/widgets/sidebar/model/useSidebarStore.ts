@@ -5,7 +5,7 @@ interface SidebarState {
 }
 interface SidebarAction {
   toggleIsOpen: () => void;
-  setSelectedItem: (selectedItem: string) => void;
+  changeSelectedItem: (selectedItem: string) => void;
 }
 
 const initialState: SidebarState = {
@@ -16,7 +16,13 @@ const initialState: SidebarState = {
 const useSidebarStore = create<SidebarState & SidebarAction>()((set, get) => ({
   ...initialState,
   toggleIsOpen: () => set({ isOpen: !get().isOpen }),
-  setSelectedItem: (selectedItem: string) => set({ selectedItem }),
+  changeSelectedItem: (selectedItem: string) => {
+    if (selectedItem === get().selectedItem) {
+      set({ selectedItem: 'default' });
+    } else {
+      set({ selectedItem: selectedItem });
+    }
+  },
 }));
 
 export default useSidebarStore;
