@@ -8,12 +8,14 @@ function SidebarButton({
   sidebarButtonProps: SidebarButtonProps;
 }) {
   const base =
-    'group inline-flex h-16 w-full flex-col items-center justify-center rounded-xl border transition-colors ' +
-    'focus:outline-none focus:ring-2 focus:ring-blue-200';
+    'group inline-flex h-16 w-full flex-col items-center justify-center border transition-colors ' +
+    'focus:outline-none focus:ring-2 rounded-xl focus:ring-blue-200';
 
-  const normal = 'bg-white border-slate-200 text-slate-700 hover:bg-blue-50';
+  const normal =
+    'bg-white z-10 border-slate-200 text-slate-700 hover:bg-blue-50';
 
-  const active = 'bg-teal-600 border-teal-600 text-white hover:bg-teal-600';
+  const active =
+    'bg-teal-600 border-teal-600 text-white hover:bg-teal-600 z-20';
   const { Icon, text, onClick, label } = sidebarButtonProps;
 
   const isActive = useSidebarStore(

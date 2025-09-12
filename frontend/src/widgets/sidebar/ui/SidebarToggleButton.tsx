@@ -2,10 +2,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 
 function SidebarToggleButton() {
-  const isOpen = useSidebarStore(s => s.isOpen);
+  const isOpen = useSidebarStore(s => s.selectedItem !== 'closed');
   const Icon = isOpen ? ChevronLeft : ChevronRight;
   const label = isOpen ? '사이드바 접기' : '사이드바 펼치기';
-  const toggleIsOpen = useSidebarStore(s => s.toggleIsOpen);
+  const toggleIsOpen = useSidebarStore(s => s.toggleSelectedItem);
 
   return (
     <button
