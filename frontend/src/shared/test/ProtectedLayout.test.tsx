@@ -26,7 +26,7 @@ function AppUnderTest() {
 
 describe('ProtectedRoute', () => {
   test('로그인이 되면 자식이 렌더링 된다', async () => {
-    jest.mock('@/features/auth/api/request', () => ({
+    jest.mock('@/entities/user/model/requests', () => ({
       getMe: jest.fn().mockResolvedValue({
         data: {
           data: {
@@ -44,7 +44,7 @@ describe('ProtectedRoute', () => {
     });
   });
   test('로그인이 안되면 로그인페이지로 이동한다.', async () => {
-    jest.mock('@/features/auth/api/request', () => ({
+    jest.mock('@/entities/user/model/requests', () => ({
       getMe: jest.fn().mockRejectedValueOnce(new Error('403 Forbidden')),
     }));
     render(<AppUnderTest />);

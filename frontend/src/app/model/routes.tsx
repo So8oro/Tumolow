@@ -17,7 +17,7 @@ const mainLayoutRoutes: readonly Route[] = [
   {
     path: '/stockDetail/:stockCode',
     element: <StockDetailPage />,
-    label: 'stock-detail-page',
+    label: '주식 상세 페이지',
   },
 ];
 

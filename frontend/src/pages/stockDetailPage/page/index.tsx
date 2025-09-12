@@ -7,7 +7,10 @@ export default function StockDetailPage() {
   const params = useParams();
   const stockCode = params.stockCode as string;
   return (
-    <div className="bg-background border-border rounded-lg border p-4">
+    <main
+      aria-label="주식 상세 페이지"
+      className="bg-background border-border rounded-lg border p-4"
+    >
       <StockMetadata stockCode={stockCode} />
       <div className="flex items-center gap-2">
         <button className="text-muted-foreground flex items-center gap-1 px-2 py-1 text-sm">
@@ -20,6 +23,6 @@ export default function StockDetailPage() {
         </button>
       </div>
       <StockChart stockCode={stockCode} />
-    </div>
+    </main>
   );
 }

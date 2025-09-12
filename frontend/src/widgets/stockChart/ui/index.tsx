@@ -184,7 +184,7 @@ function StockChart({ stockCode }: StockChartProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg">
+    <div className="overflow-hidden rounded-lg" aria-label="주식 차트">
       <HighchartsReact
         highcharts={Highcharts}
         constructorType={'stockChart'}
