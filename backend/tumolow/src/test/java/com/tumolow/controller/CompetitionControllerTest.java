@@ -4,6 +4,7 @@ import static org.mockito.BDDMockito.given;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,6 +20,14 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * 이 테스트는 웹 계층(컨트롤러)만 가볍게 올려서
+ * GET /api/competitions 응답이 명세대로 나오는지 검증합니다.
+ *
+ * - @WebMvcTest: 컨트롤러 관련 빈만 로드하여 빠른 테스트가 가능합니다.
+ * - @MockitoBean: 서비스 레이어를 목(Mock)으로 대체해 컨트롤러만 집중 검증합니다.
+ * - @WithMockUser: 시큐리티를 통과시키기 위한 가짜 사용자 컨텍스트를 부여합니다.
+ */
 @WebMvcTest(CompetitionController.class)
 class CompetitionControllerTest {
 
@@ -58,6 +67,8 @@ class CompetitionControllerTest {
                         .with(csrf())
                         .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON))
+                // 요청/응답 전체 전문을 콘솔에 출력합니다. 디버깅에 유용합니다.
+                .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json;charset=UTF-8"))
                 // 최상위 키 "Out" 존재 및 배열 길이
