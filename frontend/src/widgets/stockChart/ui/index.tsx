@@ -57,10 +57,10 @@ function StockChart({ stockCode }: StockChartProps) {
   const out = initialCandle.Out as getStockInitialCandleResponse['Out'];
   const ohlc = [] as any;
   const volume = [] as any;
-  out.forEach((item: any) => {
-    ohlc.push([item.baseTime, item.open, item.high, item.low, item.close]);
-    volume.push([item.baseTime, item.volume]);
-  });
+  // out.forEach((item: any) => {
+  //   ohlc.push([item.baseTime, item.open, item.high, item.low, item.close]);
+  //   volume.push([item.baseTime, item.volume]);
+  // });
 
   console.log(ohlc, volume);
 

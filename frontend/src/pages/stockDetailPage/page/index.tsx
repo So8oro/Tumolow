@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import StockChart from '@/widgets/stockChart/ui';
 import StockMetadata from '@/widgets/stockMetadata/ui';
 import StockMetadataSkeleton from '@/widgets/stockMetadata/ui/Skeleton';
+import StockChartSkeleton from '@/widgets/stockChart/ui/Skeleton';
 
 export default function StockDetailPage() {
   const params = useParams();
@@ -26,7 +27,9 @@ export default function StockDetailPage() {
           관심 종목
         </button>
       </div>
-      <StockChart stockCode={stockCode} />
+      <Suspense fallback={<StockChartSkeleton />}>
+        <StockChart stockCode={stockCode} />
+      </Suspense>
     </main>
   );
 }
