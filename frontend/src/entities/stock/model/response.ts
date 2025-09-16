@@ -7,7 +7,7 @@ interface getStockMetadataResponse {
 }
 
 interface getStockInitialCandleResponse {
-  Out: {
+  Out: Array<{
     baseTime: string;
     stockCode: string;
     volume: number;
@@ -15,7 +15,7 @@ interface getStockInitialCandleResponse {
     open: number;
     close: number;
     high: number;
-  };
+  }>;
 }
 
 export type { getStockMetadataResponse, getStockInitialCandleResponse };

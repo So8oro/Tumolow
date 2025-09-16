@@ -9,9 +9,23 @@ const getStockMetadata = async (stockCode: string) => {
   return response.data as getStockMetadataResponse;
 };
 
-const getStockInitialCandle = async (stockCode: string) => {
-  const response = await api.get(`/api/stocks/${stockCode}/candle`);
+const getStockInitialCandle = async (stockCode: string, interval: string) => {
+  const response = await api.get(
+    `/api/stocks/${stockCode}/candle?interval=${interval}`,
+  );
   return response.data as getStockInitialCandleResponse;
 };
 
-export { getStockMetadata, getStockInitialCandle };
+const getStockCandle = async (
+  stockCode: string,
+  interval: string,
+  from: number,
+  to: number,
+) => {
+  const response = await api.get(`/api/stocks/${stockCode}/candle`, {
+    params: { interval, from: from.toString(), to: to.toString() },
+  });
+  return response.data as getStockInitialCandleResponse;
+};
+
+export { getStockMetadata, getStockInitialCandle, getStockCandle };
