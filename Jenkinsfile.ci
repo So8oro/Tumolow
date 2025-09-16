@@ -36,8 +36,6 @@ pipeline {
         DDL_AUTO = "create"
         
         // 경로/포트/도메인
-        BACKEND_DIR = "backend/tumolow"
-        FRONTEND_DIR = "frontend"
         CONTAINER_NAME = "tumolow-backend"
         SERVICE_PORT = "8081"
         NGINX_DOC_ROOT = "/var/lib/jenkins/tumolow"

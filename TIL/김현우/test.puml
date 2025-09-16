@@ -1,0 +1,78 @@
+@startuml
+' ==== Brand logos (Gil Barbara) ====
+!define GB https://raw.githubusercontent.com/plantuml-stdlib/gilbarbara-plantuml-sprites/v1.1/sprites
+!includeurl GB/react.puml
+!includeurl GB/spring.puml
+!includeurl GB/postgresql.puml
+!includeurl GB/nginx.puml
+!includeurl GB/jenkins.puml
+
+' ==== Generic cloud (Font Awesome 5 from tupadr3) ====
+!define ICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/v3.0.0/icons
+!includeurl ICONS/common.puml
+!includeurl ICONS/font-awesome-5/cloud.puml
+
+' ==== Style (PPT-friendly) ====
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam linetype ortho
+skinparam ArrowColor #5B6B73
+skinparam ArrowThickness 1.2
+skinparam RectangleBackgroundColor #F8FAFC
+skinparam RectangleBorderColor #A8B0B6
+
+top to bottom direction
+title 모의투자 서비스 아키텍처
+
+' ==== Frontend ====
+frame "Frontend" #E8F3FF {
+  rectangle "<$react>\nReact + TypeScript\nTailwind · React Query · Axios · Zustand" as FE
+}
+
+' ==== Edge ====
+frame "Edge" #EAFBF0 {
+  node "<$nginx>\nNginx\nReverse Proxy / TLS" as NGX
+}
+
+' ==== Backend ====
+frame "Backend" #F5F7FA {
+  node "<$spring>\nSpring Boot Microservices\n(Market · Stock · Order/Exec · Holdings · Competition · Watchlist · Account)" as BE
+}
+
+' ==== Data Storage (세로 스택) ====
+frame "Storage" #FFF1F2 {
+  database "<$postgresql>\nPostgreSQL\n주문/사용자/업무" as PG
+  database "TimescaleDB\n시계열/차트" as TS
+}
+
+' ==== External API ====
+frame "External API" #FFFBEB {
+  cloud "<$cloud>\nDB 증권 OpenAPI\n실시간 주가" as DBAPI
+}
+
+' ==== CI/CD ====
+frame "CI/CD" #F6F1FF {
+  node "<$jenkins>\nJenkins\nBuild · Test · Deploy" as JK
+}
+
+' ==== Flows (세로 방향으로 간결히) ====
+FE --> NGX : HTTPS
+NGX --> BE : REST / JSON
+BE --> PG
+BE --> TS
+DBAPI --> BE : Market Data
+
+' CI/CD (점선)
+JK -[dashed]-> NGX : 배포/리로드
+JK -[dashed]-> BE  : 빌드/배포
+
+' ==== Notes ====
+note bottom of PG
+  Flyway로 스키마 버전 관리
+end note
+
+@enduml
