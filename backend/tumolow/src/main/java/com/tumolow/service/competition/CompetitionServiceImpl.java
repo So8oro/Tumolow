@@ -2,6 +2,8 @@ package com.tumolow.service.competition;
 
 import com.tumolow.dto.response.competition.CompetitionResponse;
 import com.tumolow.entity.Competition;
+import com.tumolow.exception.CustomRuntimeException;
+import com.tumolow.exception.ExceptionCode;
 import com.tumolow.repository.CompetitionRepository;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,6 +39,21 @@ public class CompetitionServiceImpl implements CompetitionService {
                         .description(c.getDescription())
                         .build())
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public CompetitionResponse getCompetitionById(Long competitionId) {
+        // 단건 조회. 존재하지 않으면 404 예외 발생
+        Competition c = competitionRepository.findById(competitionId)
+                .orElseThrow(() -> new CustomRuntimeException(ExceptionCode.COMPETITION_NOT_FOUND));
+
+        return CompetitionResponse.builder()
+                .competitionId(c.getCompetitionId())
+                .startTime(c.getStartTime())
+                .endTime(c.getEndTime())
+                .name(c.getName())
+                .description(c.getDescription())
+                .build();
     }
 }
 

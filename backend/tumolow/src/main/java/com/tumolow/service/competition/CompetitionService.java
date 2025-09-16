@@ -18,6 +18,12 @@ public interface CompetitionService {
      * - 시간 값은 DB의 epoch millisecond(Long)을 그대로 전달합니다.
      */
     List<CompetitionResponse> getAllCompetitions();
+
+    /**
+     * competitionId로 단일 대회 정보를 조회합니다.
+     * - 존재하지 않으면 404에 해당하는 예외를 던집니다.
+     */
+    CompetitionResponse getCompetitionById(Long competitionId);
 }
 
 

@@ -1,11 +1,13 @@
 package com.tumolow.controller;
 
 import com.tumolow.dto.response.competition.CompetitionsOutResponse;
+import com.tumolow.dto.response.competition.CompetitionResponse;
 import com.tumolow.service.competition.CompetitionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,6 +36,15 @@ public class CompetitionController {
         return ResponseEntity.ok(
                 new CompetitionsOutResponse(competitionService.getAllCompetitions())
         );
+    }
+
+    /**
+     * 개별 대회 정보를 반환합니다.
+     * - 최상위 래퍼 없이 CompetitionResponse 단일 객체를 반환합니다.
+     */
+    @GetMapping(value = "/{competitionId}", produces = MediaType.APPLICATION_JSON_VALUE + "; charset=utf-8")
+    public ResponseEntity<CompetitionResponse> getCompetitionById(@PathVariable("competitionId") Long competitionId) {
+        return ResponseEntity.ok(competitionService.getCompetitionById(competitionId));
     }
 }
 
