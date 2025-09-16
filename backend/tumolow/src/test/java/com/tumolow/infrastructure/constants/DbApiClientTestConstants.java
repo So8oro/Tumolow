@@ -1,6 +1,60 @@
 package com.tumolow.infrastructure.constants;
 
+import com.tumolow.dto.external.DbRestMultiPriceResponse.MultiPriceItem;
+import java.util.List;
+
 public class DbApiClientTestConstants {
+    public static final List<MultiPriceItem> TEST_DB_MULTIPRICE_RESPONSE = List.of(
+            createMultiPriceItem("005930", 54500L, 55000L, 54000L, 54200L, 54000L, 500L, 0.92),
+            createMultiPriceItem("000660", 120000L, 122000L, 119000L, 120500L, 119500L, 1500L, 1.26),
+            createMultiPriceItem("035420", 85000L, 86000L, 84000L, 84500L, 84500L, 500L, 0.59),
+            createMultiPriceItem("207940", 32000L, 33000L, 31500L, 32200L, 31800L, 200L, 0.63),
+            createMultiPriceItem("005380", 45000L, 46000L, 44500L, 45200L, 44800L, 200L, 0.45)
+    );
+
+    private static MultiPriceItem createMultiPriceItem(String stockCode, Long price, Long high, Long low, Long open, Long standard, Long change, Double changeRate) {
+        try {
+            var constructor = MultiPriceItem.class.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            var item = constructor.newInstance();
+
+            var stockCodeField = MultiPriceItem.class.getDeclaredField("stockCode");
+            stockCodeField.setAccessible(true);
+            stockCodeField.set(item, stockCode);
+
+            var priceField = MultiPriceItem.class.getDeclaredField("price");
+            priceField.setAccessible(true);
+            priceField.set(item, price);
+
+            var highField = MultiPriceItem.class.getDeclaredField("high");
+            highField.setAccessible(true);
+            highField.set(item, high);
+
+            var lowField = MultiPriceItem.class.getDeclaredField("low");
+            lowField.setAccessible(true);
+            lowField.set(item, low);
+
+            var openField = MultiPriceItem.class.getDeclaredField("open");
+            openField.setAccessible(true);
+            openField.set(item, open);
+
+            var standardField = MultiPriceItem.class.getDeclaredField("standard");
+            standardField.setAccessible(true);
+            standardField.set(item, standard);
+
+            var changeField = MultiPriceItem.class.getDeclaredField("change");
+            changeField.setAccessible(true);
+            changeField.set(item, change);
+
+            var changeRateField = MultiPriceItem.class.getDeclaredField("changeRate");
+            changeRateField.setAccessible(true);
+            changeRateField.set(item, changeRate);
+
+            return item;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create MultiPriceItem", e);
+        }
+    }
     public static final String TEST_DB_QUOTE_DATA = """
             {
                 "body": {
