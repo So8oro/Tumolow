@@ -7,7 +7,7 @@ interface StockMetadataProps {
 }
 
 function StockMetadata({ stockCode }: StockMetadataProps) {
-  const { data: stock, error } = useStockMetadata(stockCode);
+  const { data: stock } = useStockMetadata(stockCode);
   const companyName = masterFileMap[stockCode];
   return (
     <section aria-label="주식 메타데이터">
