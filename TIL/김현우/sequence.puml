@@ -1,0 +1,86 @@
+@startuml
+' ==== Brand logos (Gil Barbara) ====
+!define GB https://raw.githubusercontent.com/plantuml-stdlib/gilbarbara-plantuml-sprites/v1.1/sprites
+!includeurl GB/react.puml
+!includeurl GB/spring.puml
+!includeurl GB/postgresql.puml
+!includeurl GB/nginx.puml
+
+' ==== Generic cloud (Font Awesome 5 from tupadr3) ====
+!define ICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/v3.0.0/icons
+!includeurl ICONS/common.puml
+!includeurl ICONS/font-awesome-5/cloud.puml
+
+' ==== Style (PPT-friendly) ====
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam SequenceArrowColor #5B6B73
+skinparam SequenceArrowThickness 1.2
+skinparam ParticipantBackgroundColor #EEF2F7
+skinparam ParticipantBorderColor #A8B0B6
+skinparam BoxPadding 10
+skinparam ParticipantPadding 12
+skinparam SequenceBoxBackgroundColor #F8FAFC
+skinparam SequenceBoxBorderColor #A8B0B6
+skinparam SequenceGroupBackgroundColor #F8FAFC
+skinparam SequenceGroupBorderColor #A8B0B6
+autonumber
+
+title 주문 → 체결 → 자산 반영 (요약 플로우)
+
+actor User as U
+
+box "Frontend" #E8F3FF
+  participant "<$react>\nReact SPA" as FE
+end box
+
+box "Edge" #EAFBF0
+  participant "<$nginx>\nNginx (Reverse Proxy / TLS)" as N
+end box
+
+box "Backend" #F5F7FA
+  participant "<$spring>\nOrder/Execution" as S_OE
+  participant "<$spring>\nPortfolio/Holdings" as S_PH
+  participant "<$spring>\nMarket" as S_M
+end box
+
+box "Storage" #FFF1F2
+  database "<$postgresql>\nPostgreSQL" as PG
+  database "TimescaleDB" as TS
+end box
+
+box "External API" #FFFBEB
+  participant "<$cloud>\nDB 증권 OpenAPI" as DBAPI
+end box
+
+== 주문 접수 ==
+U -> FE : 종목/수량/가격 입력 후 주문
+FE -> N : POST /orders (JWT)
+N  -> S_OE : 라우팅
+S_OE -> PG : 주문 저장(PENDING)
+S_OE --> FE : 주문 접수 응답(orderId)
+
+== 체결 & 자산 반영 ==
+S_OE -> S_OE : 매칭/체결 로직
+S_OE -> PG : 체결 결과 기록
+S_OE -> S_PH : 체결 이벤트 전달
+S_PH -> PG : 보유/예수금 업데이트
+
+== 자산 조회 ==
+FE -> N : GET /holdings
+N  -> S_PH : 요청
+S_PH -> PG : 조회
+S_PH --> FE : 최신 자산/포지션
+
+== 실시간 시세(요약) ==
+group 실시간 시세 스트림/폴링
+  FE -> N : 구독/폴링(SSE·WS·HTTP)
+  N  -> S_M : 시세 요청
+  S_M -> DBAPI : 실시간 호가/체결 조회
+  S_M -> TS : 시계열 적재/조회
+  S_M --> FE : 최신 시세/차트
+end
+
+@enduml
