@@ -16,7 +16,7 @@ function StockMetadata({ stockCode }: StockMetadataProps) {
           <div className="flex items-center gap-2">
             <img
               className="h-12 w-12 rounded-md"
-              src={`/companyLogos/${stockCode}.png`}
+              src={`/src/assets/companyLogos/${stockCode}.png`}
               alt={companyName}
               onError={e => {
                 (e.currentTarget as HTMLImageElement).src = '/companyMock.png';

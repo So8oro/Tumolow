@@ -7,6 +7,8 @@ import {
   useStockMetadata,
 } from '@/entities/stock/model/hooks';
 import { getStockInitialCandleResponse } from '@/entities/stock/model/response';
+import { Maximize2 } from 'lucide-react';
+import { Heart } from 'lucide-react';
 
 interface StockChartProps {
   stockCode: string;
@@ -277,7 +279,20 @@ function StockChart({ stockCode }: StockChartProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg" aria-label="주식 차트">
+    <div
+      className="bg-background w-1/2 overflow-hidden rounded-lg"
+      aria-label="주식 차트"
+    >
+      <div className="flex items-center gap-2">
+        <button className="text-muted-foreground flex items-center gap-1 px-2 py-1 text-sm">
+          <Maximize2 className="mr-1 inline h-4 w-4" />
+          차트 크게 보기
+        </button>
+        <button className="text-muted-foreground flex items-center gap-1 px-2 py-1 text-sm">
+          <Heart className="mr-1 inline h-4 w-4" />
+          관심 종목
+        </button>
+      </div>
       <div className="mb-4 flex items-center justify-between">
         <div className="flex gap-2">
           {timeframes.map(tf => (
