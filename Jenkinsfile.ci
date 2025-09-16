@@ -115,7 +115,7 @@ pipeline {
             }
         }
 
-        stage('🧪 Backend Test') {
+stage('🧪 Backend Test') {
   steps {
     echo '🧪 Running backend tests against local PostgreSQL (Docker)...'
     dir("${BACKEND_DIR}") {
@@ -155,26 +155,24 @@ pipeline {
           done
           docker exec "$PG_CONTAINER" pg_isready -U "$TEST_DB_USER" -d "$TEST_DB_NAME"
 
-          # ===== Spring Boot 표준 ENV 로 오버라이드 =====
-          export SPRING_PROFILES_ACTIVE=test
+          # ===== (선택) 초기 스키마 클린: 동일 DB 이름을 쓸 때 잔여물 방지 =====
+          docker exec -e PGPASSWORD="$TEST_DB_PASSWORD" "$PG_CONTAINER" \
+            psql -U "$TEST_DB_USER" -d "$TEST_DB_NAME" -c "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;"
 
-          # DataSource (Spring Boot가 자동 매핑해서 사용)
+          # ===== Spring Boot 표준 ENV =====
+          export SPRING_PROFILES_ACTIVE=test
           export SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:${HOST_DB_PORT}/${TEST_DB_NAME}"
           export SPRING_DATASOURCE_USERNAME="${TEST_DB_USER}"
           export SPRING_DATASOURCE_PASSWORD="${TEST_DB_PASSWORD}"
           export SPRING_DATASOURCE_DRIVER_CLASS_NAME="org.postgresql.Driver"
-
-          # JPA/Hibernate
           export SPRING_JPA_HIBERNATE_DDL_AUTO="create-drop"
           export SPRING_JPA_DATABASE_PLATFORM="org.hibernate.dialect.PostgreSQLDialect"
           export SPRING_JPA_SHOW_SQL="false"
           export SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL="false"
-
-          # Flyway/Liquibase가 있다면 테스트에서는 일단 비활성화(필요 시 켜세요)
           export SPRING_FLYWAY_ENABLED="false"
           export SPRING_LIQUIBASE_ENABLED="false"
 
-          # 나머지 외부 키들(모킹/스텁을 안 쓸 경우 최소한 존재해야 함)
+          # 외부 의존 ENV
           export GMS_API_KEY=${GMS_API_KEY}
           export GMS_WHISPER_URL=${GMS_WHISPER_URL}
           export GMS_GPT_URL=${GMS_GPT_URL}
@@ -191,7 +189,14 @@ pipeline {
           export DBSECURITY_APPKEY=${DBSECURITY_APPKEY}
           export DBSECURITY_APPSECRETKEY=${DBSECURITY_APPSECRETKEY}
 
-          ./gradlew clean test --no-daemon --stacktrace -PexcludeTags=integration
+          # ===== 핵심: JUnit 병렬 OFF (데이터 충돌/순서의존 방지) =====
+          ./gradlew clean test \
+            --no-daemon --stacktrace \
+            -Djunit.jupiter.execution.parallel.enabled=false
+
+          # 실패 요약을 콘솔에 찍기 (빠른 파악용)
+          echo "==== FAILED TESTS (if any) ===="
+          grep -R "<failure" -n build/test-results/test || true
         '
       '''
     }
@@ -207,9 +212,11 @@ pipeline {
         reportFiles: "index.html",
         reportName: "Backend Test Report"
       ])
+      archiveArtifacts artifacts: "${BACKEND_DIR}/build/reports/tests/test/**", allowEmptyArchive: true
     }
   }
 }
+
 
 
 
