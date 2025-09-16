@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
@@ -34,6 +35,9 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 public class DbWebSocketClient {
     private final String DB_WS_URL = "wss://openapi.dbsec.co.kr:7070";
     private final String DB_WS_URI = "/websocket";
+    private final String DB_WS_DISCONNECT_URL = "https://openapi.dbsec.co.kr:8443";
+    private final String DB_WS_DISCONNECT_URI = "/api/v1/websocket/disconnectSession";
+    private final String CONTENT_TYPE_HEADER_VALUE = "application/json;charset=utf-8";
     private final String DB_API_REGISTER = "1";
     private final String DB_EXEC_API_CODE = "S00";
     private final String DB_QUOTE_API_CODE = "S01";
@@ -52,15 +56,29 @@ public class DbWebSocketClient {
 
     @PostConstruct
     void init() {
-        //dbAccessToken = dbAuthenticationManager.getDbAccessToken();
         try {
+            disconnectAllWebSocketSessions();
             connectWebSocketAndSubscribeSymbol();
             log.info("WebSocket connection success");
         } catch (Exception e) {
             log.error("WebSocket connection failed", e);
             throw new RuntimeException("WebSocket connection failed", e);
         }
+    }
 
+    private void disconnectAllWebSocketSessions() {
+        WebClient client = WebClient.builder()
+                .baseUrl(DB_WS_DISCONNECT_URL)
+                .build();
+
+        client.post()
+                .uri(DB_WS_DISCONNECT_URI)
+                .header("Content-Type", CONTENT_TYPE_HEADER_VALUE)
+                .header("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken())
+                .bodyValue("")
+                .retrieve()
+                .toBodilessEntity()
+                .block();
     }
 
     private void connectWebSocketAndSubscribeSymbol() throws Exception {
@@ -217,6 +235,9 @@ public class DbWebSocketClient {
             DbWebSocketQuoteResponse response = objectMapper.readValue(message, DbWebSocketQuoteResponse.class);
 
             String stockCode = response.getBody().getStockCode();
+            if (stockCode == null || stockCode.isBlank()) {
+                return;
+            }
             QuoteInfo quoteInfo = parseQuoteMessage(response);
 
             eventPublisher.publishEvent(new QuoteEvent(stockCode, quoteInfo));
@@ -231,6 +252,9 @@ public class DbWebSocketClient {
             DbWebSocketExecResponse response = objectMapper.readValue(message, DbWebSocketExecResponse.class);
 
             String stockCode = response.getBody().getStockCode();
+            if (stockCode == null || stockCode.isBlank()) {
+                return;
+            }
             ExecInfo execInfo = parseExecMessage(response);
 
             eventPublisher.publishEvent(new ExecEvent(stockCode, execInfo));
