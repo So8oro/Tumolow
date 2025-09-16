@@ -1,0 +1,105 @@
+# 테스트 환경 기본 설정 (환경변수만, 기본값 없음)
+spring:
+  profiles:
+    active: test
+
+  # 로컬/개발 환경별 설정 파일 import
+  config:
+    import:
+      - optional:classpath:application-test.yml
+
+  # PostgreSQL 데이터베이스 설정
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tumolow}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+    # 커넥션 풀 설정
+    hikari:
+      maximum-pool-size: ${DB_MAX_POOL_SIZE:10}
+      minimum-idle: ${DB_MIN_IDLE:2}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT:20000}
+      idle-timeout: ${DB_IDLE_TIMEOUT:300000}
+      max-lifetime: ${DB_MAX_LIFETIME:1200000}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:create}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
+        default_batch_fetch_size: 100
+        show_sql: ${JPA_SHOW_SQL:true}
+        format_sql: ${JPA_FORMAT_SQL:true}
+        use_sql_comments: ${JPA_USE_SQL_COMMENTS:true}
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  # WebSocket 설정
+  websocket:
+    message-size-limit: 64KB
+    send-buffer-size-limit: 512KB
+
+  # HTTP 설정
+  mvc:
+    format:
+      date: yyyy-MM-dd
+      date-time: yyyy-MM-dd HH:mm:ss
+      time: HH:mm:ss
+
+  sql:
+    init:
+      mode: never
+
+# 서버 설정
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# JWT 설정 (환경변수에서 주입)
+jwt:
+  secret-key: ${JWT_SECRET_KEY}
+  ACCESS_TOKEN_MINUTE_TIME: ${JWT_ACCESS_TOKEN_MINUTE_TIME:30}
+  REFRESH_TOKEN_MINUTE_TIME: ${JWT_REFRESH_TOKEN_MINUTE_TIME:10080}
+
+# Kakao OAuth2 설정 (환경변수에서 주입)
+kakao:
+  client-id: ${KAKAO_CLIENT_ID}
+  redirect-url: ${KAKAO_REDIRECT_URL:http://localhost:8080/oauth2/authorization/kakao/callback}
+  client-secret: ${KAKAO_CLIENT_SECRET}
+  token-url: ${KAKAO_TOKEN_URL:https://kauth.kakao.com/oauth/token}
+
+# GMS API 설정 (환경변수에서 주입)
+gms:
+  api-key: ${GMS_API_KEY}
+  gpt-url: ${GMS_GPT_URL}
+
+# DB Security 설정 (환경변수에서 주입)
+dbsecurity:
+  appkey: ${DBSECURITY_APPKEY}
+  appsecretkey: ${DBSECURITY_APPSECRETKEY}
+
+# 앱 설정 (환경변수에서 주입)
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
+
+# 로깅 설정 (환경변수에서 주입)
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.tumolow: ${LOG_LEVEL_TUMOLOW:DEBUG}
+    org.hibernate.SQL: ${LOG_LEVEL_HIBERNATE_SQL:debug}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_LEVEL_HIBERNATE_BINDER:trace}
+    org.springframework.web: ${LOG_LEVEL_SPRING_WEB:DEBUG}
+    org.springframework.security: ${LOG_LEVEL_SPRING_SECURITY:DEBUG}
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+

@@ -21,7 +21,7 @@ class DbRestClientTest {
 
     @Test
     @DisplayName("DB API를 호출하여 멀티 현재가 데이터를 가져와야 한다")
-    void should_get_multi_price_from_real_api() throws InterruptedException {
+    void should_get_multi_price_from_real_api() {
         // Given
         given(dbRestClient.getMultiPrice()).willReturn(TEST_DB_MULTIPRICE_RESPONSE);
 
@@ -34,13 +34,11 @@ class DbRestClientTest {
         MultiPriceItem firstItem = result.get(0);
         assertThat(firstItem.getStockCode()).isNotNull().isNotEmpty();
         assertThat(firstItem.getPrice()).isNotNull().isPositive();
-
-        Thread.sleep(1000);
     }
 
     @Test
     @DisplayName("삼성전자 데이터가 응답에 포함되어야 한다")
-    void should_contain_samsung_electronics_data() throws InterruptedException {
+    void should_contain_samsung_electronics_data() {
         // Given
         given(dbRestClient.getMultiPrice()).willReturn(TEST_DB_MULTIPRICE_RESPONSE);
 
@@ -60,13 +58,11 @@ class DbRestClientTest {
 
         assertThat(samsung.getPrice()).isPositive();
         assertThat(samsung.getHigh()).isGreaterThanOrEqualTo(samsung.getLow());
-
-        Thread.sleep(1000);
     }
 
     @Test
     @DisplayName("모든 종목 데이터의 기본 필드가 유효해야 한다")
-    void should_have_valid_basic_fields_for_all_stocks() throws InterruptedException {
+    void should_have_valid_basic_fields_for_all_stocks() {
         // Given
         given(dbRestClient.getMultiPrice()).willReturn(TEST_DB_MULTIPRICE_RESPONSE);
 
@@ -87,7 +83,5 @@ class DbRestClientTest {
                 assertThat(item.getHigh()).isGreaterThanOrEqualTo(item.getLow());
             }
         });
-
-        Thread.sleep(1000);
     }
 }
