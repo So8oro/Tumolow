@@ -21,7 +21,7 @@ public class StockSSEServiceImpl implements StockSSEService {
     private final static Long TIMEOUT = 60L * 1000 * 10; // 10분
     private final Executor sseExecutor = Executors.newCachedThreadPool();
 
-    private EmitterRepositoryImpl emitterRepository;
+    private final EmitterRepositoryImpl emitterRepository;
 
     @Autowired
     StockSSEServiceImpl(EmitterRepositoryImpl emitterRepository) {
@@ -34,12 +34,8 @@ public class StockSSEServiceImpl implements StockSSEService {
         String emitterId = generateEmitterId(topic, userId);
 
         SseEmitter sseEmitter = new SseEmitter(TIMEOUT);
-        sseEmitter.onCompletion(() -> {
-            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
-        });
-        sseEmitter.onTimeout(() -> {
-            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
-        });
+        sseEmitter.onCompletion(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
+        sseEmitter.onTimeout(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
 
         if (emitterRepository.findByTopicAndEmitterId(topic, emitterId).isPresent()) {
             emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);

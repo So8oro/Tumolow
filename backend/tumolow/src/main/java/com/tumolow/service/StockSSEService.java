@@ -3,7 +3,6 @@ package com.tumolow.service;
 import com.tumolow.dto.ExecEvent;
 import com.tumolow.dto.QuoteEvent;
 import com.tumolow.enums.StockDataType;
-import org.springframework.context.event.EventListener;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;

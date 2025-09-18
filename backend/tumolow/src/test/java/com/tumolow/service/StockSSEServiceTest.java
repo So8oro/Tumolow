@@ -44,7 +44,7 @@ public class StockSSEServiceTest {
         userId = 1L;
         stockCode = "005930";
         stockDataType = StockDataType.QUOTES;
-        expectedTopic = stockCode + ":" + stockDataType.toString();
+        expectedTopic = stockCode + ":" + stockDataType;
         expectedEmitterId = expectedTopic + ":" + userId;
     }
 
