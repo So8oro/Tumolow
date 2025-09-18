@@ -1,6 +1,7 @@
 package com.tumolow.infrastructure;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tumolow.constants.StockSymbols;
 import com.tumolow.dto.external.DbRestMultiPriceResponse;
 import com.tumolow.dto.external.DbRestMultiPriceResponse.MultiPriceItem;
 import java.util.ArrayList;
@@ -23,11 +24,17 @@ public class DbRestClient {
     private final List<String> symbols = new ArrayList<>(List.of("005930", "003780"));
 
     public List<MultiPriceItem> getMultiPrice() {
-        DbRestMultiPriceResponse dbRestMultiPriceResponse = getMultiPriceFromDb();
-        return dbRestMultiPriceResponse.getOut();
+        List<MultiPriceItem> result = new ArrayList<>();
+        for (int i = 0; i < StockSymbols.ALL_GROUPS.size(); i++) {
+            List<String> symbols = StockSymbols.ALL_GROUPS.get(i);
+            if (!symbols.isEmpty()) {
+                result.addAll(getMultiPriceFromDb(i, symbols).getOut());
+            }
+        }
+        return result;
     }
 
-    private DbRestMultiPriceResponse getMultiPriceFromDb() {
+    private DbRestMultiPriceResponse getMultiPriceFromDb(int groupId, List<String> symbols) {
         Map<String, Object> in = new HashMap<>();
         in.put("dataCnt", symbols.size());
 
@@ -45,7 +52,7 @@ public class DbRestClient {
         return client.post()
                 .uri(DB_MULTIPRICE_URI)
                 .header("Content-Type", CONTENT_TYPE_HEADER_VALUE)
-                .header("authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken())
+                .header("authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId))
                 .header("cont_yn", "N")
                 .bodyValue(body)
                 .retrieve()
