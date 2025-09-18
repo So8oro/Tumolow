@@ -81,21 +81,9 @@ pipeline {
             echo "=== install ==="
             npm ci
 
-            echo "=== test with coverage ==="
-            npx jest --coverage --coverageReporters=html,text-summary
+            echo "=== test ==="
+            npx jest
           '''
-        }
-      }
-      post {
-        always {
-          publishHTML([
-            allowMissing: true,
-            alwaysLinkToLastBuild: true,
-            keepAll: true,
-            reportDir: "${FRONTEND_DIR}/coverage",
-            reportFiles: "index.html",
-            reportName: "Frontend Test Coverage"
-          ])
         }
       }
     }
@@ -158,7 +146,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "⏳ Waiting for PostgreSQL to be ready..."
-for i in $(seq 1 60); do
+for i in {1..60}; do
   if docker exec "$PG_CONTAINER" pg_isready -U "$TEST_DB_USER" -d "$TEST_DB_NAME" >/dev/null 2>&1; then
     echo "✅ PostgreSQL is ready."
     break
@@ -167,8 +155,7 @@ for i in $(seq 1 60); do
 done
 docker exec "$PG_CONTAINER" pg_isready -U "$TEST_DB_USER" -d "$TEST_DB_NAME"
 
-HOST_DB_PORT="$(docker port "$PG_CONTAINER" 5432/tcp | sed -E '\''s/.*:([0-9]+)/\\1/'\'')"
-HOST_DB_PORT="$(docker port "$PG_CONTAINER" 5432/tcp | sed -E '\''s/.*:([0-9]+)/\1/'\'')"
+HOST_DB_PORT=$(docker port "$PG_CONTAINER" 5432/tcp | sed -E 's/.*:([0-9]+)/\1/')
 [ -n "$HOST_DB_PORT" ] || { echo "❌ Failed to resolve mapped port"; exit 1; }
 echo "Postgres mapped to 127.0.0.1:${HOST_DB_PORT}"
 
