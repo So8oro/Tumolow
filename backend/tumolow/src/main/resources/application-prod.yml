@@ -20,7 +20,7 @@ spring:
   jpa:
     hibernate:
       # 첫 배포: create, 이후: validate 또는 update
-      ddl-auto: ${DDL_AUTO:create}
+      ddl-auto: ${DDL_AUTO:update}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
