@@ -128,9 +128,9 @@ pipeline {
       steps {
         echo '🧪 Running backend tests against local PostgreSQL (Docker)...'
         dir("${BACKEND_DIR}") {
-  sh(
-    label: 'Run tests with local Postgres (bash)',
-    script: '''bash -lc '
+          sh(
+            label: 'Run tests with local Postgres (bash)',
+            script: '''bash -lc '
 set -eu
 
 TEST_DB_IMAGE="postgres:16-alpine"
