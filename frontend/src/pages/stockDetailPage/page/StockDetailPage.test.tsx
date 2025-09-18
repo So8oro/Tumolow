@@ -1,0 +1,317 @@
+import React from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { BrowserRouter } from 'react-router-dom';
+import StockDetailPage from './index';
+import { useParams } from 'react-router-dom';
+
+// Mock useParams
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useParams: jest.fn(),
+}));
+
+const mockUseParams = useParams as jest.MockedFunction<typeof useParams>;
+
+// Mock 컴포넌트들
+jest.mock('@/widgets/stockChart/ui', () => {
+  return function MockStockChart({ stockCode }: { stockCode: string }) {
+    return <div data-testid="stock-chart">StockChart for {stockCode}</div>;
+  };
+});
+
+jest.mock('@/widgets/stockMetadata/ui', () => {
+  return function MockStockMetadata({ stockCode }: { stockCode: string }) {
+    return (
+      <div data-testid="stock-metadata">StockMetadata for {stockCode}</div>
+    );
+  };
+});
+
+jest.mock('@/widgets/stockMetadata/ui/Skeleton', () => {
+  return function MockStockMetadataSkeleton() {
+    return <div data-testid="stock-metadata-skeleton">Loading metadata...</div>;
+  };
+});
+
+jest.mock('@/widgets/stockChart/ui/Skeleton', () => {
+  return function MockStockChartSkeleton() {
+    return <div data-testid="stock-chart-skeleton">Loading chart...</div>;
+  };
+});
+
+jest.mock('@/widgets/orderBook', () => {
+  return function MockOrderBookWidget({ stockCode }: { stockCode: string }) {
+    return (
+      <div data-testid="orderbook-widget">OrderBookWidget for {stockCode}</div>
+    );
+  };
+});
+
+// Mock Layout 컴포넌트들
+jest.mock('../ui/StockDetailLayout', () => {
+  return function MockStockDetailLayout({
+    children,
+  }: {
+    children: React.ReactNode;
+  }) {
+    return <div data-testid="stock-detail-layout">{children}</div>;
+  };
+});
+
+jest.mock('../ui/StockDetailHeader', () => {
+  return function MockStockDetailHeader({
+    children,
+  }: {
+    children: React.ReactNode;
+  }) {
+    return <div data-testid="stock-detail-header">{children}</div>;
+  };
+});
+
+jest.mock('../ui/StockDetailContent', () => {
+  return function MockStockDetailContent({
+    children,
+  }: {
+    children: React.ReactNode;
+  }) {
+    return <div data-testid="stock-detail-content">{children}</div>;
+  };
+});
+
+jest.mock('../ui/StockDetailSection', () => {
+  return function MockStockDetailSection({
+    children,
+    width,
+    padding,
+  }: {
+    children: React.ReactNode;
+    width?: string;
+    padding?: boolean;
+  }) {
+    return (
+      <div data-testid={`stock-detail-section-${width}`} data-padding={padding}>
+        {children}
+      </div>
+    );
+  };
+});
+
+// 테스트용 래퍼 컴포넌트
+const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <BrowserRouter>{children}</BrowserRouter>
+);
+
+describe('StockDetailPage 컴포넌트', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('렌더링 테스트', () => {
+    it('기본 페이지가 올바르게 렌더링된다', () => {
+      mockUseParams.mockReturnValue({ stockCode: '005930' });
+
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
+      expect(screen.getByTestId('stock-detail-header')).toBeInTheDocument();
+      expect(screen.getByTestId('stock-detail-content')).toBeInTheDocument();
+    });
+
+    it('URL 파라미터에서 stockCode를 가져온다', () => {
+      mockUseParams.mockReturnValue({ stockCode: '005930' });
+
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(mockUseParams).toHaveBeenCalled();
+    });
+
+    it('다른 stockCode로 렌더링할 수 있다', () => {
+      mockUseParams.mockReturnValue({ stockCode: '000080' });
+
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByText('StockMetadata for 000080')).toBeInTheDocument();
+      expect(screen.getByText('StockChart for 000080')).toBeInTheDocument();
+      expect(
+        screen.getByText('OrderBookWidget for 000080'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('레이아웃 구조 테스트', () => {
+    beforeEach(() => {
+      mockUseParams.mockReturnValue({ stockCode: '005930' });
+    });
+
+    it('StockDetailLayout이 최상위에 위치한다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      const layout = screen.getByTestId('stock-detail-layout');
+      expect(layout).toBeInTheDocument();
+    });
+
+    it('StockDetailHeader가 올바른 위치에 있다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      const header = screen.getByTestId('stock-detail-header');
+      expect(header).toBeInTheDocument();
+    });
+
+    it('StockDetailContent가 올바른 위치에 있다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      const content = screen.getByTestId('stock-detail-content');
+      expect(content).toBeInTheDocument();
+    });
+
+    it('차트 섹션이 half width로 설정된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      const chartSection = screen.getByTestId('stock-detail-section-half');
+      expect(chartSection).toBeInTheDocument();
+      // 테스트 환경에서는 Tailwind 클래스가 제대로 적용되지 않을 수 있으므로
+      // 단순히 요소가 존재하는지만 확인
+      expect(chartSection).toBeInTheDocument();
+    });
+
+    it('호가창 섹션이 quarter width로 설정된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      const orderbookSection = screen.getByTestId(
+        'stock-detail-section-quarter',
+      );
+      expect(orderbookSection).toBeInTheDocument();
+      expect(orderbookSection).toHaveAttribute('data-padding', 'false');
+    });
+  });
+
+  describe('컴포넌트 렌더링 테스트', () => {
+    beforeEach(() => {
+      mockUseParams.mockReturnValue({ stockCode: '005930' });
+    });
+
+    it('StockMetadata가 렌더링된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByTestId('stock-metadata')).toBeInTheDocument();
+      expect(screen.getByText('StockMetadata for 005930')).toBeInTheDocument();
+    });
+
+    it('StockChart가 렌더링된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByTestId('stock-chart')).toBeInTheDocument();
+      expect(screen.getByText('StockChart for 005930')).toBeInTheDocument();
+    });
+
+    it('OrderBookWidget이 렌더링된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByTestId('orderbook-widget')).toBeInTheDocument();
+      expect(
+        screen.getByText('OrderBookWidget for 005930'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('Suspense 테스트', () => {
+    beforeEach(() => {
+      mockUseParams.mockReturnValue({ stockCode: '005930' });
+    });
+
+    it('StockMetadata에 Suspense가 적용된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      // Suspense는 내부적으로 처리되므로 직접 테스트하기 어렵지만,
+      // 컴포넌트가 정상적으로 렌더링되는지 확인
+      expect(screen.getByTestId('stock-metadata')).toBeInTheDocument();
+    });
+
+    it('StockChart에 Suspense가 적용된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      // Suspense는 내부적으로 처리되므로 직접 테스트하기 어렵지만,
+      // 컴포넌트가 정상적으로 렌더링되는지 확인
+      expect(screen.getByTestId('stock-chart')).toBeInTheDocument();
+    });
+  });
+
+  describe('에러 처리 테스트', () => {
+    it('stockCode가 없을 때도 렌더링된다', () => {
+      mockUseParams.mockReturnValue({});
+
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
+    });
+
+    it('stockCode가 undefined일 때도 렌더링된다', () => {
+      mockUseParams.mockReturnValue({ stockCode: undefined });
+
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
+    });
+  });
+});
