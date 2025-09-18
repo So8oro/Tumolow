@@ -9,8 +9,6 @@ Object.assign(global, {
 import { MessagePort } from 'worker_threads';
 (globalThis as any).MessagePort = MessagePort;
 
-import { fetch, Headers, Request, Response } from 'undici';
-Object.assign(globalThis, { fetch, Headers, Request, Response });
 if (!(global as any).CSS) {
   (global as any).CSS = {} as any;
 }
