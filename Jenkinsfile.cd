@@ -178,14 +178,14 @@ pipeline {
                               -e KAKAO_TOKEN_URL=${KAKAO_TOKEN_URL} \\
                               -e APP_FRONTEND_URL=${APP_FRONTEND_URL} \\
                               -e APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS} \\
-                              -e export DBSECURITY_APPKEY1=${DBSECURITY_APPKEY1} \\
-                              -e export DBSECURITY_APPSECRETKEY1=${DBSECURITY_APPSECRETKEY1} \\
-                              -e export DBSECURITY_APPKEY2=${DBSECURITY_APPKEY2} \\
-                              -e export DBSECURITY_APPSECRETKEY2=${DBSECURITY_APPSECRETKEY2} \\
-                              -e export DBSECURITY_APPKEY3=${DBSECURITY_APPKEY3} \\
-                              -e export DBSECURITY_APPSECRETKEY3=${DBSECURITY_APPSECRETKEY3} \\
-                              -e export DBSECURITY_APPKEY4=${DBSECURITY_APPKEY4} \\
-                              -e export DBSECURITY_APPSECRETKEY4=${DBSECURITY_APPSECRETKEY4} \\
+                              -e DBSECURITY_APPKEY1=${DBSECURITY_APPKEY1} \\
+                              -e DBSECURITY_APPSECRETKEY1=${DBSECURITY_APPSECRETKEY1} \\
+                              -e DBSECURITY_APPKEY2=${DBSECURITY_APPKEY2} \\
+                              -e DBSECURITY_APPSECRETKEY2=${DBSECURITY_APPSECRETKEY2} \\
+                              -e DBSECURITY_APPKEY3=${DBSECURITY_APPKEY3} \\
+                              -e DBSECURITY_APPSECRETKEY3=${DBSECURITY_APPSECRETKEY3} \\
+                              -e DBSECURITY_APPKEY4=${DBSECURITY_APPKEY4} \\
+                              -e DBSECURITY_APPSECRETKEY4=${DBSECURITY_APPSECRETKEY4} \\
                               -e TZ=Asia/Seoul \\
                               ${DOCKER_IMAGE}:${DOCKER_TAG}
                         """
