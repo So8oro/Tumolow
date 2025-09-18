@@ -53,6 +53,7 @@ export const useStockChart = ({
 
   // 현재 선택된 interval 상태
   const [currentInterval, setCurrentInterval] = useState<string>('1min');
+  const previousInterval = useRef<string>('');
 
   // 데이터 훅
   const {
@@ -60,6 +61,20 @@ export const useStockChart = ({
     isLoading,
     error,
   } = useStockChartData(stockCode, currentInterval);
+
+  // interval 변경 시 차트 데이터 초기화
+  useEffect(() => {
+    if (previousInterval.current !== currentInterval) {
+      allChartData.current = [];
+      isLoadingMore.current = false;
+      lastRequestTime.current = 0;
+      previousInterval.current = currentInterval;
+      console.log('useStockChart interval 변경:', {
+        previousInterval: previousInterval.current,
+        newInterval: currentInterval,
+      });
+    }
+  }, [currentInterval]);
 
   // 디버깅: 현재 interval과 데이터 상태 로그
   console.log('차트 데이터 상태:', {

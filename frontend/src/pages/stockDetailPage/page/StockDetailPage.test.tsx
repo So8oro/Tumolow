@@ -14,7 +14,7 @@ jest.mock('react-router-dom', () => ({
 const mockUseParams = useParams as jest.MockedFunction<typeof useParams>;
 
 // Mock 컴포넌트들
-jest.mock('@/widgets/stockChart/ui', () => {
+jest.mock('@/widgets/stockChart/ui/HighchartsStockChart', () => {
   return function MockStockChart({ stockCode }: { stockCode: string }) {
     return <div data-testid="stock-chart">StockChart for {stockCode}</div>;
   };

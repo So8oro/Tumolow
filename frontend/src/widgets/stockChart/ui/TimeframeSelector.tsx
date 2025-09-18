@@ -28,6 +28,7 @@ export const TimeframeSelector: React.FC<TimeframeSelectorProps> = ({
       {options.map(({ key, label }) => (
         <button
           key={key}
+          type="button"
           onClick={() => onIntervalChange(key)}
           className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             selectedInterval === key

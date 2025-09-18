@@ -39,6 +39,15 @@ describe('StockChart', () => {
         }
       />,
     );
-    expect(screen.getByLabelText('주식 차트')).toBeInTheDocument();
+
+    // 차트 제목이 렌더링되는지 확인
+    expect(screen.getByText('차트')).toBeInTheDocument();
+
+    // 타임프레임 버튼들이 렌더링되는지 확인
+    expect(screen.getByText('1m')).toBeInTheDocument();
+    expect(screen.getByText('5m')).toBeInTheDocument();
+
+    // 관심 버튼이 렌더링되는지 확인
+    expect(screen.getByText('관심')).toBeInTheDocument();
   });
 });

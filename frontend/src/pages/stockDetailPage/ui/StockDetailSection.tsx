@@ -25,7 +25,7 @@ const StockDetailSection: React.FC<StockDetailSectionProps> = ({
     full: 'w-full',
   }[width];
 
-  const paddingClass = padding ? 'p-0' : '';
+  const paddingClass = padding ? 'p-4 pt-0' : '';
 
   return (
     <div

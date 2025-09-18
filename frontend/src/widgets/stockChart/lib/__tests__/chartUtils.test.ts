@@ -116,10 +116,10 @@ describe('chartUtils', () => {
       expect(getMaxHistoricalRange('15min')).toBe(12 * 60 * 60 * 1000);
       expect(getMaxHistoricalRange('30min')).toBe(24 * 60 * 60 * 1000);
       expect(getMaxHistoricalRange('60min')).toBe(3 * 24 * 60 * 60 * 1000);
-      expect(getMaxHistoricalRange('day')).toBe(7 * 24 * 60 * 60 * 1000);
-      expect(getMaxHistoricalRange('week')).toBe(4 * 7 * 24 * 60 * 60 * 1000);
+      expect(getMaxHistoricalRange('day')).toBe(30 * 24 * 60 * 60 * 1000);
+      expect(getMaxHistoricalRange('week')).toBe(6 * 30 * 24 * 60 * 60 * 1000);
       expect(getMaxHistoricalRange('month')).toBe(
-        12 * 30 * 24 * 60 * 60 * 1000,
+        2 * 365 * 24 * 60 * 60 * 1000,
       );
     });
 

@@ -22,6 +22,8 @@ const useStockInitialCandle = (stockCode: string, interval: string) => {
   const { data } = useSuspenseQuery({
     queryKey: ['stockInitialCandle', stockCode, interval],
     queryFn: () => getStockInitialCandle(stockCode, interval),
+    staleTime: 0, // 데이터를 즉시 stale로 처리
+    gcTime: 0, // 가비지 컬렉션 시간을 0으로 설정하여 캐시하지 않음
   });
   return { data };
 };
@@ -35,6 +37,8 @@ const useStockCandle = (
   const { data } = useSuspenseQuery({
     queryKey: ['stockCandle', stockCode, interval, from, to],
     queryFn: () => getStockCandle(stockCode, interval, from, to),
+    staleTime: 0, // 데이터를 즉시 stale로 처리
+    gcTime: 0, // 가비지 컬렉션 시간을 0으로 설정하여 캐시하지 않음
   });
   return { data };
 };
@@ -49,6 +53,7 @@ const useStockChartData = (stockCode: string, interval: string) => {
   const requestTimeout = useRef<NodeJS.Timeout | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const previousInterval = useRef<string>('');
 
   // 직접 API 호출로 캐싱 완전 비활성화
   useEffect(() => {
@@ -56,7 +61,18 @@ const useStockChartData = (stockCode: string, interval: string) => {
       try {
         setIsLoading(true);
         setError(null);
-        allLoadedData.current = [];
+
+        // interval이 변경되었을 때만 데이터 초기화
+        if (previousInterval.current !== interval) {
+          allLoadedData.current = [];
+          currentRange.current = null;
+          isLoadingMore.current = false;
+          previousInterval.current = interval;
+          console.log('Interval 변경 감지, 데이터 초기화:', {
+            previousInterval: previousInterval.current,
+            newInterval: interval,
+          });
+        }
 
         console.log('직접 API 요청:', { stockCode, interval });
         const data = await getStockInitialCandle(stockCode, interval);

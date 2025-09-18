@@ -81,6 +81,7 @@ export const StockChartView: React.FC<StockChartViewProps> = ({
           options={chartOptions}
           oneToOne
           allowChartUpdate={false}
+          aria-label="주식 차트"
         />
       </div>
     </div>

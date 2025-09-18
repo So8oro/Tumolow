@@ -103,8 +103,11 @@ describe('StockChartView', () => {
     const customClass = 'custom-chart';
     render(<StockChartView {...defaultProps} className={customClass} />);
 
-    const container = screen.getByText('차트').closest('div');
-    expect(container).toHaveClass(customClass);
+    // 최상위 컨테이너에서 className을 확인
+    const container = screen
+      .getByTestId('highcharts-react')
+      .closest(`.${customClass}`);
+    expect(container).toBeInTheDocument();
   });
 
   it('차트 참조가 올바르게 전달되어야 한다', () => {

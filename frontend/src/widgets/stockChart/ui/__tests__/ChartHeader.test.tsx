@@ -49,7 +49,7 @@ describe('ChartHeader', () => {
     const customClass = 'custom-header';
     render(<ChartHeader {...defaultProps} className={customClass} />);
 
-    const header = screen.getByText('차트').closest('div');
+    const header = screen.getByText('차트').closest('div')?.parentElement;
     expect(header).toHaveClass(customClass);
   });
 

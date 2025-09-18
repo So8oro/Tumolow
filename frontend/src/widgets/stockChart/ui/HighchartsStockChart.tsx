@@ -101,6 +101,7 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
           options={chartOptions as any}
           oneToOne
           allowChartUpdate={false}
+          aria-label="주식 차트"
         />
       </div>
     </div>
