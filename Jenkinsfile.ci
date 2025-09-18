@@ -206,7 +206,7 @@ export DBSECURITY_APPSECRETKEY="${DBSECURITY_APPSECRETKEY}"
 
 echo "==== FAILED TESTS (if any) ===="
 grep -R "<failure" -n build/test-results/test || true
-''''
+'''
   )
 }
 
