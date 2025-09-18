@@ -18,4 +18,22 @@ interface getStockInitialCandleResponse {
   }>;
 }
 
-export type { getStockMetadataResponse, getStockInitialCandleResponse };
+interface OrderBookItem {
+  price: number;
+  qty: number;
+  delta: number;
+}
+
+interface getOrderBookResponse {
+  stockCode: string;
+  baseTime: number;
+  Ask: Record<string, OrderBookItem>;
+  Buy: Record<string, OrderBookItem>;
+}
+
+export type {
+  getStockMetadataResponse,
+  getStockInitialCandleResponse,
+  getOrderBookResponse,
+  OrderBookItem,
+};
