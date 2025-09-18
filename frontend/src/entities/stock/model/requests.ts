@@ -11,9 +11,13 @@ const getStockMetadata = async (stockCode: string) => {
 };
 
 const getStockInitialCandle = async (stockCode: string, interval: string) => {
-  const response = await api.get(
-    `/api/stocks/${stockCode}/candle?interval=${interval}`,
-  );
+  const url = `/api/stocks/${stockCode}/candle?interval=${interval}`;
+  console.log('API 요청 URL:', url);
+  const response = await api.get(url);
+  console.log('API 응답:', {
+    interval,
+    dataLength: response.data?.Out?.length,
+  });
   return response.data as getStockInitialCandleResponse;
 };
 

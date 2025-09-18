@@ -31,7 +31,7 @@ const SectionHeader: React.FC<{ title: string; extra?: React.ReactNode }> = ({
   title,
   extra,
 }) => (
-  <div className="flex items-center justify-between px-4 py-3">
+  <div className="flex items-center justify-between px-5 py-4">
     <div className="flex items-center gap-3">
       <h3 className="text-[15px] font-semibold text-gray-900">{title}</h3>
       {extra}
@@ -253,7 +253,7 @@ const OrderBook: React.FC<OrderBookProps> = ({ data }) => {
   }, []);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+    <div className="flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
       <SectionHeader
         title="호가"
         extra={
