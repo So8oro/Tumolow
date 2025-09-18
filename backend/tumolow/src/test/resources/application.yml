@@ -82,8 +82,14 @@ gms:
 
 # DB Security 설정 (환경변수에서 주입)
 dbsecurity:
-  appkey: ${DBSECURITY_APPKEY}
-  appsecretkey: ${DBSECURITY_APPSECRETKEY}
+  appkey1: ${DBSECURITY_APPKEY1}
+  appsecretkey1: ${DBSECURITY_APPSECRETKEY1}
+  appkey2: ${DBSECURITY_APPKEY2}
+  appsecretkey2: ${DBSECURITY_APPSECRETKEY2}
+  appkey3: ${DBSECURITY_APPKEY3}
+  appsecretkey3: ${DBSECURITY_APPSECRETKEY3}
+  appkey4: ${DBSECURITY_APPKEY4}
+  appsecretkey4: ${DBSECURITY_APPSECRETKEY4}
 
 # 앱 설정 (환경변수에서 주입)
 app:
