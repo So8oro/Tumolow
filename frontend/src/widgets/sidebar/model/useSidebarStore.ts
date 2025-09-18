@@ -1,4 +1,13 @@
 import { create } from 'zustand';
+
+export enum SidebarContentLabel {
+  myInvestment = '내 투자',
+  interest = '관심 주식',
+  recent = '최근 본 주식',
+  realTime = '실시간 주식',
+  chatbot = '챗봇',
+}
+
 interface SidebarState {
   sidebarState: string;
   lastSidebarState: string;
@@ -10,7 +19,7 @@ interface SidebarAction {
 
 const initialState: SidebarState = {
   sidebarState: 'closed',
-  lastSidebarState: 'my-investment-page',
+  lastSidebarState: SidebarContentLabel.myInvestment,
 };
 
 const useSidebarStore = create<SidebarState & SidebarAction>()((set, get) => ({

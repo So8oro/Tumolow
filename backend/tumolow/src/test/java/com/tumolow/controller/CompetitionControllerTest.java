@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.tumolow.dto.response.competition.CompetitionResponse;
+import com.tumolow.exception.CustomRuntimeException;
+import com.tumolow.exception.ExceptionCode;
 import com.tumolow.service.competition.CompetitionService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -86,6 +88,49 @@ class CompetitionControllerTest {
                 .andExpect(jsonPath("$.Out[1].endTime").doesNotExist())
                 .andExpect(jsonPath("$.Out[1].name").value("모투대잔치"))
                 .andExpect(jsonPath("$.Out[1].description").value("제 2회 대회"));
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("단일 대회 조회: 200 OK, 단일 객체 반환")
+    void getCompetitionById_ShouldReturnOkWithSingleObject() throws Exception {
+        CompetitionResponse item = CompetitionResponse.builder()
+                .competitionId(12345L)
+                .startTime(1649519654379L)
+                .endTime(1649819654379L)
+                .name("모투대잔치")
+                .description("제 2회 대회")
+                .build();
+
+        given(competitionService.getCompetitionById(12345L)).willReturn(item);
+
+        mockMvc.perform(get(API_ENDPOINT + "/{competitionId}", 12345L)
+                        .with(csrf())
+                        .accept(MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/json;charset=UTF-8"))
+                .andExpect(jsonPath("$.competitionId").value(12345))
+                .andExpect(jsonPath("$.startTime").value(1649519654379L))
+                .andExpect(jsonPath("$.endTime").value(1649819654379L))
+                .andExpect(jsonPath("$.name").value("모투대잔치"))
+                .andExpect(jsonPath("$.description").value("제 2회 대회"));
+    }
+
+    @Test
+    @WithMockUser
+    @DisplayName("단일 대회 조회: 존재하지 않으면 404 Not Found")
+    void getCompetitionById_NotFound_ShouldReturn404() throws Exception {
+        given(competitionService.getCompetitionById(999L))
+                .willThrow(new CustomRuntimeException(ExceptionCode.COMPETITION_NOT_FOUND));
+
+        mockMvc.perform(get(API_ENDPOINT + "/{competitionId}", 999L)
+                        .with(csrf())
+                        .accept(MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isNotFound());
     }
 }
 

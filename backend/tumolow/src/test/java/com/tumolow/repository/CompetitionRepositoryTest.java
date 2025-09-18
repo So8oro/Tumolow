@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.tumolow.entity.Competition;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,30 @@ class CompetitionRepositoryTest {
         assertEquals(1649529654379L, second.getStartTime());
         // 진행 중인 대회는 endTime 이 null 일 수 있습니다.
         assertTrue(second.getEndTime() == null);
+    }
+
+    @Test
+    @DisplayName("findById: 존재하는 ID 조회 시 엔티티 반환")
+    void findById_ShouldReturnEntity_WhenExists() {
+        Competition c1 = createCompetition("천하제일 모투대회", "제 1회 대회", 1649515654379L, 1649519654379L);
+        competitionRepository.save(c1);
+
+        Long savedId = c1.getCompetitionId();
+        assertNotNull(savedId);
+
+        Optional<Competition> found = competitionRepository.findById(savedId);
+        assertTrue(found.isPresent());
+        assertEquals("천하제일 모투대회", found.get().getName());
+        assertEquals("제 1회 대회", found.get().getDescription());
+        assertEquals(1649515654379L, found.get().getStartTime());
+        assertEquals(1649519654379L, found.get().getEndTime());
+    }
+
+    @Test
+    @DisplayName("findById: 존재하지 않는 ID 조회 시 Optional.empty")
+    void findById_ShouldReturnEmpty_WhenNotExists() {
+        Optional<Competition> found = competitionRepository.findById(999999L);
+        assertTrue(found.isEmpty());
     }
 }
 

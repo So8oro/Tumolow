@@ -35,7 +35,7 @@ pipeline {
         
         // 배포 환경 설정
         SPRING_PROFILES_ACTIVE = "prod"
-        DDL_AUTO = "create"
+        DDL_AUTO = "update"
         
         // 경로/포트/도메인
         BACKEND_DIR = "backend/tumolow"
@@ -46,8 +46,14 @@ pipeline {
         PUBLIC_HOST = "https://tumolow.store"
 
         // DB증권
-        DBSECURITY_APPKEY = credentials('dbsecurity-appkey')
-        DBSECURITY_APPSECRETKEY = credentials('dbsecurity-appsecretkey')
+        DBSECURITY_APPKEY1 = credentials('dbsecurity-appkey')
+        DBSECURITY_APPSECRETKEY1 = credentials('dbsecurity-appsecretkey')
+        DBSECURITY_APPKEY2 = credentials('dbsecurity-appkey2')
+        DBSECURITY_APPSECRETKEY2 = credentials('dbsecurity-appsecretkey2')
+        DBSECURITY_APPKEY3 = credentials('dbsecurity-appkey3')
+        DBSECURITY_APPSECRETKEY3 = credentials('dbsecurity-appsecretkey3')
+        DBSECURITY_APPKEY4 = credentials('dbsecurity-appkey4')
+        DBSECURITY_APPSECRETKEY4 = credentials('dbsecurity-appsecretkey4')
     }
 
     stages {
@@ -172,8 +178,14 @@ pipeline {
                               -e KAKAO_TOKEN_URL=${KAKAO_TOKEN_URL} \\
                               -e APP_FRONTEND_URL=${APP_FRONTEND_URL} \\
                               -e APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS} \\
-                              -e DBSECURITY_APPKEY=${DBSECURITY_APPKEY} \\
-                              -e DBSECURITY_APPSECRETKEY=${DBSECURITY_APPSECRETKEY} \\
+                              -e DBSECURITY_APPKEY1=${DBSECURITY_APPKEY1} \\
+                              -e DBSECURITY_APPSECRETKEY1=${DBSECURITY_APPSECRETKEY1} \\
+                              -e DBSECURITY_APPKEY2=${DBSECURITY_APPKEY2} \\
+                              -e DBSECURITY_APPSECRETKEY2=${DBSECURITY_APPSECRETKEY2} \\
+                              -e DBSECURITY_APPKEY3=${DBSECURITY_APPKEY3} \\
+                              -e DBSECURITY_APPSECRETKEY3=${DBSECURITY_APPSECRETKEY3} \\
+                              -e DBSECURITY_APPKEY4=${DBSECURITY_APPKEY4} \\
+                              -e DBSECURITY_APPSECRETKEY4=${DBSECURITY_APPSECRETKEY4} \\
                               -e TZ=Asia/Seoul \\
                               ${DOCKER_IMAGE}:${DOCKER_TAG}
                         """

@@ -5,8 +5,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
-@ActiveProfiles("test")
-class TumolowApplicationTests {
+@ActiveProfiles("test")class TumolowApplicationTests {
 
     @Test
     void contextLoads() {

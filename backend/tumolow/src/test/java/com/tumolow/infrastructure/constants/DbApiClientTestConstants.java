@@ -4,6 +4,10 @@ import com.tumolow.dto.external.DbRestMultiPriceResponse.MultiPriceItem;
 import java.util.List;
 
 public class DbApiClientTestConstants {
+    public static final List<String> TEST_SYMBOLS = List.of(
+            "005930", "003780", "000660"
+    );
+
     public static final List<MultiPriceItem> TEST_DB_MULTIPRICE_RESPONSE = List.of(
             createMultiPriceItem("005930", 54500L, 55000L, 54000L, 54200L, 54000L, 500L, 0.92),
             createMultiPriceItem("000660", 120000L, 122000L, 119000L, 120500L, 119500L, 1500L, 1.26),
@@ -12,7 +16,8 @@ public class DbApiClientTestConstants {
             createMultiPriceItem("005380", 45000L, 46000L, 44500L, 45200L, 44800L, 200L, 0.45)
     );
 
-    private static MultiPriceItem createMultiPriceItem(String stockCode, Long price, Long high, Long low, Long open, Long standard, Long change, Double changeRate) {
+    private static MultiPriceItem createMultiPriceItem(String stockCode, Long price, Long high, Long low, Long open,
+                                                       Long standard, Long change, Double changeRate) {
         try {
             var constructor = MultiPriceItem.class.getDeclaredConstructor();
             constructor.setAccessible(true);
@@ -55,6 +60,7 @@ public class DbApiClientTestConstants {
             throw new RuntimeException("Failed to create MultiPriceItem", e);
         }
     }
+
     public static final String TEST_DB_QUOTE_DATA = """
             {
                 "body": {

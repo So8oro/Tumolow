@@ -10,18 +10,17 @@ import com.tumolow.dto.QuoteEvent;
 import com.tumolow.dto.QuoteInfo;
 import com.tumolow.dto.external.DbWebSocketExecResponse;
 import com.tumolow.dto.external.DbWebSocketQuoteResponse;
-import jakarta.annotation.PostConstruct;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -32,9 +31,8 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 @Slf4j
 @Profile("!test")
-@Component
 @RequiredArgsConstructor
-public class DbWebSocketClient {
+public class DbWebSocketClient implements Runnable {
     private final String DB_WS_URL = "wss://openapi.dbsec.co.kr:7070";
     private final String DB_WS_URI = "/websocket";
     private final String DB_WS_DISCONNECT_URL = "https://openapi.dbsec.co.kr:8443";
@@ -44,27 +42,77 @@ public class DbWebSocketClient {
     private final String DB_EXEC_API_CODE = "S00";
     private final String DB_QUOTE_API_CODE = "S01";
     private final String DB_STOCK_PREFIX = "J ";
-    private final DbAuthenticationManager dbAuthenticationManager;
-    private final List<String> symbols = new ArrayList<>(List.of("005930", "003780"));
-    private final ApplicationEventPublisher eventPublisher;
-
-
-    //private String dbAccessToken;
+    private final AtomicInteger retryCount = new AtomicInteger(0);
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    // 나중에 list로 만들 것
-    private WebSocketSession execSessions;
-    private WebSocketSession quoteSessions;
+    private final int groupId;
+    private final List<String> symbols;
+    private final DbAuthenticationManager dbAuthenticationManager;
+    private final ApplicationEventPublisher eventPublisher;
 
-    @PostConstruct
-    void init() {
+    private volatile boolean running = true;
+    private final CountDownLatch shutdownLatch = new CountDownLatch(1);
+
+    private WebSocketSession execSession;
+    private WebSocketSession quoteSession;
+
+    @Override
+    public void run() {
+        Thread.currentThread().setName("WebSocket-Group-" + groupId);
+        log.info("Starting WebSocket client for group {} with {} symbols", groupId, symbols.size());
         try {
-            disconnectAllWebSocketSessions();
-            connectWebSocketAndSubscribeSymbol();
+            initializeWebSocketConnections();
             log.info("WebSocket connection success");
+
+            while (running) {
+                try {
+                    if (shutdownLatch.await(10, TimeUnit.SECONDS)) {
+                        break;
+                    }
+                    if (!isConnected() && running) {
+                        log.warn("WebSocket Group-{} disconnected, attempting reconnect...", groupId);
+                        initializeWebSocketConnections();
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
         } catch (Exception e) {
             log.error("WebSocket connection failed", e);
             throw new RuntimeException("WebSocket connection failed", e);
+        } finally {
+            cleanup();
+            log.info("WebSocket Group-{} client stopped", groupId);
+        }
+    }
+
+    public void shutdown() {
+        log.info("Shutdown requested for WebSocket Group-{}", groupId);
+        running = false;
+        shutdownLatch.countDown();
+    }
+
+    public void cleanup() {
+        disconnectAllWebSocketSessions();
+    }
+
+    private boolean isConnected() {
+        return (quoteSession != null && quoteSession.isOpen()) &&
+                (execSession != null && execSession.isOpen());
+    }
+
+    private void initializeWebSocketConnections() throws Exception {
+        long delay = Math.min(1000 * (long) Math.pow(2, retryCount.get()), 120000);
+
+        try {
+            Thread.sleep(delay);
+            disconnectAllWebSocketSessions();
+            connectWebSocketAndSubscribeSymbol();
+            retryCount.set(0);
+        } catch (Exception e) {
+            retryCount.incrementAndGet();
+            initializeWebSocketConnections();
         }
     }
 
@@ -76,7 +124,7 @@ public class DbWebSocketClient {
         client.post()
                 .uri(DB_WS_DISCONNECT_URI)
                 .header("Content-Type", CONTENT_TYPE_HEADER_VALUE)
-                .header("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken())
+                .header("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId))
                 .bodyValue("")
                 .retrieve()
                 .toBodilessEntity()
@@ -106,14 +154,14 @@ public class DbWebSocketClient {
         );
 
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken());
+        headers.add("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId));
         quoteManager.setHeaders(headers);
 
         quoteManager.start();
 
         CompletableFuture<WebSocketSession> future = CompletableFuture.supplyAsync(() -> {
             int attempts = 0;
-            while (quoteSessions == null && attempts < 50) {
+            while (quoteSession == null && attempts < 50) {
                 try {
                     Thread.sleep(100);
                     ++attempts;
@@ -122,11 +170,11 @@ public class DbWebSocketClient {
                     break;
                 }
             }
-            return quoteSessions;
+            return quoteSession;
         });
 
-        quoteSessions = future.get(5, TimeUnit.SECONDS);
-        log.info("Quote WebSocket Session connected: {}", quoteSessions.getId());
+        quoteSession = future.get(5, TimeUnit.SECONDS);
+        log.info("Quote WebSocket Session connected: {}", quoteSession.getId());
 
     }
 
@@ -138,14 +186,14 @@ public class DbWebSocketClient {
         );
 
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken());
+        headers.add("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId));
         quoteManager.setHeaders(headers);
 
         quoteManager.start();
 
         CompletableFuture<WebSocketSession> future = CompletableFuture.supplyAsync(() -> {
             int attempts = 0;
-            while (execSessions == null && attempts < 50) {
+            while (execSession == null && attempts < 50) {
                 try {
                     Thread.sleep(100);
                     ++attempts;
@@ -154,11 +202,11 @@ public class DbWebSocketClient {
                     break;
                 }
             }
-            return execSessions;
+            return execSession;
         });
 
-        execSessions = future.get(5, TimeUnit.SECONDS);
-        log.info("Exec WebSocket Session connected: {}", execSessions.getId());
+        execSession = future.get(5, TimeUnit.SECONDS);
+        log.info("Exec WebSocket Session connected: {}", execSession.getId());
 
     }
 
@@ -166,7 +214,7 @@ public class DbWebSocketClient {
 
         @Override
         public void afterConnectionEstablished(WebSocketSession session) throws Exception {
-            quoteSessions = session;
+            quoteSession = session;
             log.info("Quote WebSocket connection success: {}", session.getId());
         }
 
@@ -191,7 +239,7 @@ public class DbWebSocketClient {
         @Override
         public void afterConnectionClosed(WebSocketSession session, CloseStatus closeStatus) throws Exception {
             log.warn("Quote WebSocket disconnected: {}", closeStatus);
-            quoteSessions = null;
+            quoteSession = null;
             reconnectQuoteSession();
         }
 
@@ -201,7 +249,7 @@ public class DbWebSocketClient {
 
         @Override
         public void afterConnectionEstablished(WebSocketSession session) throws Exception {
-            execSessions = session;
+            execSession = session;
             log.info("Exec WebSocket connection success: {}", session.getId());
         }
 
@@ -226,7 +274,7 @@ public class DbWebSocketClient {
         @Override
         public void afterConnectionClosed(WebSocketSession session, CloseStatus closeStatus) throws Exception {
             log.warn("Exec WebSocket disconnected: {}", closeStatus);
-            execSessions = null;
+            execSession = null;
             reconnectExecSession();
         }
 
@@ -267,7 +315,7 @@ public class DbWebSocketClient {
     }
 
     private void quoteSessionSubscribeSymbol() {
-        if (quoteSessions == null || !quoteSessions.isOpen()) {
+        if (quoteSession == null || !quoteSession.isOpen()) {
             log.error("Quote Session not open");
             return;
         }
@@ -275,7 +323,7 @@ public class DbWebSocketClient {
         symbols.forEach(symbol -> {
             try {
                 Map<String, String> header = Map.of(
-                        "token", dbAuthenticationManager.getDbAccessToken(),
+                        "token", dbAuthenticationManager.getDbAccessToken(groupId),
                         "tr_type", DB_API_REGISTER
                 );
 
@@ -290,7 +338,7 @@ public class DbWebSocketClient {
                 );
 
                 String message = objectMapper.writeValueAsString(subscribeMessage);
-                quoteSessions.sendMessage(new TextMessage(message));
+                quoteSession.sendMessage(new TextMessage(message));
 
                 log.info("Quote Subscription succeeded for symbol: {}", symbol);
             } catch (Exception e) {
@@ -300,7 +348,7 @@ public class DbWebSocketClient {
     }
 
     private void execSessionSubscribeSymbol() {
-        if (execSessions == null || !execSessions.isOpen()) {
+        if (execSession == null || !execSession.isOpen()) {
             log.error("Exec Session not open");
             return;
         }
@@ -308,7 +356,7 @@ public class DbWebSocketClient {
         symbols.forEach(symbol -> {
             try {
                 Map<String, String> header = Map.of(
-                        "token", dbAuthenticationManager.getDbAccessToken(),
+                        "token", dbAuthenticationManager.getDbAccessToken(groupId),
                         "tr_type", DB_API_REGISTER
                 );
 
@@ -323,7 +371,7 @@ public class DbWebSocketClient {
                 );
 
                 String message = objectMapper.writeValueAsString(subscribeMessage);
-                execSessions.sendMessage(new TextMessage(message));
+                execSession.sendMessage(new TextMessage(message));
 
                 log.info("Exec Subscription succeeded for symbol: {}", symbol);
             } catch (Exception e) {
