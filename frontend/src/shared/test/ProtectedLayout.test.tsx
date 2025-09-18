@@ -1,16 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ProtectedLayout from '@/shared/ui/ProtectedLayout';
-import { Route, Routes } from 'react-router-dom';
+import { QueryProvider } from '@/app/providers/QueryProvider';
 
 function AppUnderTest() {
   return (
-    <MemoryRouterWrapped
-      component={
+    <QueryProvider>
+      <MemoryRouter initialEntries={['/test']}>
         <Routes>
-          <Route element={<ProtectedLayout />}>
+          <Route path="/test" element={<ProtectedLayout />}>
             <Route
-              path="/"
+              path=""
               element={<main aria-label="protected-area">protected</main>}
             />
           </Route>
@@ -19,8 +19,8 @@ function AppUnderTest() {
             element={<main aria-label="login-page">login</main>}
           />
         </Routes>
-      }
-    />
+      </MemoryRouter>
+    </QueryProvider>
   );
 }
 
