@@ -2,8 +2,7 @@ import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
 import { useRef, useState, useEffect, useMemo } from 'react';
 import {
-  useStockInitialCandle,
-  useStockCandle,
+  useStockChartData,
   useStockMetadata,
 } from '@/entities/stock/model/hooks';
 import { getStockInitialCandleResponse } from '@/entities/stock/model/response';
@@ -46,104 +45,35 @@ function StockChart({ stockCode }: StockChartProps) {
     }
   };
 
-  // interval과 dateRange를 메모이제이션하여 불필요한 리렌더링 방지
+  // interval을 메모이제이션하여 불필요한 리렌더링 방지
   const interval = useMemo(
     () => getIntervalFromTimeframe(timeframe),
     [timeframe],
   );
 
-  // dateRange를 더 안정적으로 메모이제이션 (시간을 분 단위로 반올림하여 안정화)
-  const dateRange = useMemo(() => {
-    const now = Date.now();
-    // 분 단위로 반올림하여 안정화 (1분 내에는 같은 값 유지)
-    const stableNow = Math.floor(now / (60 * 1000)) * (60 * 1000);
-    const to = stableNow;
-
-    switch (timeframe) {
-      case '1분':
-      case '5분':
-      case '15분':
-      case '30분':
-      case '60분':
-        return {
-          from: stableNow - 7 * 24 * 60 * 60 * 1000,
-          to,
-        };
-      case '일':
-        return {
-          from: stableNow - 365 * 24 * 60 * 60 * 1000,
-          to,
-        };
-      case '주':
-        return {
-          from: stableNow - 2 * 365 * 24 * 60 * 60 * 1000,
-          to,
-        };
-      case '월':
-        return {
-          from: stableNow - 5 * 365 * 24 * 60 * 60 * 1000,
-          to,
-        };
-      case '년':
-        return {
-          from: stableNow - 10 * 365 * 24 * 60 * 60 * 1000,
-          to,
-        };
-      default:
-        return { from: to, to };
-    }
-  }, [timeframe]);
-
-  // 1분봉인 경우 초기 데이터 사용, 그 외에는 useStockCandle 사용
-  const { data: initialCandle } = useStockInitialCandle(stockCode, interval);
-  const { data: candleData } = useStockCandle(
-    stockCode,
-    interval,
-    dateRange.from,
-    dateRange.to,
-  );
+  // 새로운 차트 데이터 훅 사용
+  const { data: chartData, handleRangeChange, isLoading } = useStockChartData(stockCode, interval);
 
   // 데이터 처리 - 메모이제이션으로 불필요한 재계산 방지
   const { ohlc, volume } = useMemo(() => {
-    if (timeframe === '1분') {
-      const out = initialCandle.Out as getStockInitialCandleResponse['Out'];
-      return {
-        ohlc: out
-          .map((item: any) => [
-            Number(item.baseTime),
-            Number(item.open),
-            Number(item.high),
-            Number(item.low),
-            Number(item.close),
-          ])
-          .filter(row => row.every(Number.isFinite))
-          .sort((a, b) => a[0] - b[0]),
-        volume: out
-          .map((item: any) => [Number(item.baseTime), Number(item.volume)])
-          .filter(row => row.every(Number.isFinite))
-          .sort((a, b) => a[0] - b[0]),
-      };
-    } else {
-      // candleData 구조에 따라 조정 필요
-      const out = candleData?.Out || [];
-      return {
-        ohlc: out
-          .map((item: any) => [
-            Number(item.baseTime),
-            Number(item.open),
-            Number(item.high),
-            Number(item.low),
-            Number(item.close),
-          ])
-          .filter(row => row.every(Number.isFinite))
-          .sort((a, b) => a[0] - b[0]),
-        volume: out
-          .map((item: any) => [Number(item.baseTime), Number(item.volume)])
-          .filter(row => row.every(Number.isFinite))
-          .sort((a, b) => a[0] - b[0]),
-      };
-    }
-  }, [timeframe, initialCandle, candleData]);
+    const out = chartData || [];
+    return {
+      ohlc: out
+        .map((item: any) => [
+          Number(item.baseTime),
+          Number(item.open),
+          Number(item.high),
+          Number(item.low),
+          Number(item.close),
+        ])
+        .filter(row => row.every(Number.isFinite))
+        .sort((a, b) => a[0] - b[0]),
+      volume: out
+        .map((item: any) => [Number(item.baseTime), Number(item.volume)])
+        .filter(row => row.every(Number.isFinite))
+        .sort((a, b) => a[0] - b[0]),
+    };
+  }, [chartData]);
 
   const chartConfig = {
     dataGrouping: { enabled: false },
@@ -169,7 +99,8 @@ function StockChart({ stockCode }: StockChartProps) {
         gridLineColor: '#f3f4f6',
         events: {
           afterSetExtremes: async function (e: any) {
-            console.log(e);
+            console.log('차트 범위 변경:', e);
+            await handleRangeChange(e);
           },
         },
       },

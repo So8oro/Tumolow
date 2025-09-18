@@ -43,6 +43,7 @@ const buildMockOrderBook = (stockCode: string): getOrderBookResponse => {
 };
 
 export const stockHandlers = [
+  // 주식 메타데이터 API
   http.get(`${BASE_URL}/api/stocks/:stockCode/latest`, async ({ params }) => {
     const { stockCode } = params as { stockCode: string };
     await new Promise(resolve => setTimeout(resolve, 1000));

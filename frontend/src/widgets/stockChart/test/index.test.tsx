@@ -15,6 +15,11 @@ jest.mock('@/entities/stock/model/hooks', () => ({
     },
   }),
   useStockCandle: jest.fn().mockReturnValue({}),
+  useStockChartData: jest.fn().mockReturnValue({
+    data: chartData as any,
+    handleRangeChange: jest.fn(),
+    isLoading: false,
+  }),
 }));
 
 import { render, screen } from '@testing-library/react';
