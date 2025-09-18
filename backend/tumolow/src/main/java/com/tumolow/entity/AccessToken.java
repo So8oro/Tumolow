@@ -20,7 +20,7 @@ public class AccessToken {
     @Column(name = "group_id")
     private Long groupId;
 
-    @Column(name = "token", nullable = false)
+    @Column(name = "token", nullable = false, columnDefinition = "TEXT")
     private String token;
 
     @Column(name = "expires_at", nullable = false)
