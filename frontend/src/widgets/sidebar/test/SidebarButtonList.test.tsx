@@ -6,7 +6,9 @@ import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 describe('사이드바 버튼 리스트', () => {
   beforeEach(() => {
     render(<SidebarButtonList items={SIDEBAR_BUTTON_CONTENTS} />);
-    useSidebarStore.setState({ sidebarState: 'closed' });
+    act(() => {
+      useSidebarStore.setState({ sidebarState: 'closed' });
+    });
   });
 
   test('사이드바 버튼 리스트가 랜더링된다.', () => {

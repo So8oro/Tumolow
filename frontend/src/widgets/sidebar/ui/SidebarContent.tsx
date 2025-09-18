@@ -1,6 +1,9 @@
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 import clsx from 'clsx';
+import InterestSidebarContent from './InterestSidebarContent';
+import { Suspense } from 'react';
+import InterestSidebarContentSkeleton from './InterestSidebarContentSkeleton';
 
 function SidebarContent() {
   const sidebarState = useSidebarStore(s => s.sidebarState);
@@ -14,11 +17,7 @@ function SidebarContent() {
           </div>
         );
       case SidebarContentLabel.interest:
-        return (
-          <div role="region" aria-label={SidebarContentLabel.interest}>
-            InterestPage
-          </div>
-        );
+        return <InterestSidebarContent />;
       case SidebarContentLabel.recent:
         return (
           <div role="region" aria-label={SidebarContentLabel.recent}>
@@ -42,17 +41,26 @@ function SidebarContent() {
     }
   };
 
+  const currentSkeleton = () => {
+    switch (sidebarState) {
+      case SidebarContentLabel.interest:
+        return <InterestSidebarContentSkeleton />;
+      default:
+        return null;
+    }
+  };
+
   const isOpen = useSidebarStore(s => s.sidebarState !== 'closed');
 
   return (
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'bg-red-500 transition-all duration-300',
-        isOpen ? 'w-80' : 'w-0',
+        'overflow-hidden border-l border-slate-200 bg-[#F6F7F9] transition-all duration-300',
+        isOpen ? 'w-100' : 'w-0',
       )}
     >
-      {currentContents()}
+      <Suspense fallback={currentSkeleton()}>{currentContents()}</Suspense>
     </div>
   );
 }

@@ -68,36 +68,18 @@ export const SIDEBAR_BUTTON_CONTENTS: SidebarButtonProps[] = [
   },
 ];
 
-// import MyInvestment from '@/widgets/sidebar/ui/MyInvestment';
-// import InterestStock from '@/widgets/sidebar/ui/InterestStock';
-// import RecentStock from '@/widgets/sidebar/ui/RecentStock';
-// import RealTimeStock from '@/widgets/sidebar/ui/RealTimeStock';
-// import ChatBot from '@/widgets/sidebar/ui/ChatBot';
-
-export type SidebarContentProps = {
-  label: SidebarContentLabel;
-  component: React.ReactElement;
+export type SidebarStockData = {
+  stockCode: string;
+  stockName: string;
+  stockPrice: number;
+  stockChange: number;
+  stockChangeRate: number;
+  isDown: boolean;
 };
 
-export const SIDEBAR_CONTENTS: SidebarContentProps[] = [
-  // {
-  //   label: SidebarContentLabel.MyInvestment,
-  //   component: MyInvestment,
-  // },
-  // {
-  //   label: SidebarContentLabel.Interest,
-  //   component: InterestStock,
-  // },
-  // {
-  //   label: SidebarContentLabel.Recent,
-  //   component: RecentStock,
-  // },
-  // {
-  //   label: SidebarContentLabel.RealTime,
-  //   component: RealTimeStock,
-  // },
-  // {
-  //   label: SidebarContentLabel.Chatbot,
-  //   component: ChatBot,
-  // },
-];
+export interface InterestStock {
+  stockCode: string;
+  price: number;
+  change: number;
+  changeRate: number;
+}
