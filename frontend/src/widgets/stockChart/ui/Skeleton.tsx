@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { buildMockCandles } from '../model/mockCandleGenerator';
 
 type Props = {

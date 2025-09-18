@@ -280,7 +280,7 @@ function StockChart({ stockCode }: StockChartProps) {
 
   return (
     <div
-      className="bg-background w-1/2 overflow-hidden rounded-lg"
+      className="bg-background overflow-hidden rounded-lg"
       aria-label="주식 차트"
     >
       <div className="flex items-center gap-2">
