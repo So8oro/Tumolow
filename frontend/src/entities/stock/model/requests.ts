@@ -1,0 +1,65 @@
+import { api } from '@/shared/api/api';
+import {
+  getStockMetadataResponse,
+  getStockInitialCandleResponse,
+  getOrderBookResponse,
+} from '@/entities/stock/model/response';
+
+const getStockMetadata = async (stockCode: string) => {
+  const response = await api.get(`/api/stocks/${stockCode}/latest`);
+  return response.data as getStockMetadataResponse;
+};
+
+const getStockInitialCandle = async (stockCode: string, interval: string) => {
+  const url = `/api/stocks/${stockCode}/candle?interval=${interval}`;
+  console.log('API 요청 URL:', url);
+  const response = await api.get(url);
+  console.log('API 응답:', {
+    interval,
+    dataLength: response.data?.Out?.length,
+  });
+  return response.data as getStockInitialCandleResponse;
+};
+
+const getStockCandle = async (
+  stockCode: string,
+  interval: string,
+  from: number,
+  to: number,
+) => {
+  const response = await api.get(`/api/stocks/${stockCode}/candle`, {
+    params: { interval, from: from.toString(), to: to.toString() },
+  });
+  return response.data as getStockInitialCandleResponse;
+};
+
+const subscribeOrderBook = (
+  stockCode: string,
+  onMessage: (data: getOrderBookResponse) => void,
+) => {
+  const eventSource = new EventSource(
+    `${process.env.BASE_URL}/sse/stocks/${stockCode}/quotes`,
+  );
+
+  eventSource.onmessage = event => {
+    try {
+      const data = JSON.parse(event.data) as getOrderBookResponse;
+      onMessage(data);
+    } catch (error) {
+      console.error('호가창 데이터 파싱 오류:', error);
+    }
+  };
+
+  eventSource.onerror = error => {
+    console.error('SSE 연결 오류:', error);
+  };
+
+  return eventSource;
+};
+
+export {
+  getStockMetadata,
+  getStockInitialCandle,
+  getStockCandle,
+  subscribeOrderBook,
+};

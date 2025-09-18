@@ -1,16 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ProtectedLayout from '@/shared/ui/ProtectedLayout';
-import { Route, Routes } from 'react-router-dom';
+import { QueryProvider } from '@/app/providers/QueryProvider';
 
 function AppUnderTest() {
   return (
-    <MemoryRouterWrapped
-      component={
+    <QueryProvider>
+      <MemoryRouter initialEntries={['/test']}>
         <Routes>
-          <Route element={<ProtectedLayout />}>
+          <Route path="/test" element={<ProtectedLayout />}>
             <Route
-              path="/"
+              path=""
               element={<main aria-label="protected-area">protected</main>}
             />
           </Route>
@@ -19,14 +19,14 @@ function AppUnderTest() {
             element={<main aria-label="login-page">login</main>}
           />
         </Routes>
-      }
-    />
+      </MemoryRouter>
+    </QueryProvider>
   );
 }
 
 describe('ProtectedRoute', () => {
   test('로그인이 되면 자식이 렌더링 된다', async () => {
-    jest.mock('@/features/auth/api/request', () => ({
+    jest.mock('@/entities/user/model/requests', () => ({
       getMe: jest.fn().mockResolvedValue({
         data: {
           data: {
@@ -44,7 +44,7 @@ describe('ProtectedRoute', () => {
     });
   });
   test('로그인이 안되면 로그인페이지로 이동한다.', async () => {
-    jest.mock('@/features/auth/api/request', () => ({
+    jest.mock('@/entities/user/model/requests', () => ({
       getMe: jest.fn().mockRejectedValueOnce(new Error('403 Forbidden')),
     }));
     render(<AppUnderTest />);
