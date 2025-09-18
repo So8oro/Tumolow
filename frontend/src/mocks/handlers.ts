@@ -3,6 +3,7 @@ import { userHandlers } from '@mocks/userHandlers';
 import { interestHandlers } from '@/mocks/interestHandlers';
 import { realtimechartHandlers } from '@/mocks/realtimechartHandlers';
 import { meHandlers } from '@mocks/meHandlers';
+import { mypageHandlers } from '@/mocks/mypageHandlers';
 
 export const handlers = [
   ...userHandlers,
@@ -10,4 +11,5 @@ export const handlers = [
   ...interestHandlers,
   ...realtimechartHandlers,
   ...meHandlers,
+  ...mypageHandlers,
 ];

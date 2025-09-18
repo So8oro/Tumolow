@@ -10,11 +10,13 @@ export const useCashBalance = () => {
   });
 };
 
-// 보유종목 조회 훅
+// 보유종목 조회 훅 (실시간 폴링)
 export const useHoldings = () => {
   return useQuery({
     queryKey: ['holdings'],
     queryFn: getHoldings,
-    staleTime: 5 * 60 * 1000, // 5분
+    staleTime: 0, // 항상 최신 데이터 요청
+    refetchInterval: 5000, // 5초마다 폴링
+    refetchIntervalInBackground: true, // 백그라운드에서도 폴링
   });
 };

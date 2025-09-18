@@ -1,104 +1,41 @@
-import { Copy } from "lucide-react";
-import { getStockName } from "@/features/mypage/model/types";
-import InfiniteScrollList from "./InfiniteScrollList";
-import { mockCashBalanceMSW, mockHoldingsMSW } from "../model/mockData";
+import { Suspense } from "react";
+import { QueryBoundary } from "@/shared/ui/QueryBoundary";
+import AssetsTabContent from "./AssetsTabContent";
+import AssetsTabSkeleton from "./AssetsTabSkeleton";
 
 function AssetsTab() {
-  // 목업 데이터 직접 사용
-  const cashBalance = mockCashBalanceMSW;
-  const holdings = { Out: mockHoldingsMSW };
-
-  // 보유주식 총 가치 계산
-  const totalStockValue = holdings?.Out.reduce((sum, stock) => sum + (stock.price * stock.qty), 0) || 0;
-  const totalStockAvgValue = holdings?.Out.reduce((sum, stock) => sum + (stock.avgPrice * stock.qty), 0) || 0;
-  const totalStockProfit = totalStockValue - totalStockAvgValue;
-  const totalStockProfitPercent = totalStockAvgValue > 0 ? ((totalStockProfit / totalStockAvgValue) * 100) : 0;
-  const totalAssets = (cashBalance?.cashBalance || 0) + totalStockValue;
-  
-  // 전체 자산 변동 계산 (예수금은 변동 없음, 주식만 변동)
-  const totalAssetsChange = totalStockProfit;
-  const totalAssetsChangePercent = totalStockAvgValue > 0 ? ((totalStockProfit / totalStockAvgValue) * 100) : 0;
-
   return (
-    <div className="w-full" aria-label="자산 탭 콘텐츠">
-      {/* 자산 정보 */}
-      <div className="mb-6">
-        <div className="flex items-center space-x-2 text-gray-600 mb-2">
-          <span className="text-sm">투모로우 177-01-075884</span>
-          <button className="p-1 hover:bg-gray-100 rounded">
-            <Copy className="w-4 h-4" />
+    <QueryBoundary
+      pendingFallback={<AssetsTabSkeleton />}
+      errorFallback={(reset: () => void, error: unknown) => (
+        <div
+          role="alert"
+          className="w-full rounded-md border border-red-200 bg-red-50 p-6 text-center"
+        >
+          <div className="mb-4">
+            <div className="mx-auto h-12 w-12 rounded-full bg-red-100 flex items-center justify-center mb-3">
+              <svg className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-red-800 mb-2">데이터를 불러올 수 없습니다</h3>
+            <p className="text-sm text-red-700 mb-4">
+              {(error as Error)?.message || "알 수 없는 오류가 발생했습니다."}
+            </p>
+          </div>
+          <button
+            onClick={reset}
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+          >
+            다시 시도
           </button>
         </div>
-        <div className="text-5xl font-bold text-gray-900 mb-4">{totalAssets.toLocaleString()}원</div>
-        <div className={`text-lg font-medium ${totalAssetsChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-          {totalAssetsChange >= 0 ? '+' : ''}{totalAssetsChange.toLocaleString()}원 ({totalAssetsChange >= 0 ? '+' : ''}{totalAssetsChangePercent.toFixed(1)}%) 오늘
-        </div>
-      </div>
-
-      {/* 보유 자산 */}
-      <div className="bg-white rounded-2xl p-6 mb-6 border border-gray-200">
-        <h2 className="text-lg font-bold text-gray-900 mb-4">보유 자산</h2>
-        <div className="grid grid-cols-2 gap-6">
-          {/* 주식 */}
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xs font-bold">📈</span>
-              </div>
-              <div>
-                <div className="font-medium text-gray-900">보유주식</div>
-                <div className="text-2xl font-bold text-gray-900">{totalStockValue.toLocaleString()}원</div>
-              </div>
-            </div>
-          </div>
-
-          {/* 예수금 */}
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xs font-bold">💰</span>
-              </div>
-              <div>
-                <div className="font-medium text-gray-900">예수금</div>
-                <div className="text-2xl font-bold text-gray-900">{cashBalance?.cashBalance.toLocaleString()}원</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 보유 종목 */}
-      <div className="bg-white rounded-2xl p-6 border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">보유 종목</h3>
-        <InfiniteScrollList
-          items={holdings?.Out || []}
-          itemsPerPage={8}
-          className="space-y-3"
-          renderItem={(stock, index) => {
-            const profit = stock.price - stock.avgPrice;
-            const isProfit = stock.changePercent >= 0;
-            
-            return (
-              <div
-                key={index}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-              >
-                <div>
-                  <div className="font-medium text-gray-900">{getStockName(stock.stockCode)}</div>
-                  <div className="text-sm text-gray-500">{stock.qty}주</div>
-                </div>
-                <div className="text-right">
-                  <div className="font-medium text-gray-900">{stock.price.toLocaleString()}원</div>
-                  <div className={`text-sm ${isProfit ? "text-green-500" : "text-red-500"}`}>
-                    {isProfit ? '+' : ''}{profit.toLocaleString()}원 ({isProfit ? '+' : ''}{stock.changePercent.toFixed(1)}%)
-                  </div>
-                </div>
-              </div>
-            );
-          }}
-        />
-      </div>
-    </div>
+      )}
+    >
+      <Suspense fallback={<AssetsTabSkeleton />}>
+        <AssetsTabContent />
+      </Suspense>
+    </QueryBoundary>
   );
 }
 
