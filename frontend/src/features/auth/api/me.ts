@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getMe, postGuestLogin } from '@/features/auth/api/request';
+import { getMe, postGuestLogin } from '@/entities/user/model/requests';
 
 const FIVE_MINUTES_IN_MS = 1000 * 60 * 5;
 

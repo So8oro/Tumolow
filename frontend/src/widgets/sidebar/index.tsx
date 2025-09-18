@@ -1,11 +1,12 @@
-import { SIDEBAR_CONTENTS } from './model/constants';
-import SidebarButtonList from './ui/SidebarButtonList';
+import { SIDEBAR_BUTTON_CONTENTS } from '@/widgets/sidebar/model/constants';
+import SidebarButtonList from '@/widgets/sidebar/ui/SidebarButtonList';
+import SidebarContent from '@/widgets/sidebar/ui/SidebarContent';
 
 function Sidebar() {
   return (
     <nav aria-label="사이드바" className="absolute top-0 right-0 flex h-full">
-      <article aria-label="사이드바 콘텐츠">사이드바 콘텐츠</article>
-      <SidebarButtonList items={SIDEBAR_CONTENTS} />
+      <SidebarContent />
+      <SidebarButtonList items={SIDEBAR_BUTTON_CONTENTS} />
     </nav>
   );
 }
