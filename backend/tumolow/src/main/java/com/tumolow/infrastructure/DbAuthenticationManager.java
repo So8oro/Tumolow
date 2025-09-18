@@ -1,8 +1,11 @@
 package com.tumolow.infrastructure;
 
 import com.tumolow.dto.external.DbAccessTokenResponse;
+import com.tumolow.entity.AccessToken;
+import com.tumolow.repository.AccessTokenRepository;
 import jakarta.annotation.PostConstruct;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -11,6 +14,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @Component
+@RequiredArgsConstructor
 public class DbAuthenticationManager {
     private final String DB_OAUTH_URL = "https://openapi.dbsec.co.kr:8443";
     private final String DB_OAUTH_URI = "/oauth2/token";
@@ -45,18 +49,23 @@ public class DbAuthenticationManager {
     private List<String> appSecretKeys;
     private List<String> accessTokens = List.of("", "", "", "");
     private List<Long> tokenIssuedAt = List.of(0L, 0L, 0L, 0L);
+    private final AccessTokenRepository accessTokenRepository;
 
     @PostConstruct
     void init() {
-        appKeys = List.of(appKey1, appKey2, appKey3, appKey4);
-        appSecretKeys = List.of(appSecretKey1, appSecretKey2, appSecretKey3, appSecretKey4);
+        //appKeys = List.of(appKey1, appKey2, appKey3, appKey4);
+        //appSecretKeys = List.of(appSecretKey1, appSecretKey2, appSecretKey3, appSecretKey4);
     }
 
     public String getDbAccessToken(int groupId) {
-        if (!isTokenValid(groupId)) {
-            refreshToken(groupId);
-        }
-        return accessTokens.get(groupId);
+//        if (!isTokenValid(groupId)) {
+//            refreshToken(groupId);
+//        }
+//        return accessTokens.get(groupId);
+        AccessToken found = accessTokenRepository.findById((long) groupId)
+                .orElseThrow(() -> new RuntimeException("AccessToken not in DB"));
+
+        return found.getToken();
     }
 
     private boolean isTokenValid(int groupId) {
