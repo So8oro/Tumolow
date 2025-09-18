@@ -1,0 +1,87 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+
+interface InfiniteScrollListProps<T> {
+  items: T[];
+  renderItem: (item: T, index: number) => React.ReactNode;
+  itemsPerPage?: number;
+  className?: string;
+}
+
+function InfiniteScrollList<T>({ 
+  items, 
+  renderItem, 
+  itemsPerPage = 10,
+  className = ""
+}: InfiniteScrollListProps<T>) {
+  const [visibleItems, setVisibleItems] = useState<T[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  const loadMoreItems = useCallback(() => {
+    if (isLoading) return;
+    
+    setIsLoading(true);
+    
+    // 실제 API 호출을 시뮬레이션
+    setTimeout(() => {
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const newItems = items.slice(startIndex, endIndex);
+      
+      setVisibleItems(prev => [...prev, ...newItems]);
+      setCurrentPage(prev => prev + 1);
+      setIsLoading(false);
+    }, 500);
+  }, [currentPage, itemsPerPage, items, isLoading]);
+
+  useEffect(() => {
+    // 초기 데이터 로드
+    const initialItems = items.slice(0, itemsPerPage);
+    setVisibleItems(initialItems);
+    setCurrentPage(2);
+  }, [items, itemsPerPage]);
+
+  useEffect(() => {
+    // Intersection Observer 설정
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isLoading) {
+          loadMoreItems();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (loadMoreRef.current) {
+      observerRef.current.observe(loadMoreRef.current);
+    }
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
+  }, [loadMoreItems, isLoading]);
+
+  const hasMoreItems = visibleItems.length < items.length;
+
+  return (
+    <div className={className}>
+      {visibleItems.map((item, index) => renderItem(item, index))}
+      
+      {hasMoreItems && (
+        <div ref={loadMoreRef} className="flex justify-center py-4">
+          {isLoading ? (
+            <div className="text-gray-500">로딩 중...</div>
+          ) : (
+            <div className="text-gray-400">더 보기</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default InfiniteScrollList;
