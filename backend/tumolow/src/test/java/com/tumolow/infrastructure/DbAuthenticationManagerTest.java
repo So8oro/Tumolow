@@ -1,6 +1,7 @@
 package com.tumolow.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
 
 import com.tumolow.infrastructure.constants.DbApiClientTestConstants;
@@ -24,9 +25,9 @@ public class DbAuthenticationManagerTest {
     @Test
     @DisplayName("accessToken이 잘 발급되어야 한다")
     void validateAccessTokenInit() {
-        given(dbAuthenticationManager.getDbAccessToken()).willReturn(TEST_ACCESS_TOKEN);
+        given(dbAuthenticationManager.getDbAccessToken(anyInt())).willReturn(TEST_ACCESS_TOKEN);
 
-        String accessToken = dbAuthenticationManager.getDbAccessToken();
+        String accessToken = dbAuthenticationManager.getDbAccessToken(1);
 
         assertThat(accessToken).isEqualTo(TEST_ACCESS_TOKEN);
     }

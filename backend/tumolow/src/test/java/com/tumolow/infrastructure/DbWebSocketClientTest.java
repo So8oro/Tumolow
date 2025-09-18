@@ -2,6 +2,7 @@ package com.tumolow.infrastructure;
 
 import static com.tumolow.infrastructure.constants.DbApiClientTestConstants.TEST_DB_EXEC_DATA;
 import static com.tumolow.infrastructure.constants.DbApiClientTestConstants.TEST_DB_QUOTE_DATA;
+import static com.tumolow.infrastructure.constants.DbApiClientTestConstants.TEST_SYMBOLS;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -32,6 +33,7 @@ class DbWebSocketClientTest {
     void should_publish_quote_event_when_processing_quote_message() throws Exception {
         // Given
         DbWebSocketClient client = new DbWebSocketClient(
+                0, TEST_SYMBOLS,
                 dbAuthenticationManager,
                 eventPublisher
         );
@@ -53,6 +55,7 @@ class DbWebSocketClientTest {
     void should_publish_exec_event_when_processing_exec_message() throws Exception {
         // Given
         DbWebSocketClient client = new DbWebSocketClient(
+                0, TEST_SYMBOLS,
                 dbAuthenticationManager,
                 eventPublisher
         );
