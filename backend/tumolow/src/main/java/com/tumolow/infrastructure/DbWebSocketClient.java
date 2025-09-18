@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -41,6 +42,7 @@ public class DbWebSocketClient implements Runnable {
     private final String DB_EXEC_API_CODE = "S00";
     private final String DB_QUOTE_API_CODE = "S01";
     private final String DB_STOCK_PREFIX = "J ";
+    private final AtomicInteger retryCount = new AtomicInteger(0);
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final int groupId;
@@ -101,8 +103,17 @@ public class DbWebSocketClient implements Runnable {
     }
 
     private void initializeWebSocketConnections() throws Exception {
-        disconnectAllWebSocketSessions();
-        connectWebSocketAndSubscribeSymbol();
+        long delay = Math.min(1000 * (long) Math.pow(2, retryCount.get()), 120000);
+
+        try {
+            Thread.sleep(delay);
+            disconnectAllWebSocketSessions();
+            connectWebSocketAndSubscribeSymbol();
+            retryCount.set(0);
+        } catch (Exception e) {
+            retryCount.incrementAndGet();
+            initializeWebSocketConnections();
+        }
     }
 
     private void disconnectAllWebSocketSessions() {
