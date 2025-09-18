@@ -1,11 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 import SidebarButtonList from '@/widgets/sidebar/ui/SidebarButtonList';
-import { SIDEBAR_CONTENTS } from '@/widgets/sidebar/model/constants';
+import { SIDEBAR_BUTTON_CONTENTS } from '@/widgets/sidebar/model/constants';
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 
 describe('사이드바 버튼 리스트', () => {
   beforeEach(() => {
-    render(<SidebarButtonList items={SIDEBAR_CONTENTS} />);
+    render(<SidebarButtonList items={SIDEBAR_BUTTON_CONTENTS} />);
     useSidebarStore.setState({ sidebarState: 'closed' });
   });
 
@@ -30,7 +30,7 @@ describe('사이드바 버튼 리스트', () => {
   });
 
   test('사이드바 버튼 리스트에 버튼이 랜더링된다.', () => {
-    SIDEBAR_CONTENTS.forEach(content => {
+    SIDEBAR_BUTTON_CONTENTS.forEach(content => {
       expect(
         screen.getByRole('button', { name: content.label }),
       ).toBeInTheDocument();

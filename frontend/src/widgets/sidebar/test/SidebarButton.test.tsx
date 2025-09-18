@@ -3,11 +3,12 @@ import SidebarButton from '@/widgets/sidebar/ui/SidebarButton';
 import { SidebarButtonProps } from '@/widgets/sidebar/model/constants';
 import { Settings } from 'lucide-react';
 import userEvent from '@testing-library/user-event';
+import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 
 const mockSidebarButtonProps: SidebarButtonProps = {
   text: 'test',
   Icon: Settings,
-  label: '테스트',
+  label: SidebarContentLabel.myInvestment,
   onClick: jest.fn(),
 };
 
