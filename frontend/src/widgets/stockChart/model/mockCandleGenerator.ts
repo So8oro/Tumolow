@@ -60,6 +60,8 @@ function hashStr(s: string): number {
 }
 
 function resolveInterval(input?: IntervalInput): IntervalResolved {
+  console.log('resolveInterval 호출:', { input });
+
   if (!input) return { kind: '1min', minutes: 1, stepMs: 60_000 };
 
   if (input === '1min') return { kind: '1min', minutes: 1, stepMs: 60_000 };
@@ -143,9 +145,19 @@ function genBar(
 }
 
 export function buildMockCandles(params: BuildMockParams): BuildMockResponse {
-  const { stockCode, interval, from, to, count = 100, basePrice } = params;
+  const { stockCode, interval, from, to, count = 30, basePrice } = params;
+
+  console.log('buildMockCandles 호출:', {
+    stockCode,
+    interval,
+    from,
+    to,
+    count,
+  });
 
   const iv = resolveInterval(interval);
+
+  console.log('resolveInterval 결과:', iv);
 
   const now = Date.now();
   let end = to ?? alignToIntervalEnd(now, iv);
@@ -199,6 +211,18 @@ export function buildMockCandles(params: BuildMockParams): BuildMockResponse {
       open,
       close,
       high,
+    });
+  }
+
+  // 생성된 캔들 데이터의 시간 간격 확인
+  if (out.length >= 2) {
+    const timeDiff = out[1].baseTime - out[0].baseTime;
+    console.log('생성된 캔들 시간 간격:', {
+      interval,
+      expectedStepMs: iv.stepMs,
+      actualTimeDiff: timeDiff,
+      firstCandle: out[0],
+      secondCandle: out[1],
     });
   }
 
