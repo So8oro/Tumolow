@@ -5,8 +5,11 @@ import static org.mockito.BDDMockito.given;
 
 import com.tumolow.dto.response.competition.CompetitionResponse;
 import com.tumolow.entity.Competition;
+import com.tumolow.exception.CustomRuntimeException;
+import com.tumolow.exception.ExceptionCode;
 import com.tumolow.repository.CompetitionRepository;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,6 +70,33 @@ class CompetitionServiceImplTest {
         assertThat(r2.getEndTime()).isNull();
         assertThat(r2.getName()).isEqualTo("모투대잔치");
         assertThat(r2.getDescription()).isEqualTo("제 2회 대회");
+    }
+
+    @Test
+    @DisplayName("단일 대회 조회 성공: 엔티티를 DTO로 매핑")
+    void getCompetitionById_ShouldReturnMappedDto() {
+        Competition c1 = createCompetition(12345L, "모투대잔치", "제 2회 대회", 1649519654379L, 1649819654379L);
+        given(competitionRepository.findById(12345L)).willReturn(Optional.of(c1));
+
+        CompetitionResponse result = competitionService.getCompetitionById(12345L);
+
+        assertThat(result.getCompetitionId()).isEqualTo(12345L);
+        assertThat(result.getStartTime()).isEqualTo(1649519654379L);
+        assertThat(result.getEndTime()).isEqualTo(1649819654379L);
+        assertThat(result.getName()).isEqualTo("모투대잔치");
+        assertThat(result.getDescription()).isEqualTo("제 2회 대회");
+    }
+
+    @Test
+    @DisplayName("단일 대회 조회 실패: 존재하지 않으면 CustomRuntimeException(COMPETITION_NOT_FOUND)")
+    void getCompetitionById_NotFound_ShouldThrow() {
+        given(competitionRepository.findById(999L)).willReturn(Optional.empty());
+
+        try {
+            competitionService.getCompetitionById(999L);
+        } catch (CustomRuntimeException e) {
+            assertThat(e.getExceptionCode()).isEqualTo(ExceptionCode.COMPETITION_NOT_FOUND);
+        }
     }
 }
 

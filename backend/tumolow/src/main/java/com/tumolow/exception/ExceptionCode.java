@@ -50,6 +50,9 @@ public enum ExceptionCode {
     INVALID_USER_FORMAT(6005, "잘못된 사용자 ID 형식입니다.", HttpStatus.BAD_REQUEST),
     ADMIN_REQUIRED(6006, "관리자 권한이 필요합니다.", HttpStatus.FORBIDDEN),
 
+    // ==== Competition 관련 ====
+    COMPETITION_NOT_FOUND(6501, "대회를 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
+
     // ==== WebSocket 관련 ====
     ROOM_CREATE_FAILED(7001, "방 생성에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
     ROOM_JOIN_FAILED(7002, "방 참여에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
