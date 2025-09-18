@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { useParams } from 'react-router-dom';
-import StockChart from '@/widgets/stockChart/ui';
+import HighchartsStockChart from '@/widgets/stockChart/ui/HighchartsStockChart';
 import StockMetadata from '@/widgets/stockMetadata/ui';
 import StockMetadataSkeleton from '@/widgets/stockMetadata/ui/Skeleton';
 import StockChartSkeleton from '@/widgets/stockChart/ui/Skeleton';
@@ -25,7 +25,7 @@ export default function StockDetailPage() {
       <StockDetailContent>
         <StockDetailSection width="half" testId="stock-detail-section-half">
           <Suspense fallback={<StockChartSkeleton />}>
-            <StockChart stockCode={stockCode} />
+            <HighchartsStockChart stockCode={stockCode} />
           </Suspense>
         </StockDetailSection>
 
