@@ -24,7 +24,7 @@ jest.mock('@/entities/stock/model/hooks', () => ({
 
 import { render, screen } from '@testing-library/react';
 import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
-import StockChart from '@/widgets/stockChart/ui';
+import HighchartsStockChart from '@/widgets/stockChart/ui/HighchartsStockChart';
 import { Suspense } from 'react';
 import StockChartSkeleton from '@/widgets/stockChart/ui/Skeleton';
 
@@ -34,7 +34,7 @@ describe('StockChart', () => {
       <MemoryRouterWrapped
         component={
           <Suspense fallback={<StockChartSkeleton />}>
-            <StockChart stockCode="A005930" />
+            <HighchartsStockChart stockCode="A005930" />
           </Suspense>
         }
       />,
