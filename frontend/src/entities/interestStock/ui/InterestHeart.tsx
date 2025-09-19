@@ -21,7 +21,10 @@ function InterestHeart({
       <Heart
         aria-label={`관심 ${isInterestStock ? '취소' : '추가'}`}
         fill={isInterestStock ? 'red' : 'none'}
-        stroke={isInterestStock ? 'red' : 'none'}
+        stroke={isInterestStock ? 'red' : 'gray'}
+        className={clsx(
+          'transition-all duration-200 hover:scale-120 active:scale-80',
+        )}
       />
     </button>
   );

@@ -1,4 +1,6 @@
 jest.mock('@/entities/interestStock/model/hooks');
+jest.mock('@/entities/recentStock/model/hooks');
+jest.mock('@/features/removeRecentStock/hooks');
 import { act, render, screen, waitFor } from '@testing-library/react';
 import SidebarContent from '@/widgets/sidebar/ui/SidebarContent';
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
@@ -6,11 +8,22 @@ import { QueryProvider } from '@/app/providers/QueryProvider';
 import { useInterestStock } from '@/entities/interestStock/model/hooks';
 import { interestStockMock as mockInterestStock } from '@/widgets/sidebar/model/mocks';
 import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
+import { useRemoveRecentStock } from '@/features/removeRecentStock/hooks';
+import { useRecentStock } from '@/entities/recentStock/model/hooks';
+import { recentStockMock } from '@/entities/recentStock/model/constants';
+
+const onClick = jest.fn();
 
 describe('SidebarContent', () => {
   beforeEach(() => {
     (useInterestStock as jest.Mock).mockReturnValue({
       data: mockInterestStock,
+    });
+    (useRecentStock as jest.Mock).mockReturnValue({
+      data: recentStockMock,
+    });
+    (useRemoveRecentStock as jest.Mock).mockReturnValue({
+      mutate: onClick,
     });
   });
 

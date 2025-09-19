@@ -1,11 +1,13 @@
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 import clsx from 'clsx';
-import InterestSidebarContent from './InterestSidebarContent';
+import InterestSidebarContent from '@/widgets/sidebar/ui/InterestSidebarContent';
 import { Suspense } from 'react';
-import InterestSidebarContentSkeleton from './InterestSidebarContentSkeleton';
-import MyInvestmentSidebarContent from './MyInvestmentSidebarContent';
-import MyInvestmentSidebarContentSkeleton from './MyInvestmentSidebarContentSkeleton';
+import InterestSidebarContentSkeleton from '@/widgets/sidebar/ui/InterestSidebarContentSkeleton';
+import MyInvestmentSidebarContent from '@/widgets/sidebar/ui/MyInvestmentSidebarContent';
+import MyInvestmentSidebarContentSkeleton from '@/widgets/sidebar/ui/MyInvestmentSidebarContentSkeleton';
+import RecentSidebarContent from '@/widgets/sidebar/ui/RecentSidebarContent';
+import RecentSidebarContentSkeleton from '@/widgets/sidebar/ui/RecentSidebarContentSkeleton';
 
 function SidebarContent() {
   const sidebarState = useSidebarStore(s => s.sidebarState);
@@ -17,11 +19,7 @@ function SidebarContent() {
       case SidebarContentLabel.interest:
         return <InterestSidebarContent />;
       case SidebarContentLabel.recent:
-        return (
-          <div role="region" aria-label={SidebarContentLabel.recent}>
-            RecentPage
-          </div>
-        );
+        return <RecentSidebarContent />;
       case SidebarContentLabel.realTime:
         return (
           <div role="region" aria-label={SidebarContentLabel.realTime}>
@@ -45,6 +43,8 @@ function SidebarContent() {
         return <InterestSidebarContentSkeleton />;
       case SidebarContentLabel.myInvestment:
         return <MyInvestmentSidebarContentSkeleton />;
+      case SidebarContentLabel.recent:
+        return <RecentSidebarContentSkeleton />;
       default:
         return null;
     }
@@ -56,7 +56,7 @@ function SidebarContent() {
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'fixed top-0 right-28 z-50 h-full overflow-hidden bg-gray-300 transition-all duration-300',
+        'fixed top-0 right-28 z-50 h-full overflow-hidden bg-[#F6F7F9] transition-all duration-300',
         isOpen ? 'w-100' : 'w-0',
       )}
     >
