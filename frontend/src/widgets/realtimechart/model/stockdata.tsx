@@ -4,7 +4,6 @@ export const stockData: RealtimeChartResponse = {
   baseTime: Date.now(),
   criteria: {
     ranking: 'amount',
-    stockCode_count: 100,
   },
   count: 100,
   Out: [

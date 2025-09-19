@@ -1,7 +1,7 @@
 import LoginPage from '@/pages/loginPage/page/index';
 import HomePage from '@/pages/homePage/page/index';
 import StockDetailPage from '@/pages/stockDetailPage/page/index';
-import MyPage from '@/pages/mypage/page';
+import MyPage from '@/pages/myPage/ui/index';
 export interface Route {
   path: string;
   element: React.ReactNode;

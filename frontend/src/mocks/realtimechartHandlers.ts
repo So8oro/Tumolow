@@ -53,7 +53,6 @@ export const realtimechartHandlers = [
 			baseTime: Date.now(),
 			criteria: {
 				ranking: sortMap[sortBy as keyof typeof sortMap] as "amount" | "volume" | "gainers" | "losers",
-				stockCode_count: dynamicData.length,
 			},
 			count: dynamicData.length,
 			Out: sortedData,

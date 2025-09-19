@@ -1,19 +1,7 @@
-// 예수금 조회 API 응답 타입
-export interface CashBalanceResponse {
-  cashBalance: number;
-}
-
-// 보유종목 API 응답 타입
-export interface HoldingsResponse {
-  Out: HoldingItem[];
-}
-
-export interface HoldingItem {
-  stockCode: string;
-  price: number;
-  avgPrice: number;
-  qty: number;
-  changePercent: number;
+// 마이페이지 관련 타입들
+export interface MenuItem {
+  name: string;
+  active: boolean;
 }
 
 // 주식코드를 주식명으로 변환하는 함수
@@ -44,3 +32,4 @@ export const getStockName = (stockCode: string): string => {
   
   return stockNameMap[stockCode] || stockCode;
 };
+
