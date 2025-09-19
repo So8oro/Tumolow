@@ -34,7 +34,6 @@ public class StockInfoServiceTest {
     private DbRestClient dbRestClient;
 
     private StockInfo sampleStockInfo;
-    private StockInfo execEventStockInfo;
 
     @BeforeEach
     void setup() {
@@ -51,11 +50,6 @@ public class StockInfoServiceTest {
                 .amount(7000000000L)
                 .build();
 
-        execEventStockInfo = StockInfo.builder()
-                .stockCode("005930")
-                .price(71000L)
-                .volume(110000L)
-                .build();
     }
 
     @Test
