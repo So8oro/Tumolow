@@ -60,32 +60,29 @@ function MyInvestmentSidebarContent() {
         <p className="text-muted-foreground flex-1 text-sm">
           내 투자 종목을 관리해보세요
         </p>
-        <div className="flex justify-end">
+        <div className="flex justify-end rounded border border-black">
           <button
             type="button"
             onClick={handleTogglePrice}
-            className="flex items-center px-2 py-1 text-xs"
+            className="flex items-center text-xs"
             aria-pressed={isShowPrice}
           >
             <span
-              className={`transition-colors ${isShowPrice ? 'rounded-l bg-blue-500 px-2 py-1 font-bold text-white' : 'text-muted-foreground px-2 py-1'} `}
-              style={{
-                borderTopLeftRadius: '0.375rem',
-                borderBottomLeftRadius: '0.375rem',
-                borderTopRightRadius: 0,
-                borderBottomRightRadius: 0,
-              }}
+              className={`rounded-l-none px-2 py-1 transition-colors ${
+                isShowPrice
+                  ? 'bg-blue-500 font-bold text-white'
+                  : 'text-muted-foreground'
+              }`}
             >
               현재가
             </span>
+
             <span
-              className={`transition-colors ${!isShowPrice ? 'rounded-r bg-blue-500 px-2 py-1 font-bold text-white' : 'text-muted-foreground px-2 py-1'} `}
-              style={{
-                borderTopLeftRadius: 0,
-                borderBottomLeftRadius: 0,
-                borderTopRightRadius: '0.375rem',
-                borderBottomRightRadius: '0.375rem',
-              }}
+              className={`rounded-r-none px-2 py-1 transition-colors ${
+                !isShowPrice
+                  ? 'bg-blue-500 font-bold text-white'
+                  : 'text-muted-foreground'
+              }`}
             >
               평단가
             </span>
