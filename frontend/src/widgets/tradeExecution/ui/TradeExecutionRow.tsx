@@ -55,7 +55,7 @@ const TradeExecutionRow: React.FC<TradeExecutionRowProps> = ({
 
       {/* 등락률 */}
       <div
-        className={`w-[20%] text-right text-xs ${
+        className={`w-[20%] text-center text-xs ${
           isPositive
             ? 'text-red-600'
             : isNegative
