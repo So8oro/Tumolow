@@ -51,8 +51,8 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-      <div className="flex items-center justify-between px-5 py-4">
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm">
+      <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-3">
           <h3 className="text-[15px] font-semibold text-gray-900">차트</h3>
         </div>
@@ -65,7 +65,7 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
       </div>
 
       {/* 커스텀 타임프레임 선택 버튼 */}
-      <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-3">
+      <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-2">
         {[
           { key: '1min', label: '1m' },
           { key: '5min', label: '5m' },

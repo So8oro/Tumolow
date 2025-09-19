@@ -14,7 +14,9 @@ const StockDetailContent: React.FC<StockDetailContentProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`flex flex-1 gap-4 overflow-hidden ${className}`}>
+    <div
+      className={`flex flex-1 gap-6 overflow-hidden px-6 pt-0 pb-6 ${className}`}
+    >
       {children}
     </div>
   );

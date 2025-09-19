@@ -76,7 +76,7 @@ const OrderBook: React.FC<OrderBookProps> = ({
   onPointerLeave,
 }) => {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm">
       <SectionHeader
         title="호가"
         extra={
