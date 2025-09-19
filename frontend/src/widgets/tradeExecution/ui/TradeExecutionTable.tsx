@@ -1,9 +1,7 @@
 import React from 'react';
 import { TradeExecution as TradeExecutionType } from '@/entities/tradeExecution/model/types';
-import {
-  TRADE_EXECUTION_COLUMNS,
-  convertExecutionsToTableData,
-} from '@/entities/tradeExecution/lib/tradeExecutionUtils';
+import TradeExecutionHeader from '@/widgets/tradeExecution/ui/TradeExecutionHeader';
+import TradeExecutionRow from '@/widgets/tradeExecution/ui/TradeExecutionRow';
 
 interface TradeExecutionTableProps {
   executions: TradeExecutionType[];
@@ -18,8 +16,6 @@ const TradeExecutionTable: React.FC<TradeExecutionTableProps> = ({
   basePrice = 80000,
   className = '',
 }) => {
-  const tableData = convertExecutionsToTableData(executions, basePrice);
-
   if (isLoading) {
     return (
       <div
@@ -41,55 +37,31 @@ const TradeExecutionTable: React.FC<TradeExecutionTableProps> = ({
   }
 
   return (
-    <div className={`flex flex-col h-full ${className}`}>
+    <div className={`flex h-full flex-col ${className}`}>
       <div className="flex-shrink-0">
         <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
-              {TRADE_EXECUTION_COLUMNS.map(column => (
-                <th
-                  key={column.key}
-                  className={`px-3 py-2 text-xs font-medium text-gray-600 ${
-                    column.width || ''
-                  } ${
-                    column.align === 'center'
-                      ? 'text-center'
-                      : column.align === 'right'
-                        ? 'text-right'
-                        : 'text-left'
-                  }`}
-                >
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TradeExecutionHeader />
         </table>
       </div>
-      
-      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-400">
-        <table className="w-full">
-          <tbody className="divide-y divide-gray-100">
-            {tableData.map((row, rowIndex) => (
-              <tr key={rowIndex} className="hover:bg-gray-50 transition-colors">
-                {row.map(cell => (
-                  <td
-                    key={cell.key}
-                    className={`px-3 py-2 text-sm ${cell.width || ''} ${
-                      cell.align === 'center'
-                        ? 'text-center'
-                        : cell.align === 'right'
-                          ? 'text-right'
-                          : 'text-left'
-                    } ${cell.className || ''}`}
-                  >
-                    {cell.content}
-                  </td>
-                ))}
-              </tr>
+
+      <div className="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-400 flex-1 overflow-y-auto">
+        <div className="px-2 py-1">
+          <div className="space-y-1">
+            {executions.map((execution, index) => (
+              <div
+                key={execution.execId}
+                className={`transition-colors hover:bg-gray-50 ${
+                  index === executions.length - 1 ? 'mb-0' : 'mb-1'
+                }`}
+              >
+                <TradeExecutionRow
+                  execution={execution}
+                  basePrice={basePrice}
+                />
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+        </div>
       </div>
     </div>
   );

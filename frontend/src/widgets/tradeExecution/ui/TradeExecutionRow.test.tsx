@@ -157,11 +157,4 @@ describe('TradeExecutionRow', () => {
     expect(timeColumn).toBeInTheDocument();
   });
 
-  it('호버 효과가 적용된다', () => {
-    const { container } = render(
-      <TradeExecutionRow execution={mockExecution} basePrice={basePrice} />,
-    );
-
-    expect(container.firstChild).toHaveClass('hover:bg-gray-50');
-  });
 });
