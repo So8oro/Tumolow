@@ -6,20 +6,18 @@ type PostWatchlistBody = { stockCode: string };
 type WatchlistResponse = { stockCode: string };
 
 export const interestHandlers = [
-  http.get(`*/api/my/watchlist`, async () => {
+  http.get(`${BASE_URL}/api/my/watchlist`, async () => {
     await new Promise(resolve => setTimeout(resolve, 1000));
-    return HttpResponse.json({
-      Out: interestStockMock,
-    });
+    return HttpResponse.json(interestStockMock);
   }),
   http.post<never, PostWatchlistBody, WatchlistResponse>(
-    '*/api/my/watchlist',
+    `${BASE_URL}/api/my/watchlist`,
     async ({ request }) => {
       const { stockCode } = await request.json();
       return HttpResponse.json({ stockCode });
     },
   ),
-  http.delete(`*/api/my/watchlist/:stockCode`, ({ params }) => {
+  http.delete(`${BASE_URL}/api/my/watchlist/:stockCode`, ({ params }) => {
     return HttpResponse.json({ stockCode: params.stockCode });
   }),
 ];

@@ -1,6 +1,6 @@
-import { Plus, Minus } from 'lucide-react';
 import clsx from 'clsx';
 import { SidebarStockData } from '@/widgets/sidebar/model/constants';
+import Sign from '@/shared/ui/Sign';
 
 function SidebarStock({
   sidebarStockData,
@@ -9,29 +9,33 @@ function SidebarStock({
   sidebarStockData: SidebarStockData;
   className?: string;
 }) {
-  const { stockName, stockPrice, stockChange, stockChangeRate, isDown } =
-    sidebarStockData;
+  const {
+    stockName,
+    stockPrice,
+    stockChange,
+    stockChangeRate,
+    isDown,
+    stockCode,
+  } = sidebarStockData;
 
   const formattedPrice =
     typeof stockPrice === 'number'
       ? new Intl.NumberFormat('ko-KR').format(stockPrice)
       : stockPrice;
 
-  const sign = isDown ? (
-    <Minus className="h-2 w-2" aria-hidden />
-  ) : (
-    <Plus className="h-2 w-2" aria-hidden />
-  );
-
   return (
     <div
       className={clsx(
-        'hover:bg-accent/50 flex w-full items-center justify-around gap-3 rounded-md px-2 py-2 transition-colors',
+        'hover:bg-accent/50 flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
         className,
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <img src="/some-image.png" alt={stockName} className="h-8 w-8" />
+        <img
+          src={`/src/assets/companyLogos/${stockCode}.png`}
+          alt={stockName}
+          className="h-8 w-8 rounded-full"
+        />
         <span
           aria-label={stockName}
           className="text-foreground truncate font-medium text-nowrap"
@@ -54,11 +58,11 @@ function SidebarStock({
               isDown ? 'text-blue-600' : 'text-red-500',
             )}
           >
-            {sign}
+            <Sign type={isDown ? 'minus' : 'plus'} />
             <span className="mr-1 text-nowrap" aria-label={`${stockName} 변동`}>
               {stockChange}원
             </span>
-            ({sign}
+            (<Sign type={isDown ? 'minus' : 'plus'} />
             <span aria-label={`${stockName} 변동률`}>{stockChangeRate}%</span>)
           </div>
         </div>
