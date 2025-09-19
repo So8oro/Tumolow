@@ -210,7 +210,7 @@ public class StockSSEServiceTest {
         verify(emitterRepository).addSseEmitter(expectedTopic, expectedEmitterId, result);
 
         // 콜백이 등록되었는지 간접적으로 확인 (실제 콜백 실행은 SseEmitter 내부에서 처리)
-        assertThat(result.getTimeout()).isEqualTo(60L * 1000 * 10);
+        assertThat(result.getTimeout()).isEqualTo(3600L * 1000 * 24);
     }
 
     @Test
@@ -228,7 +228,7 @@ public class StockSSEServiceTest {
         verify(emitterRepository).addSseEmitter(expectedTopic, expectedEmitterId, result);
 
         // 타임아웃 설정이 올바른지 확인
-        assertThat(result.getTimeout()).isEqualTo(60L * 1000 * 10);
+        assertThat(result.getTimeout()).isEqualTo(3600L * 1000 * 24);
     }
 
     @Test
