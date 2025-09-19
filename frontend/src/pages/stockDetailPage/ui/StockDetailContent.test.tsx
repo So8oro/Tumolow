@@ -3,131 +3,144 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import StockDetailContent from './StockDetailContent';
 
-describe('StockDetailContent 컴포넌트', () => {
-  describe('렌더링 테스트', () => {
-    it('기본 콘텐츠 영역이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailContent>
-          <div>콘텐츠</div>
-        </StockDetailContent>
-      );
+describe('StockDetailContent', () => {
+  it('기본 렌더링이 올바르게 동작한다', () => {
+    render(
+      <StockDetailContent>
+        <div data-testid="test-child">Test Content</div>
+      </StockDetailContent>,
+    );
 
-      const content = screen.getByText('콘텐츠').parentElement;
-      expect(content).toBeInTheDocument();
-      expect(content).toHaveClass('flex', 'flex-1', 'overflow-hidden');
-    });
-
-    it('children이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailContent>
-          <div data-testid="content-item">콘텐츠 아이템</div>
-        </StockDetailContent>
-      );
-
-      expect(screen.getByTestId('content-item')).toBeInTheDocument();
-      expect(screen.getByText('콘텐츠 아이템')).toBeInTheDocument();
-    });
-
-    it('여러 children이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailContent>
-          <div data-testid="chart">차트</div>
-          <div data-testid="orderbook">호가창</div>
-        </StockDetailContent>
-      );
-
-      expect(screen.getByTestId('chart')).toBeInTheDocument();
-      expect(screen.getByTestId('orderbook')).toBeInTheDocument();
-    });
+    expect(screen.getByTestId('test-child')).toBeInTheDocument();
   });
 
-  describe('스타일링 테스트', () => {
-    it('기본 className이 적용된다', () => {
-      render(
-        <StockDetailContent>
-          <div>테스트</div>
-        </StockDetailContent>
-      );
+  it('올바른 스타일 클래스가 적용된다', () => {
+    const { container } = render(
+      <StockDetailContent>
+        <div>Test Content</div>
+      </StockDetailContent>,
+    );
 
-      const content = screen.getByText('테스트').parentElement;
-      expect(content).toHaveClass('flex', 'flex-1', 'overflow-hidden');
-    });
-
-    it('추가 className이 적용된다', () => {
-      render(
-        <StockDetailContent className="custom-content">
-          <div>테스트</div>
-        </StockDetailContent>
-      );
-
-      const content = screen.getByText('테스트').parentElement;
-      expect(content).toHaveClass('flex', 'flex-1', 'overflow-hidden', 'custom-content');
-    });
-
-    it('flex 레이아웃이 적용된다', () => {
-      render(
-        <StockDetailContent>
-          <div>테스트</div>
-        </StockDetailContent>
-      );
-
-      const content = screen.getByText('테스트').parentElement;
-      expect(content).toHaveClass('flex');
-    });
-
-    it('flex-1이 적용되어 남은 공간을 차지한다', () => {
-      render(
-        <StockDetailContent>
-          <div>테스트</div>
-        </StockDetailContent>
-      );
-
-      const content = screen.getByText('테스트').parentElement;
-      expect(content).toHaveClass('flex-1');
-    });
-
-    it('overflow-hidden이 적용된다', () => {
-      render(
-        <StockDetailContent>
-          <div>테스트</div>
-        </StockDetailContent>
-      );
-
-      const content = screen.getByText('테스트').parentElement;
-      expect(content).toHaveClass('overflow-hidden');
-    });
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement).toHaveClass(
+      'flex',
+      'flex-1',
+      'gap-6',
+      'overflow-hidden',
+      'px-6',
+      'pt-0',
+      'pb-6',
+    );
   });
 
-  describe('레이아웃 테스트', () => {
-    it('부모 컨테이너에서 flex-1이 적용된다', () => {
-      render(
-        <div className="flex flex-col h-screen">
-          <div className="h-16">헤더</div>
-          <StockDetailContent>
-            <div>콘텐츠</div>
-          </StockDetailContent>
-        </div>
-      );
+  it('커스텀 클래스명이 적용된다', () => {
+    const customClassName = 'custom-content-class';
+    const { container } = render(
+      <StockDetailContent className={customClassName}>
+        <div>Test Content</div>
+      </StockDetailContent>,
+    );
 
-      const content = screen.getByText('콘텐츠').parentElement;
-      expect(content).toHaveClass('flex-1');
-    });
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement).toHaveClass(customClassName);
+  });
 
-    it('자식 요소들이 가로로 배치된다', () => {
-      render(
-        <StockDetailContent>
-          <div data-testid="left">왼쪽</div>
-          <div data-testid="right">오른쪽</div>
-        </StockDetailContent>
-      );
+  it('여러 자식 요소를 올바르게 렌더링한다', () => {
+    render(
+      <StockDetailContent>
+        <div data-testid="child-1">Child 1</div>
+        <div data-testid="child-2">Child 2</div>
+        <div data-testid="child-3">Child 3</div>
+      </StockDetailContent>,
+    );
 
-      const content = screen.getByTestId('left').parentElement;
-      expect(content).toHaveClass('flex');
-      
-      // 자식 요소들이 가로로 배치되는지 확인
-      const leftElement = screen.getByTestId('left');
-      const rightElement = screen.getByTestId('right');
-      expect(leftElement.nextSibling).toBe(rightElement);
-    });
+    expect(screen.getByTestId('child-1')).toBeInTheDocument();
+    expect(screen.getByTestId('child-2')).toBeInTheDocument();
+    expect(screen.getByTestId('child-3')).toBeInTheDocument();
+  });
+
+  it('기본 클래스명이 빈 문자열일 때도 정상 동작한다', () => {
+    const { container } = render(
+      <StockDetailContent className="">
+        <div>Test Content</div>
+      </StockDetailContent>,
+    );
+
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement).toHaveClass(
+      'flex',
+      'flex-1',
+      'gap-6',
+      'overflow-hidden',
+      'px-6',
+      'pt-0',
+      'pb-6',
+    );
+  });
+
+  it('복잡한 자식 구조를 올바르게 렌더링한다', () => {
+    render(
+      <StockDetailContent>
+        <section>
+          <h2>Chart Section</h2>
+          <div>Chart Content</div>
+        </section>
+        <aside>
+          <h3>Order Book</h3>
+          <div>Order Book Content</div>
+        </aside>
+      </StockDetailContent>,
+    );
+
+    expect(screen.getByText('Chart Section')).toBeInTheDocument();
+    expect(screen.getByText('Chart Content')).toBeInTheDocument();
+    expect(screen.getByText('Order Book')).toBeInTheDocument();
+    expect(screen.getByText('Order Book Content')).toBeInTheDocument();
+  });
+
+  it('div 태그로 렌더링된다', () => {
+    const { container } = render(
+      <StockDetailContent>
+        <div>Test Content</div>
+      </StockDetailContent>,
+    );
+
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement.tagName).toBe('DIV');
+  });
+
+  it('flex 컨테이너로 동작한다', () => {
+    const { container } = render(
+      <StockDetailContent>
+        <div style={{ width: '100px' }}>Fixed Width</div>
+        <div style={{ flex: 1 }}>Flexible Width</div>
+      </StockDetailContent>,
+    );
+
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement).toHaveClass('flex');
+  });
+
+  it('gap이 올바르게 적용된다', () => {
+    const { container } = render(
+      <StockDetailContent>
+        <div>Child 1</div>
+        <div>Child 2</div>
+      </StockDetailContent>,
+    );
+
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement).toHaveClass('gap-6');
+  });
+
+  it('overflow가 올바르게 설정된다', () => {
+    const { container } = render(
+      <StockDetailContent>
+        <div>Test Content</div>
+      </StockDetailContent>,
+    );
+
+    const contentElement = container.firstChild as HTMLElement;
+    expect(contentElement).toHaveClass('overflow-hidden');
   });
 });
