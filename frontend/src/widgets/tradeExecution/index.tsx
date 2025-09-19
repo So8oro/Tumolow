@@ -1,6 +1,5 @@
-export { default as TradeExecution } from './ui/TradeExecution';
-export { default as TradeExecutionContainer } from './ui/containers/TradeExecutionContainer';
-export { default as TradeExecutionTable } from './ui/TradeExecutionTable';
+export { default as TradeExecution } from '@/widgets/tradeExecution/ui/TradeExecution';
+export { default as TradeExecutionContainer } from '@/widgets/tradeExecution/ui/containers/TradeExecutionContainer';
 
 // Re-export from entities
 export {

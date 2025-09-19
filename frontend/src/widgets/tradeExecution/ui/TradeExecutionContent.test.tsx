@@ -54,7 +54,6 @@ describe('TradeExecutionContent', () => {
   it('기본 렌더링이 올바르게 동작한다', () => {
     render(<TradeExecutionContent executions={mockExecutions} />);
 
-    expect(screen.getByTestId('trade-execution-header')).toBeInTheDocument();
     expect(screen.getByTestId('trade-execution-row-1')).toBeInTheDocument();
     expect(screen.getByTestId('trade-execution-row-2')).toBeInTheDocument();
   });

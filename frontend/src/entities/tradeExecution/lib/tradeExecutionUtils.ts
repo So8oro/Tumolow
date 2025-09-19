@@ -1,5 +1,4 @@
 import { TradeExecution } from '../model/types';
-import { TableColumn, TableCell } from '@/shared/ui/Table';
 import {
   formatPrice,
   formatQuantity,
@@ -9,9 +8,21 @@ import {
   getPriceChangeRateColorClass,
 } from '@/shared/lib/formatUtils';
 
-/**
- * 체결 정보 테이블 컬럼 정의
- */
+export interface TableColumn {
+  key: string;
+  label: string;
+  width?: string;
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface TableCell {
+  key: string;
+  content: React.ReactNode;
+  width?: string;
+  align?: 'left' | 'center' | 'right';
+  className?: string;
+}
+
 export const TRADE_EXECUTION_COLUMNS: TableColumn[] = [
   {
     key: 'price',
@@ -39,12 +50,6 @@ export const TRADE_EXECUTION_COLUMNS: TableColumn[] = [
   },
 ];
 
-/**
- * 체결 정보를 테이블 셀로 변환
- * @param execution 체결 정보
- * @param basePrice 기준 가격
- * @returns 테이블 셀 배열
- */
 export const convertExecutionToTableCells = (
   execution: TradeExecution,
   basePrice: number = 80000,
@@ -84,12 +89,6 @@ export const convertExecutionToTableCells = (
   ];
 };
 
-/**
- * 체결 정보 배열을 테이블 데이터로 변환
- * @param executions 체결 정보 배열
- * @param basePrice 기준 가격
- * @returns 테이블 셀 배열의 배열
- */
 export const convertExecutionsToTableData = (
   executions: TradeExecution[],
   basePrice: number = 80000,
@@ -97,4 +96,24 @@ export const convertExecutionsToTableData = (
   return executions.map(execution =>
     convertExecutionToTableCells(execution, basePrice),
   );
+};
+
+export const formatExecutionData = (
+  execution: TradeExecution,
+  basePrice: number = 80000,
+) => {
+  const { change, rate } = calculatePriceChange(execution.execPrice, basePrice);
+  const isPositive = change > 0;
+
+  return {
+    price: `${formatPrice(execution.execPrice)}원`,
+    quantity: formatQuantity(execution.execQty),
+    changeRate: `${isPositive ? '+' : ''}${rate.toFixed(2)}%`,
+    time: formatTime(execution.execTime),
+    priceClassName: `font-medium ${getPriceChangeColorClass(change)}`,
+    changeRateClassName: `text-xs ${getPriceChangeRateColorClass(change)}`,
+    isPositive,
+    change,
+    rate,
+  };
 };

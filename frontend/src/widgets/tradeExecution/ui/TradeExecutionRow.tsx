@@ -1,5 +1,5 @@
 import React from 'react';
-import { TradeExecutionRowProps } from '../model/types';
+import { TradeExecutionRowProps } from '@/entities/tradeExecution/model/types';
 
 const TradeExecutionRow: React.FC<TradeExecutionRowProps> = ({
   execution,
@@ -35,7 +35,6 @@ const TradeExecutionRow: React.FC<TradeExecutionRowProps> = ({
     <div
       className={`mb-1 flex items-center py-1 text-sm transition-colors hover:bg-gray-50 ${className}`}
     >
-      {/* 체결가 */}
       <div
         className={`w-[40%] text-center font-medium ${
           isPositive
@@ -48,12 +47,10 @@ const TradeExecutionRow: React.FC<TradeExecutionRowProps> = ({
         {formatPrice(execution.execPrice)}원
       </div>
 
-      {/* 체결량 */}
       <div className="w-[20%] text-center text-gray-700">
         {formatQuantity(execution.execQty)}
       </div>
 
-      {/* 등락률 */}
       <div
         className={`w-[20%] text-center text-xs ${
           isPositive
@@ -67,7 +64,6 @@ const TradeExecutionRow: React.FC<TradeExecutionRowProps> = ({
         {rate.toFixed(2)}%
       </div>
 
-      {/* 체결 시간 */}
       <div className="w-[20%] pr-1 text-right text-xs text-gray-500">
         {formatTime(execution.execTime)}
       </div>

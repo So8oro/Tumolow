@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
 import { TradeExecutionContainerProps } from '@/entities/tradeExecution/model/types';
-import TradeExecution from '../TradeExecution';
+import TradeExecution from '@/widgets/tradeExecution/ui/TradeExecution';
 
 const TradeExecutionContainer: React.FC<TradeExecutionContainerProps> = ({
   stockCode,

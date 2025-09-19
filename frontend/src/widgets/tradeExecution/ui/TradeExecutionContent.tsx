@@ -1,7 +1,7 @@
 import React from 'react';
-import { TradeExecution } from '../model/types';
-import TradeExecutionRow from './TradeExecutionRow';
-import TradeExecutionHeader from './TradeExecutionHeader';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
+import TradeExecutionRow from '@/widgets/tradeExecution/ui/TradeExecutionRow';
+import TradeExecutionHeader from '@/widgets/tradeExecution/ui/TradeExecutionHeader';
 
 interface TradeExecutionContentProps {
   executions: TradeExecution[];
@@ -9,10 +9,6 @@ interface TradeExecutionContentProps {
   basePrice?: number;
 }
 
-/**
- * 상위 flex 컨테이너에도 min-h-0이 필요합니다.
- * 예) <section className="flex h-full flex-col min-h-0">...</section>
- */
 const TradeExecutionContent: React.FC<TradeExecutionContentProps> = ({
   executions,
   isLoading = false,
@@ -36,9 +32,7 @@ const TradeExecutionContent: React.FC<TradeExecutionContentProps> = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <TradeExecutionHeader />
       <div className="min-h-0 flex-1 border-t border-gray-100">
-        {/* 스크롤되는 뷰포트 */}
         <div className="mx-auto h-full max-w-[520px] overflow-y-auto px-2 py-1">
           <div className="h-1" />
           <div className="divide-y divide-gray-100">
