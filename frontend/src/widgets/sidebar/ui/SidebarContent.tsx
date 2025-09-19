@@ -4,6 +4,8 @@ import clsx from 'clsx';
 import InterestSidebarContent from './InterestSidebarContent';
 import { Suspense } from 'react';
 import InterestSidebarContentSkeleton from './InterestSidebarContentSkeleton';
+import MyInvestmentSidebarContent from './MyInvestmentSidebarContent';
+import MyInvestmentSidebarContentSkeleton from './MyInvestmentSidebarContentSkeleton';
 
 function SidebarContent() {
   const sidebarState = useSidebarStore(s => s.sidebarState);
@@ -11,11 +13,7 @@ function SidebarContent() {
   const currentContents = () => {
     switch (sidebarState) {
       case SidebarContentLabel.myInvestment:
-        return (
-          <div role="region" aria-label={SidebarContentLabel.myInvestment}>
-            MyInvestmentPage
-          </div>
-        );
+        return <MyInvestmentSidebarContent />;
       case SidebarContentLabel.interest:
         return <InterestSidebarContent />;
       case SidebarContentLabel.recent:
@@ -45,6 +43,8 @@ function SidebarContent() {
     switch (sidebarState) {
       case SidebarContentLabel.interest:
         return <InterestSidebarContentSkeleton />;
+      case SidebarContentLabel.myInvestment:
+        return <MyInvestmentSidebarContentSkeleton />;
       default:
         return null;
     }
@@ -56,7 +56,7 @@ function SidebarContent() {
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'overflow-hidden border-l border-slate-200 bg-[#F6F7F9] transition-all duration-300',
+        'fixed top-0 right-28 z-50 h-full overflow-hidden bg-gray-300 transition-all duration-300',
         isOpen ? 'w-100' : 'w-0',
       )}
     >

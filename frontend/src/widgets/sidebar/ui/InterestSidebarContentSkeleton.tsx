@@ -1,8 +1,13 @@
 import SkeletonLine from '@/shared/ui/SkeletonLine';
+import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 
 function InterestSidebarContentSkeleton() {
   return (
-    <div role="region" aria-label="관심 주식" className="space-y-1 p-4">
+    <div
+      role="region"
+      aria-label={`${SidebarContentLabel.interest}`}
+      className="space-y-1 p-4"
+    >
       <div className="mb-4 flex items-center justify-between">
         <SkeletonLine w="w-24" />
       </div>
