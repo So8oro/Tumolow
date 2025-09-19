@@ -190,6 +190,12 @@ export const useStockChart = ({
     const ohlcData = toOHLC(finalChartData);
 
     return {
+      // 전역 시간대 설정
+      time: {
+        timezone: 'Asia/Seoul',
+        useUTC: false,
+      },
+
       chart: {
         backgroundColor: 'transparent',
         style: { fontFamily: 'inherit' },
@@ -223,6 +229,8 @@ export const useStockChart = ({
 
       xAxis: {
         type: 'datetime',
+        // 한국시간 기준으로 설정
+        timezone: 'Asia/Seoul',
         minRange: 75 * 60 * 1000, // 최소 75분(1시간 15분) 범위로 제한
         events: {
           afterSetExtremes: function (e: any) {
