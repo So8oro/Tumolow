@@ -12,49 +12,51 @@ interface InfiniteScrollListProps<T> {
 function InfiniteScrollList<T>({ 
   items, 
   renderItem, 
-  itemsPerPage = 10,
+  itemsPerPage = 5,
   className = "",
   loadingText = "로딩 중...",
   loadMoreText = "더 보기"
 }: InfiniteScrollListProps<T>) {
-  const [visibleItems, setVisibleItems] = useState<T[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [visibleCount, setVisibleCount] = useState(itemsPerPage);
   const [isLoading, setIsLoading] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  // items 배열의 내용이 실제로 변경되었는지 확인
-  const itemsKey = useMemo(() => {
-    return items.map((item, index) => `${index}-${JSON.stringify(item)}`).join('|');
+  // 중복 제거된 아이템들
+  const uniqueItems = useMemo(() => {
+    const seen = new Set();
+    return items.filter((item) => {
+      const key = JSON.stringify(item);
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
   }, [items]);
 
+  // 현재 보여줄 아이템들
+  const visibleItems = useMemo(() => {
+    return uniqueItems.slice(0, visibleCount);
+  }, [uniqueItems, visibleCount]);
+
   const loadMoreItems = useCallback(() => {
-    if (isLoading) return;
+    if (isLoading || visibleCount >= uniqueItems.length) return;
     
     setIsLoading(true);
     
-    // 실제 API 호출을 시뮬레이션
+    // 간단한 지연 후 더 많은 아이템 표시
     setTimeout(() => {
-      const startIndex = (currentPage - 1) * itemsPerPage;
-      const endIndex = startIndex + itemsPerPage;
-      const newItems = items.slice(startIndex, endIndex);
-      
-      setVisibleItems(prev => [...prev, ...newItems]);
-      setCurrentPage(prev => prev + 1);
+      setVisibleCount(prev => Math.min(prev + itemsPerPage, uniqueItems.length));
       setIsLoading(false);
-    }, 500);
-  }, [currentPage, itemsPerPage, items, isLoading]);
+    }, 300);
+  }, [isLoading, visibleCount, uniqueItems.length, itemsPerPage]);
 
+  // items가 변경되면 visibleCount 초기화
   useEffect(() => {
-    // 초기 데이터 로드 - items가 변경될 때마다 상태 완전 초기화
-    setVisibleItems([]);
-    setCurrentPage(1);
+    setVisibleCount(itemsPerPage);
     setIsLoading(false);
-    
-    const initialItems = items.slice(0, itemsPerPage);
-    setVisibleItems(initialItems);
-    setCurrentPage(2);
-  }, [itemsKey, itemsPerPage]);
+  }, [items, itemsPerPage]);
 
   useEffect(() => {
     // Intersection Observer 설정
@@ -78,7 +80,7 @@ function InfiniteScrollList<T>({
     };
   }, [loadMoreItems, isLoading]);
 
-  const hasMoreItems = visibleItems.length < items.length;
+  const hasMoreItems = visibleCount < uniqueItems.length;
 
   return (
     <div className={className}>
