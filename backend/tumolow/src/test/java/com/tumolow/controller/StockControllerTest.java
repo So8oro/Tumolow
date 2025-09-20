@@ -85,7 +85,7 @@ public class StockControllerTest {
     @Test
     @WithMockUser
     @DisplayName("개별 종목 최종 체결가 조회: 404 NotFound, 잘못된 주식 코드로 요청하면  Http 상태코드 404를 반환합니다.")
-    void getStockListWithWrongQueryString_ShouldReturn404() throws Exception {
+    void getStockInfoWithWrongStockCode_ShouldReturn404() throws Exception {
         // Give
         Mockito.when(stockInfoService.getStockInfo(INVALID_STOCKCODE))
                 .thenReturn(Optional.empty());
@@ -95,6 +95,8 @@ public class StockControllerTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().is4xxClientError());
     }
+
+
 
 }
 
