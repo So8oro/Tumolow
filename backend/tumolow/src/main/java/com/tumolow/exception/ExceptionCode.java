@@ -6,6 +6,9 @@ import org.springframework.http.HttpStatus;
 @Getter
 public enum ExceptionCode {
 
+    // ==== Stock 관련 ====
+    STOCK_NOT_FOUND(1011, "주식을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
+
     // ==== Interview Room 관련 ====
     ROOM_NOT_FOUND(1001, "면접 방을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
     CANNOT_JOIN_ROOM(1002, "면접 방에 참여할 수 없습니다.", HttpStatus.CONFLICT),
