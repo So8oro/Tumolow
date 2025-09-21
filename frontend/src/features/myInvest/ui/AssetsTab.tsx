@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { AssetCard, StockItem, AccountInfo } from "@/entities/asset";
 import { formatCurrencyWithUnit } from "@/entities/asset/lib/formatUtils";
 import InfiniteScrollList from "@/shared/ui/InfiniteScrollList";
@@ -19,52 +20,7 @@ import {
 } from "../lib/constants";
 
 function AssetsContent() {
-  const { cashBalance, holdings, isLoading, isError, error, refetch } = useAssetsData();
-
-  if (isLoading) {
-    return (
-      <div className="w-full" aria-label="자산 탭 콘텐츠">
-        <AccountInfo 
-          accountNumber={ACCOUNT_NUMBER}
-          totalAssets={0}
-          totalChange={0}
-          totalChangePercent={0}
-          isLoading={true}
-        />
-        <SectionCard title="보유 자산" className="mb-6">
-          <div className="grid grid-cols-2 gap-6">
-            <AssetCard 
-              title="보유주식" 
-              value="" 
-              icon={<span className="text-white text-xs font-bold">{ASSET_ICONS.STOCK}</span>} 
-              iconBgColor={ASSET_COLORS.STOCK} 
-              isLoading={true} 
-            />
-            <AssetCard 
-              title="예수금" 
-              value="" 
-              icon={<span className="text-white text-xs font-bold">{ASSET_ICONS.CASH}</span>} 
-              iconBgColor={ASSET_COLORS.CASH} 
-              isLoading={true} 
-            />
-          </div>
-        </SectionCard>
-        <SectionCard title="보유 종목">
-          <SkeletonList count={PAGINATION.ASSETS_ITEMS_PER_PAGE} />
-        </SectionCard>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <ErrorFallback 
-        error={error} 
-        reset={refetch}
-        title={ERROR_MESSAGES.DATA_LOAD_FAILED}
-      />
-    );
-  }
+  const { cashBalance, holdings } = useAssetsData();
 
   const stockTotals = calculateStockTotals(holdings?.Out || []);
   const totalAssets = calculateTotalAssets(cashBalance?.cashBalance || 0, stockTotals);
@@ -124,6 +80,46 @@ function AssetsContent() {
   );
 }
 
+// 자산 탭 스켈레톤 컴포넌트
+function AssetsSkeleton() {
+  return (
+    <div className="w-full" aria-label="자산 탭 콘텐츠">
+      <AccountInfo 
+        accountNumber={ACCOUNT_NUMBER}
+        totalAssets={0}
+        totalChange={0}
+        totalChangePercent={0}
+        isLoading={true}
+      />
+      <SectionCard title="보유 자산" className="mb-6">
+        <div className="grid grid-cols-2 gap-6">
+          <AssetCard 
+            title="보유주식" 
+            value="" 
+            icon={<span className="text-white text-xs font-bold">{ASSET_ICONS.STOCK}</span>} 
+            iconBgColor={ASSET_COLORS.STOCK} 
+            isLoading={true} 
+          />
+          <AssetCard 
+            title="예수금" 
+            value="" 
+            icon={<span className="text-white text-xs font-bold">{ASSET_ICONS.CASH}</span>} 
+            iconBgColor={ASSET_COLORS.CASH} 
+            isLoading={true} 
+          />
+        </div>
+      </SectionCard>
+      <SectionCard title="보유 종목">
+        <SkeletonList count={PAGINATION.ASSETS_ITEMS_PER_PAGE} />
+      </SectionCard>
+    </div>
+  );
+}
+
 export default function AssetsTab() {
-  return <AssetsContent />;
+  return (
+    <Suspense fallback={<AssetsSkeleton />}>
+      <AssetsContent />
+    </Suspense>
+  );
 }

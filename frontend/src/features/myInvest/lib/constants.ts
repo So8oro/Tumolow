@@ -5,7 +5,7 @@
 // 계좌 정보
 export const ACCOUNT_NUMBER = "177-01-075884";
 
-// 자산 관련 상수
+// 자산 관련 아이콘
 export const ASSET_ICONS = {
   STOCK: "📈",
   CASH: "💰",
@@ -23,14 +23,7 @@ export const PAGINATION = {
   DEFAULT_ITEMS_PER_PAGE: 8,
   ASSETS_ITEMS_PER_PAGE: 8,
   TRANSACTIONS_ITEMS_PER_PAGE: 10,
-} as const;
-
-// 쿼리 키
-export const QUERY_KEYS = {
-  CASH_BALANCE: ['cashBalance'],
-  HOLDINGS: ['holdings'],
-  INTEREST_STOCK: ['interestStock'],
-  ME: ['me'],
+  MAX_ITEMS_PER_PAGE: 50
 } as const;
 
 // 에러 메시지
@@ -40,8 +33,40 @@ export const ERROR_MESSAGES = {
   NETWORK_ERROR: "네트워크 오류가 발생했습니다",
 } as const;
 
-// 성공 메시지
-export const SUCCESS_MESSAGES = {
-  DATA_LOADED: "데이터를 성공적으로 불러왔습니다",
-  OPERATION_SUCCESS: "작업이 완료되었습니다",
+// 월별 옵션
+export const MONTH_OPTIONS = [
+  { value: '2025년 9월', label: '2025년 9월' },
+  { value: '2025년 8월', label: '2025년 8월' },
+  { value: '2025년 7월', label: '2025년 7월' },
+  { value: '2025년 6월', label: '2025년 6월' },
+  { value: '2025년 5월', label: '2025년 5월' },
+  { value: '2025년 4월', label: '2025년 4월' },
+] as const;
+
+// 필터 탭 옵션
+export const FILTER_TAB_OPTIONS = [
+  { key: 'ALL', label: '전체' },
+  { key: 'BUY', label: '매수' },
+  { key: 'SELL', label: '매도' },
+] as const;
+
+// 로딩 메시지
+export const LOADING_MESSAGES = {
+  LOADING_MORE: "더 많은 거래내역을 불러오는 중...",
+} as const;
+
+// 빈 상태 메시지
+export const EMPTY_STATE_MESSAGES = {
+  NO_TRANSACTIONS: "거래내역이 없습니다",
+  NO_BUY_TRANSACTIONS: "매수 거래내역이 없습니다",
+  NO_SELL_TRANSACTIONS: "매도 거래내역이 없습니다",
+} as const;
+
+// 쿼리 키
+export const QUERY_KEYS = {
+  CASH_BALANCE: ['cashBalance'],
+  HOLDINGS: ['holdings'],
+  TRANSACTIONS: ['transactions'],
+  INTEREST_STOCK: ['interestStock'],
+  ME: ['me']
 } as const;

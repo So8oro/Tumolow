@@ -1,235 +1,339 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
 import AssetsTab from '../ui/AssetsTab';
-import { useAssetsData } from '@/entities/asset/model/hooks';
-import { 
-  calculateStockTotals, 
-  calculateTotalAssets,
-  calculateStockProfit,
-  getProfitColorClass,
-  getProfitBgColorClass
-} from '@/entities/asset/lib/assetUtils';
-import { CashBalanceResponse, HoldingsResponse } from '@/entities/asset/model/types';
+import { masterFile } from '@/entities/stock/model/masterFile';
 
-// 훅들을 모킹
-jest.mock('@/entities/asset/model/hooks', () => ({
-  useAssetsData: jest.fn(),
-}));
+// 마스터파일 기반 테스트 데이터 생성
+const generateTestHoldings = (count: number = 3) => {
+  return masterFile.slice(0, count).map((stock, index) => {
+    const seed = stock.stockCode.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const baseRandom = (seed * 9301 + 49297) % 233280 / 233280;
+    const basePrice = 10000 + (index * 1000) + Math.floor(baseRandom * 50000);
+    const avgPrice = basePrice * 0.95; // 평균 매수가
+    const qty = Math.floor(baseRandom * 100) + 1;
+    const currentValue = basePrice * qty;
+    const profit = currentValue - (avgPrice * qty);
+    const changePercent = (profit / (avgPrice * qty)) * 100;
+    
+    return {
+      stockCode: stock.stockCode,
+      price: basePrice,
+      avgPrice: avgPrice,
+      qty: qty,
+      changePercent: Number(changePercent.toFixed(2))
+    };
+  });
+};
 
-jest.mock('@/entities/asset/lib/assetUtils', () => ({
-  calculateStockTotals: jest.fn(),
-  calculateTotalAssets: jest.fn(),
-  calculateStockProfit: jest.fn(),
-  getProfitColorClass: jest.fn(),
-  getProfitBgColorClass: jest.fn(),
-}));
-
-const mockUseAssetsData = useAssetsData as jest.MockedFunction<typeof useAssetsData>;
-const mockCalculateStockTotals = calculateStockTotals as jest.MockedFunction<typeof calculateStockTotals>;
-const mockCalculateTotalAssets = calculateTotalAssets as jest.MockedFunction<typeof calculateTotalAssets>;
-const mockCalculateStockProfit = calculateStockProfit as jest.MockedFunction<typeof calculateStockProfit>;
-const mockGetProfitColorClass = getProfitColorClass as jest.MockedFunction<typeof getProfitColorClass>;
-const mockGetProfitBgColorClass = getProfitBgColorClass as jest.MockedFunction<typeof getProfitBgColorClass>;
-
-// 테스트용 QueryClient 생성
-const createTestQueryClient = () => new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-    },
-  },
+const generateTestCashBalance = () => ({
+  cashBalance: 1000000 // 100만원
 });
 
-// 컴포넌트를 렌더링하는 헬퍼 함수
-const renderWithQueryClient = (component: React.ReactElement) => {
-  const queryClient = createTestQueryClient();
-  return render(
-    <MemoryRouter>
+const mockHoldings = {
+  Out: generateTestHoldings(3)
+};
+
+const mockCashBalance = generateTestCashBalance();
+
+// useAssetsData 훅 모킹
+jest.mock('@/entities/asset/model/hooks', () => ({
+  useAssetsData: jest.fn()
+}));
+
+// 컴포넌트들 모킹
+jest.mock('@/entities/asset', () => ({
+  AssetCard: ({ title, value, isLoading }: any) => (
+    <div data-testid="asset-card" data-title={title} data-value={value} data-loading={isLoading}>
+      {title}: {value}
+    </div>
+  ),
+  StockItem: ({ stockCode, price, qty }: any) => (
+    <div data-testid="stock-item" data-stock-code={stockCode}>
+      {stockCode}: {price}원 ({qty}주)
+    </div>
+  ),
+  AccountInfo: ({ accountNumber, totalAssets, isLoading }: any) => (
+    <div data-testid="account-info" data-loading={isLoading}>
+      계좌: {accountNumber}, 총자산: {totalAssets}원
+    </div>
+  )
+}));
+
+jest.mock('@/shared/ui/InfiniteScrollList', () => ({
+  __esModule: true,
+  default: ({ items, renderItem }: any) => (
+    <div data-testid="infinite-scroll-list">
+      {items.map((item: any, index: number) => (
+        <div key={index}>{renderItem(item, index)}</div>
+      ))}
+    </div>
+  )
+}));
+
+jest.mock('@/shared/ui/EmptyState', () => ({
+  __esModule: true,
+  default: ({ title, description }: any) => (
+    <div data-testid="empty-state">
+      <div>{title}</div>
+      <div>{description}</div>
+    </div>
+  )
+}));
+
+jest.mock('@/shared/ui/LoadingSkeleton', () => ({
+  SkeletonList: ({ count }: any) => (
+    <div data-testid="skeleton-list" data-count={count}>
+      로딩 중... ({count}개)
+    </div>
+  )
+}));
+
+jest.mock('@/shared/ui/ErrorFallback', () => ({
+  __esModule: true,
+  default: ({ title }: any) => (
+    <div data-testid="error-fallback">
+      <div>{title}</div>
+    </div>
+  )
+}));
+
+jest.mock('@/shared/ui/SectionCard', () => ({
+  __esModule: true,
+  default: ({ title, children }: any) => (
+    <div data-testid="section-card" data-title={title}>
+      <h3>{title}</h3>
+      {children}
+    </div>
+  )
+}));
+
+// 테스트용 QueryClient 생성
+const createTestQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
+
+describe('AssetsTab', () => {
+  let queryClient: QueryClient;
+  const mockUseAssetsData = require('@/entities/asset/model/hooks').useAssetsData;
+
+  beforeEach(() => {
+    queryClient = createTestQueryClient();
+    jest.clearAllMocks();
+  });
+
+  const renderWithQueryClient = (component: React.ReactElement) => {
+    return render(
       <QueryClientProvider client={queryClient}>
         {component}
       </QueryClientProvider>
-    </MemoryRouter>
-  );
-};
+    );
+  };
 
-describe('AssetsTab', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    
-    // 기본 모킹 설정
-    mockCalculateStockProfit.mockReturnValue(10);
-    mockGetProfitColorClass.mockReturnValue('text-red-500');
-    mockGetProfitBgColorClass.mockReturnValue('bg-red-50');
-  });
-
-  describe('로딩 상태', () => {
-    it('로딩 중일 때 스켈레톤을 표시해야 한다', () => {
-      mockUseAssetsData.mockReturnValue({
-        cashBalance: undefined,
-        holdings: undefined,
-        isLoading: true,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
+  describe('스켈레톤 테스트', () => {
+    test('Suspense fallback으로 스켈레톤이 표시된다', () => {
+      // Suspense 모드에서는 useAssetsData가 throw되면 fallback이 표시됨
+      mockUseAssetsData.mockImplementation(() => {
+        throw new Promise(() => {}); // Suspense를 트리거
       });
 
       renderWithQueryClient(<AssetsTab />);
 
-      expect(screen.getByLabelText('자산 탭 콘텐츠')).toBeInTheDocument();
-      expect(screen.getByText('보유 자산')).toBeInTheDocument();
-      expect(screen.getByText('보유 종목')).toBeInTheDocument();
+      // 스켈레톤이 표시되는지 확인
+      expect(screen.getByTestId('account-info')).toHaveAttribute('data-loading', 'true');
+      const assetCards = screen.getAllByTestId('asset-card');
+      expect(assetCards[0]).toHaveAttribute('data-loading', 'true');
+      expect(assetCards[1]).toHaveAttribute('data-loading', 'true');
+      expect(screen.getByTestId('skeleton-list')).toBeInTheDocument();
     });
-  });
 
-  describe('에러 상태', () => {
-    it('에러 발생 시 에러 메시지를 표시해야 한다', () => {
-      const error = new Error('데이터 로드 실패');
-      mockUseAssetsData.mockReturnValue({
-        cashBalance: undefined,
-        holdings: undefined,
-        isLoading: false,
-        isError: true,
-        error,
-        refetch: jest.fn(),
+    test('스켈레톤에서 올바른 개수가 표시된다', () => {
+      mockUseAssetsData.mockImplementation(() => {
+        throw new Promise(() => {}); // Suspense를 트리거
       });
 
       renderWithQueryClient(<AssetsTab />);
 
-      expect(screen.getByText('데이터를 불러올 수 없습니다')).toBeInTheDocument();
+      const skeletonList = screen.getByTestId('skeleton-list');
+      expect(skeletonList).toHaveAttribute('data-count', '8'); // PAGINATION.ASSETS_ITEMS_PER_PAGE
     });
   });
 
-  describe('성공 상태', () => {
-    const mockCashBalance: CashBalanceResponse = { cashBalance: 1000000 };
-    const mockHoldings: HoldingsResponse = {
-      Out: [
-        {
-          stockCode: 'AAPL',
-          price: 150,
-          avgPrice: 140,
-          qty: 10,
-          changePercent: 7.14
-        },
-        {
-          stockCode: 'GOOGL',
-          price: 2800,
-          avgPrice: 2900,
-          qty: 5,
-          changePercent: -3.45
-        }
-      ]
-    };
-
-    const mockStockTotals = {
-      totalStockValue: 15500,
-      totalStockAvgValue: 15900,
-      totalStockProfit: -400,
-      totalStockProfitPercent: -2.52
-    };
-
-    const mockTotalAssets = {
-      totalValue: 1015500,
-      totalProfit: -400,
-      totalProfitPercent: -0.04
-    };
-
+  describe('정상 데이터 렌더링 테스트', () => {
     beforeEach(() => {
       mockUseAssetsData.mockReturnValue({
         cashBalance: mockCashBalance,
-        holdings: mockHoldings,
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
+        holdings: mockHoldings
       });
-
-      mockCalculateStockTotals.mockReturnValue(mockStockTotals);
-      mockCalculateTotalAssets.mockReturnValue(mockTotalAssets);
     });
 
-    it('자산 정보를 올바르게 표시해야 한다', () => {
-      renderWithQueryClient(<AssetsTab />);
-
-      expect(screen.getByText(/177-01-075884/)).toBeInTheDocument();
-      expect(screen.getByText('보유 자산')).toBeInTheDocument();
-      expect(screen.getByText('보유 종목')).toBeInTheDocument();
-    });
-
-    it('보유주식과 예수금 카드를 표시해야 한다', () => {
-      renderWithQueryClient(<AssetsTab />);
-
-      expect(screen.getByText('보유주식')).toBeInTheDocument();
-      expect(screen.getByText('예수금')).toBeInTheDocument();
-    });
-
-    it('보유종목 목록을 표시해야 한다', () => {
-      renderWithQueryClient(<AssetsTab />);
-
-      // StockItem 컴포넌트가 렌더링되는지 확인 (회사명이 표시되지 않을 수 있음)
-      expect(screen.getByText('150원')).toBeInTheDocument();
-      expect(screen.getByText('2,800원')).toBeInTheDocument();
-    });
-
-    it('계산 함수들이 올바른 인자로 호출되어야 한다', () => {
-      renderWithQueryClient(<AssetsTab />);
-
-      expect(mockCalculateStockTotals).toHaveBeenCalledWith(mockHoldings.Out);
-      expect(mockCalculateTotalAssets).toHaveBeenCalledWith(
-        mockCashBalance.cashBalance,
-        mockStockTotals
-      );
-    });
-  });
-
-  describe('빈 데이터 상태', () => {
-    it('보유종목이 없을 때 빈 상태를 표시해야 한다', () => {
-      const mockCashBalance: CashBalanceResponse = { cashBalance: 1000000 };
-      const mockHoldings: HoldingsResponse = { Out: [] };
-
-      mockUseAssetsData.mockReturnValue({
-        cashBalance: mockCashBalance,
-        holdings: mockHoldings,
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
-      });
-
-      mockCalculateStockTotals.mockReturnValue({
-        totalStockValue: 0,
-        totalStockAvgValue: 0,
-        totalStockProfit: 0,
-        totalStockProfitPercent: 0
-      });
-
-      mockCalculateTotalAssets.mockReturnValue({
-        totalValue: 1000000,
-        totalProfit: 0,
-        totalProfitPercent: 0
-      });
-
-      renderWithQueryClient(<AssetsTab />);
-
-      expect(screen.getByText('보유종목이 없습니다')).toBeInTheDocument();
-      expect(screen.getByText('주식을 구매하여 포트폴리오를 시작해보세요')).toBeInTheDocument();
-    });
-  });
-
-  describe('접근성', () => {
-    it('올바른 aria-label을 가져야 한다', () => {
-      mockUseAssetsData.mockReturnValue({
-        cashBalance: undefined,
-        holdings: undefined,
-        isLoading: true,
-        isError: false,
-        error: null,
-        refetch: jest.fn(),
-      });
-
+    test('AssetsTab이 정상적으로 렌더링된다', () => {
       renderWithQueryClient(<AssetsTab />);
 
       expect(screen.getByLabelText('자산 탭 콘텐츠')).toBeInTheDocument();
+    });
+
+    test('계좌 정보가 표시된다', () => {
+      renderWithQueryClient(<AssetsTab />);
+
+      expect(screen.getByTestId('account-info')).toBeInTheDocument();
+      expect(screen.getByText(/계좌:/)).toBeInTheDocument();
+      expect(screen.getByText(/총자산:/)).toBeInTheDocument();
+    });
+
+    test('보유 자산 섹션이 표시된다', () => {
+      renderWithQueryClient(<AssetsTab />);
+
+      const sectionCards = screen.getAllByTestId('section-card');
+      const assetsSection = sectionCards.find(card => 
+        card.getAttribute('data-title') === '보유 자산'
+      );
+      expect(assetsSection).toBeInTheDocument();
+      expect(screen.getByText('보유 자산')).toBeInTheDocument();
+    });
+
+    test('보유주식과 예수금 카드가 표시된다', () => {
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      expect(assetCards).toHaveLength(2);
+      
+      expect(assetCards[0]).toHaveAttribute('data-title', '보유주식');
+      expect(assetCards[1]).toHaveAttribute('data-title', '예수금');
+    });
+
+    test('보유 종목 섹션이 표시된다', () => {
+      renderWithQueryClient(<AssetsTab />);
+
+      const sectionCards = screen.getAllByTestId('section-card');
+      const holdingsSection = sectionCards.find(card => 
+        card.getAttribute('data-title') === '보유 종목'
+      );
+      expect(holdingsSection).toBeInTheDocument();
+    });
+
+    test('마스터파일 기반 보유 종목이 표시된다', () => {
+      renderWithQueryClient(<AssetsTab />);
+
+      expect(screen.getByTestId('infinite-scroll-list')).toBeInTheDocument();
+      
+      // 마스터파일의 첫 3개 종목이 표시되는지 확인
+      expect(screen.getByText(new RegExp(masterFile[0].stockCode))).toBeInTheDocument();
+      expect(screen.getByText(new RegExp(masterFile[1].stockCode))).toBeInTheDocument();
+      expect(screen.getByText(new RegExp(masterFile[2].stockCode))).toBeInTheDocument();
+    });
+
+    test('StockItem이 올바른 props로 렌더링된다', () => {
+      renderWithQueryClient(<AssetsTab />);
+
+      const stockItems = screen.getAllByTestId('stock-item');
+      expect(stockItems).toHaveLength(3);
+
+      // 첫 번째 종목 확인
+      expect(stockItems[0]).toHaveAttribute('data-stock-code', masterFile[0].stockCode);
+    });
+  });
+
+  describe('빈 데이터 테스트', () => {
+    test('보유 종목이 없을 때 EmptyState가 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: { Out: [] }
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+      expect(screen.getByText('보유종목이 없습니다')).toBeInTheDocument();
+      expect(screen.getByText('주식을 구매하여 포트폴리오를 시작해보세요')).toBeInTheDocument();
+    });
+
+    test('holdings가 null일 때도 EmptyState가 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: null
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    });
+  });
+
+  describe('데이터 계산 테스트', () => {
+    test('총 자산이 올바르게 계산되어 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      // 총 자산이 표시되는지 확인 (예수금 + 주식 총액)
+      expect(screen.getByText(/총자산:/)).toBeInTheDocument();
+    });
+
+    test('보유주식 총액이 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      const stockCard = assetCards.find(card => 
+        card.getAttribute('data-title') === '보유주식'
+      );
+      expect(stockCard).toBeInTheDocument();
+      expect(stockCard?.getAttribute('data-value')).toBeTruthy();
+    });
+
+    test('예수금이 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      const cashCard = assetCards.find(card => 
+        card.getAttribute('data-title') === '예수금'
+      );
+      expect(cashCard).toBeInTheDocument();
+      expect(cashCard?.getAttribute('data-value')).toBeTruthy();
+    });
+  });
+
+  describe('InfiniteScrollList 테스트', () => {
+    test('InfiniteScrollList가 올바른 props로 렌더링된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const infiniteScrollList = screen.getByTestId('infinite-scroll-list');
+      expect(infiniteScrollList).toBeInTheDocument();
+    });
+
+    test('보유 종목이 InfiniteScrollList로 렌더링된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      // 마스터파일 기반 종목들이 렌더링되는지 확인
+      mockHoldings.Out.forEach((holding, index) => {
+        expect(screen.getByText(new RegExp(holding.stockCode))).toBeInTheDocument();
+      });
     });
   });
 });

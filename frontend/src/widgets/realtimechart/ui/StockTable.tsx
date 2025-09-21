@@ -40,18 +40,18 @@ export function StockTable({
       )}
       <thead>
         <tr className="border-b border-gray-100">
-          <th className="text-left py-2 px-3 text-xs font-semibold text-gray-600">종목</th>
-          <th className="text-right py-2 px-3 text-xs font-semibold text-gray-600">현재가</th>
-          <th className={`text-right py-2 px-3 text-xs font-semibold ${
+          <th className="text-left py-4 px-3 text-xs font-semibold text-gray-600">종목</th>
+          <th className="text-right py-4 px-3 text-xs font-semibold text-gray-600">현재가</th>
+          <th className={`text-right py-4 px-3 text-xs font-semibold ${
             selectedTab === '급상승' || selectedTab === '급하락' ? 'text-blue-600' : 'text-gray-600'
           }`}>
             {changeHeaderLabel}
           </th>
           {selectedTab === '거래대금' && (
-            <th className="text-right py-2 px-3 text-xs font-semibold text-blue-600">거래대금 많은 순</th>
+            <th className="text-right py-4 px-3 text-xs font-semibold text-blue-600">거래대금 많은 순</th>
           )}
           {selectedTab === '거래량' && (
-            <th className="text-right py-2 px-3 text-xs font-semibold text-blue-600">거래량 많은 순</th>
+            <th className="text-right py-4 px-3 text-xs font-semibold text-blue-600">거래량 많은 순</th>
           )}
         </tr>
       </thead>
@@ -63,7 +63,7 @@ export function StockTable({
             onClick={() => onStockClick(stock)}
           >
             {/* 종목명 */}
-            <td className="py-1.5 px-3">
+            <td className="py-3 px-3">
               <div className="flex items-center space-x-2">
                 {/* 종목 즐겨찾기 버튼 */}
                 <button 
@@ -97,20 +97,20 @@ export function StockTable({
               </div>
             </td>
             {/* 현재가와 등락률은 필수적으로 나옴 */}
-            <td className="text-right py-1.5 px-3 font-bold text-sm">
+            <td className="text-right py-4 px-3 font-bold text-sm">
               <PriceDisplay price={stock.price} changeRate={stock.changeRate} />
             </td>
-            <td className="text-right py-1.5 px-3 font-bold text-sm">
+            <td className="text-right py-4 px-3 font-bold text-sm">
               <ChangeRateDisplay changeRate={stock.changeRate} />
             </td>
             {/* 조건부 렌더링 */}
             {selectedTab === '거래대금' && (
-              <td className="text-right py-1.5 px-3 font-semibold text-gray-700 text-sm">
+              <td className="text-right py-4 px-3 font-semibold text-gray-700 text-sm">
                 <TradingAmountDisplay price={stock.price} volume={stock.volume} />
               </td>
             )}
             {selectedTab === '거래량' && (
-              <td className="text-right py-1.5 px-3 font-semibold text-gray-700 text-sm">
+              <td className="text-right py-4 px-3 font-semibold text-gray-700 text-sm">
                 <VolumeDisplay volume={stock.volume} />
               </td>
             )}
