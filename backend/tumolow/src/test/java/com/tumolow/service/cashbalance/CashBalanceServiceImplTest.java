@@ -2,6 +2,8 @@ package com.tumolow.service.cashbalance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 
 import com.tumolow.entity.CashBalance;
 import com.tumolow.repository.CashBalanceRepository;
@@ -57,6 +59,44 @@ class CashBalanceServiceImplTest {
 
         // then
         assertThat(result).isZero();
+    }
+
+    @Test
+    @DisplayName("updateCashBalance: 기존 레코드가 있으면 잔액을 갱신한다")
+    void updateCashBalance_WhenExists_ShouldUpdateBalance() {
+        // given
+        Long userId = 3L;
+        CashBalance entity = CashBalance.builder()
+                .id(30L)
+                .userId(userId)
+                .balance(5000L)
+                .build();
+        given(cashBalanceRepository.findByUserId(userId)).willReturn(Optional.of(entity));
+        // save 시 갱신된 엔티티를 반환한다고 가정
+        given(cashBalanceRepository.save(entity)).willAnswer(invocation -> entity);
+
+        // when
+        long result = cashBalanceService.updateCashBalance(userId, 7000L);
+
+        // then
+        assertThat(result).isEqualTo(7000L);
+        verify(cashBalanceRepository).save(entity);
+    }
+
+    @Test
+    @DisplayName("updateCashBalance: 기존 레코드 없으면 생성 후 잔액을 10_000_000으로 설정한다")
+    void updateCashBalance_WhenAbsent_ShouldCreateAndSetBalance() {
+        // given
+        Long userId = 4L;
+        given(cashBalanceRepository.findByUserId(userId)).willReturn(Optional.empty());
+        given(cashBalanceRepository.save(any(CashBalance.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        // when
+        long result = cashBalanceService.updateCashBalance(userId, 10_000_000L);
+
+        // then
+        assertThat(result).isEqualTo(10_000_000L);
+        verify(cashBalanceRepository).save(any(CashBalance.class));
     }
 }
 
