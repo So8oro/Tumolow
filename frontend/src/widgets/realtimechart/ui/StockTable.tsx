@@ -26,32 +26,32 @@ export function StockTable({
     <table className="w-full table-fixed min-w-[600px]" aria-label="주식 데이터">
       {isThreeColumns ? (
         <colgroup>
-          <col style={{ width: '40%' }} />
+          <col style={{ width: '35%' }} />
           <col style={{ width: '20%' }} />
           <col style={{ width: '20%' }} />
-          <col style={{ width: '20%' }} />
+          <col style={{ width: '25%' }} />
         </colgroup>
       ) : (
         <colgroup>
-          <col style={{ width: '54%' }} />
-          <col style={{ width: '23%' }} />
-          <col style={{ width: '23%' }} />
+          <col style={{ width: '50%' }} />
+          <col style={{ width: '25%' }} />
+          <col style={{ width: '25%' }} />
         </colgroup>
       )}
       <thead>
         <tr className="border-b border-gray-100">
-          <th className="text-left py-4 px-3 text-xs font-semibold text-gray-600">종목</th>
-          <th className="text-right py-4 px-3 text-xs font-semibold text-gray-600">현재가</th>
-          <th className={`text-right py-4 px-3 text-xs font-semibold ${
+          <th className="text-left py-2 px-3 text-xs font-semibold text-gray-600">종목</th>
+          <th className="text-right py-2 px-3 text-xs font-semibold text-gray-600">현재가</th>
+          <th className={`text-right py-2 px-3 text-xs font-semibold ${
             selectedTab === '급상승' || selectedTab === '급하락' ? 'text-blue-600' : 'text-gray-600'
           }`}>
             {changeHeaderLabel}
           </th>
           {selectedTab === '거래대금' && (
-            <th className="text-right py-4 px-3 text-xs font-semibold text-blue-600">거래대금 많은 순</th>
+            <th className="text-right py-2 px-3 text-xs font-semibold text-blue-600">거래대금 많은 순</th>
           )}
           {selectedTab === '거래량' && (
-            <th className="text-right py-4 px-3 text-xs font-semibold text-blue-600">거래량 많은 순</th>
+            <th className="text-right py-2 px-3 text-xs font-semibold text-blue-600">거래량 많은 순</th>
           )}
         </tr>
       </thead>
@@ -63,7 +63,7 @@ export function StockTable({
             onClick={() => onStockClick(stock)}
           >
             {/* 종목명 */}
-            <td className="py-3 px-3">
+            <td className="py-4 px-3">
               <div className="flex items-center space-x-2">
                 {/* 종목 즐겨찾기 버튼 */}
                 <button 

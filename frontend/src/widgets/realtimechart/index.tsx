@@ -16,7 +16,7 @@ function RealtimeChart() {
   }, []);
 
   return (
-    <div className="w-2/3 h-[calc(100vh-120px)] bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col" data-testid="realtimechart">
+      <div className="w-full lg:w-3/4 h-[calc(100vh-112px)] bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0" data-testid="realtimechart">
       {/* 헤더 */}
       <RealtimeChartHeader 
         selectedTab={selectedTab} 
