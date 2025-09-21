@@ -17,20 +17,31 @@ import StockDetailSection from '../ui/StockDetailSection';
 export default function StockDetailPage() {
   const params = useParams();
   const stockCode = params.stockCode as string;
-  const { data: stock } = useStockMetadata(stockCode);
+  const { data: stock, isLoading } = useStockMetadata(stockCode);
 
   const handleOrderSuccess = (order: any) => {
     console.log('주문 성공:', order);
     // 여기에 주문 성공 후 처리 로직 추가 (예: 토스트 메시지, 주문 내역 업데이트 등)
   };
 
+  if (isLoading) {
+    return (
+      <StockDetailLayout>
+        <StockDetailHeader>
+          <StockMetadataSkeleton />
+        </StockDetailHeader>
+        <StockDetailContent>
+          <StockChartSkeleton />
+        </StockDetailContent>
+      </StockDetailLayout>
+    );
+  }
+
   return (
     <StockDetailLayout>
       {/* 헤더 - 메타데이터 */}
       <StockDetailHeader>
-        <Suspense fallback={<StockMetadataSkeleton />}>
-          <StockMetadata stockCode={stockCode} />
-        </Suspense>
+        <StockMetadata stockCode={stockCode} />
       </StockDetailHeader>
 
       {/* 메인 컨텐츠 - 차트와 호가/체결정보/주문 */}
@@ -38,9 +49,7 @@ export default function StockDetailPage() {
         {/* 차트 섹션 */}
         <div className="mb-4 flex gap-4">
           <div className="flex-1">
-            <Suspense fallback={<StockChartSkeleton />}>
-              <HighchartsStockChart stockCode={stockCode} />
-            </Suspense>
+            <HighchartsStockChart stockCode={stockCode} />
           </div>
         </div>
 

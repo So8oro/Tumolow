@@ -11,11 +11,11 @@ import {
 import { useCallback, useRef, useEffect, useState } from 'react';
 
 const useStockMetadata = (stockCode: string) => {
-  const { data } = useSuspenseQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['stockMetadata', stockCode],
     queryFn: () => getStockMetadata(stockCode),
   });
-  return { data };
+  return { data, isLoading, error };
 };
 
 const useStockInitialCandle = (stockCode: string, interval: string) => {

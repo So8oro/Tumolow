@@ -33,7 +33,7 @@ export const orderHandlers = [
   // 주문 생성 API
   http.post(`${BASE_URL}/api/orders`, async ({ request }) => {
     try {
-      const orderData: OrderRequest = await request.json();
+      const orderData = (await request.json()) as OrderRequest;
 
       console.log('MSW 주문 생성 요청:', orderData);
 
@@ -55,7 +55,7 @@ export const orderHandlers = [
   http.put(`${BASE_URL}/api/orders/:orderId`, async ({ request, params }) => {
     try {
       const { orderId } = params as { orderId: string };
-      const modifyData = await request.json();
+      const modifyData = (await request.json()) as Partial<OrderRequest>;
 
       console.log('MSW 주문 수정 요청:', { orderId, modifyData });
 
@@ -65,9 +65,9 @@ export const orderHandlers = [
         side: 'BUY', // 기본값
         orderType: 'NORMAL', // 기본값
         priceType: 'LIMIT', // 기본값
-        orderPrice: modifyData.orderPrice,
-        orderQty: modifyData.orderQty,
-        stockCode: '005930', // 기본값
+        orderPrice: modifyData.orderPrice || 80000,
+        orderQty: modifyData.orderQty || 1,
+        stockCode: modifyData.stockCode || '005930',
         orderTime: Date.now(),
         status: 'PENDING',
       };

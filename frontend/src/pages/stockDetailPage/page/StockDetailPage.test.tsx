@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import StockDetailPage from './index';
 import { useParams } from 'react-router-dom';
 
@@ -12,6 +13,11 @@ jest.mock('react-router-dom', () => ({
 }));
 
 const mockUseParams = useParams as jest.MockedFunction<typeof useParams>;
+
+// Mock API 함수들
+jest.mock('@/entities/stock/model/requests', () => ({
+  getStockMetadata: jest.fn(),
+}));
 
 // Mock 컴포넌트들
 jest.mock('@/widgets/stockChart/ui/HighchartsStockChart', () => {
@@ -98,17 +104,37 @@ jest.mock('../ui/StockDetailSection', () => {
 });
 
 // 테스트용 래퍼 컴포넌트
-const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <BrowserRouter>{children}</BrowserRouter>
-);
+const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+      },
+    },
+  });
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>{children}</BrowserRouter>
+    </QueryClientProvider>
+  );
+};
 
 describe('StockDetailPage 컴포넌트', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+
+    // Mock API 응답 설정
+    const { getStockMetadata } = require('@/entities/stock/model/requests');
+    getStockMetadata.mockResolvedValue({
+      stockCode: '005930',
+      stockName: '삼성전자',
+      price: 80000,
+    });
   });
 
   describe('렌더링 테스트', () => {
-    it('기본 페이지가 올바르게 렌더링된다', () => {
+    it('기본 페이지가 올바르게 렌더링된다', async () => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
 
       render(
@@ -117,7 +143,11 @@ describe('StockDetailPage 컴포넌트', () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
+      // 데이터가 로드될 때까지 기다림
+      await waitFor(() => {
+        expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
+      });
+
       expect(screen.getByTestId('stock-detail-header')).toBeInTheDocument();
       expect(screen.getByTestId('stock-detail-content')).toBeInTheDocument();
     });
