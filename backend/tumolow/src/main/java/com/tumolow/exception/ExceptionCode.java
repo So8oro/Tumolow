@@ -6,6 +6,11 @@ import org.springframework.http.HttpStatus;
 @Getter
 public enum ExceptionCode {
 
+    // ==== Stock 관련 ====
+    STOCK_NOT_FOUND(1011, "주식을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
+    EMPTY_RANK_LIST(1012, "랭크 리스트의 항목이 비어있습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
+    RANKING_QUERY_NOT_FOUND(1013, "순위 결정 쿼리를 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
+
     // ==== Interview Room 관련 ====
     ROOM_NOT_FOUND(1001, "면접 방을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
     CANNOT_JOIN_ROOM(1002, "면접 방에 참여할 수 없습니다.", HttpStatus.CONFLICT),
