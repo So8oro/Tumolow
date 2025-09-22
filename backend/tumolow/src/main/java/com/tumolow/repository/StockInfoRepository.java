@@ -5,10 +5,7 @@ import com.tumolow.dto.external.DbRestMultiPriceResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -77,6 +74,10 @@ public class StockInfoRepository {
                 .map(stockInfoMap::get)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
+    }
+
+    public List<StockInfo> findAll() {
+        return new ArrayList<>(stockInfoMap.values());
     }
 
     public void deleteByStockCode(String stockCode) {
