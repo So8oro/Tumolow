@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react';
+import { getCompanyName } from '@/entities/stock/model/masterFile';
 import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
 
 interface StockTableProps {
@@ -58,7 +59,7 @@ export function StockTable({
       <tbody>
         {stocks.map((stock: StockDetail, index: number) => (
           <tr 
-            key={stock.name}
+            key={stock.stockCode}
             className="hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-50"
             onClick={() => onStockClick(stock)}
           >
@@ -88,12 +89,16 @@ export function StockTable({
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
-                      target.parentElement!.innerHTML = `<span class="text-gray-500 text-xs font-bold">${stock.name.charAt(0)}</span>`;
+                      const companyName = getCompanyName(stock.stockCode) || stock.name || '?';
+                      const firstChar = companyName.charAt(0);
+                      target.parentElement!.innerHTML = `<span class="text-gray-500 text-xs font-bold">${firstChar}</span>`;
                     }}
                   />
                 </div>
                 {/* 종목명 */}
-                <span className="font-semibold text-gray-900 text-sm">{stock.name}</span>
+                <span className="font-semibold text-gray-900 text-sm">
+                  {getCompanyName(stock.stockCode) || stock.name || stock.stockCode}
+                </span>
               </div>
             </td>
             {/* 현재가와 등락률은 필수적으로 나옴 */}

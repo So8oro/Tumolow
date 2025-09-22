@@ -14,7 +14,6 @@ jest.mock('react-router-dom', () => ({
 const mockStocks: StockDetail[] = [
   {
     stockCode: '005930',
-    name: '삼성전자',
     price: 80400,
     high: 81000,
     low: 79800,
@@ -27,7 +26,6 @@ const mockStocks: StockDetail[] = [
   },
   {
     stockCode: '000660',
-    name: 'SK하이닉스',
     price: 123000,
     high: 125000,
     low: 120000,
@@ -100,7 +98,8 @@ describe('useRealtimeChartLogic', () => {
       result.current.handleFavoriteClick(mockStocks[0]);
     });
 
-    expect(consoleSpy).toHaveBeenCalledWith('즐겨찾기 추가:', '삼성전자');
+    // name이 없으므로 undefined가 전달됨
+    expect(consoleSpy).toHaveBeenCalledWith('즐겨찾기 추가:', undefined);
     
     consoleSpy.mockRestore();
   });
@@ -143,8 +142,8 @@ describe('useRealtimeChartLogic', () => {
   test('많은 데이터에 대해 페이지네이션이 올바르게 작동한다', () => {
     const manyStocks = Array.from({ length: 25 }, (_, i) => ({
       ...mockStocks[0],
-      stockCode: `00${i.toString().padStart(4, '0')}`,
-      name: `주식${i + 1}`,
+      stockCode: `${i.toString().padStart(6, '0')}`,
+      // name 필드 제거 - API에서 제공하지 않음
     }));
 
     const { result } = renderHook(
@@ -154,7 +153,7 @@ describe('useRealtimeChartLogic', () => {
 
     expect(result.current.totalPages).toBe(3);
     expect(result.current.currentItems).toHaveLength(10);
-    expect(result.current.currentItems[0].name).toBe('주식1');
+    expect(result.current.currentItems[0].stockCode).toBe('000000');
 
     act(() => {
       result.current.handlePageChange(2);
@@ -162,7 +161,7 @@ describe('useRealtimeChartLogic', () => {
 
     expect(result.current.currentPage).toBe(2);
     expect(result.current.currentItems).toHaveLength(10);
-    expect(result.current.currentItems[0].name).toBe('주식11');
+    expect(result.current.currentItems[0].stockCode).toBe('000010');
 
     act(() => {
       result.current.handlePageChange(3);
@@ -170,6 +169,6 @@ describe('useRealtimeChartLogic', () => {
 
     expect(result.current.currentPage).toBe(3);
     expect(result.current.currentItems).toHaveLength(5);
-    expect(result.current.currentItems[0].name).toBe('주식21');
+    expect(result.current.currentItems[0].stockCode).toBe('000020');
   });
 });
