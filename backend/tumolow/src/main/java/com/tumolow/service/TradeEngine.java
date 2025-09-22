@@ -252,15 +252,15 @@ public class TradeEngine {
             // 매수 주문 체결 시
             if (order.getPriceType() == PriceType.MARKET) {
                 // 시장가 매수: 체결 시 예수금 차감
-                // TODO: 예수금 차감
-                // cashBalanceService.deductCash(userId, execAmount);
+                cashBalanceService.updateCashBalance(userId,
+                        cashBalanceService.getCashBalance(userId) - execAmount);
                 log.info("Market BUY execution: should deduct {} from user {}", execAmount, userId);
             }
             // 지정가 매수: 주문 생성 시 이미 차감됨 (추가 처리 불필요)
         } else {
             // 매도 주문 체결 시: 지정가/시장가 모두 예수금 증가
-            // TODO: 예수금 증가
-            // cashBalanceService.addCash(userId, execAmount);
+            cashBalanceService.updateCashBalance(userId,
+                    cashBalanceService.getCashBalance(userId) + execAmount);
             log.info("SELL execution: should add {} to user {}", execAmount, userId);
         }
     }
