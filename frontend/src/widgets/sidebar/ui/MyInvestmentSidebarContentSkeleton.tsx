@@ -6,14 +6,17 @@ function MyInvestmentSidebarContentSkeleton() {
     <div
       role="region"
       aria-label={`${SidebarContentLabel.myInvestment}`}
-      className="space-y-1 p-4"
+      className="h-full space-y-1 bg-[#F6F7F9] p-4"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <SkeletonLine w="w-20" />
+      <div className="mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+        <div className="h-10 w-10 animate-pulse rounded-full bg-gradient-to-r from-emerald-200 to-teal-200" />
+        <div className="flex-1">
+          <div className="h-6 w-20 animate-pulse rounded bg-gray-200" />
+          <div className="mt-1 h-4 w-32 animate-pulse rounded bg-gray-200" />
+        </div>
       </div>
 
       <div className="mb-4 flex">
-        <SkeletonLine w="w-32 flex-1" />
         <div className="flex justify-end">
           <div className="flex items-center gap-0 px-2 py-1 text-xs">
             <div className="h-6 w-12 animate-pulse rounded-l bg-gray-200" />

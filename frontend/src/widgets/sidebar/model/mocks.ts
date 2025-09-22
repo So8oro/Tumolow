@@ -4,6 +4,21 @@ import {
 } from '@/widgets/sidebar/model/constants';
 import { InterestStockResponse } from '@/entities/interestStock/model/response';
 
+import { Message } from '@/widgets/sidebar/model/constants';
+
+export const mockMessage: Message[] = [
+  {
+    sender: 'user',
+    content: 'Hello, how are you?',
+    timestamp: new Date(),
+  },
+  {
+    sender: 'bot',
+    content: 'I am fine, thank you.',
+    timestamp: new Date(),
+  },
+];
+
 export const interestStockMock: InterestStockResponse = {
   Out: [
     {
