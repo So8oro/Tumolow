@@ -117,3 +117,9 @@ export interface RealtimeStockResponse {
 }
 
 export const RECENT_STOCK_LIST_KEY = 'recentStockList';
+
+export interface Message {
+  content: string;
+  sender: 'user' | 'bot';
+  timestamp: Date;
+}

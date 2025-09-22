@@ -6,14 +6,14 @@ function RecentSidebarContentSkeleton() {
     <div
       role="region"
       aria-label={`${SidebarContentLabel.recent}`}
-      className="space-y-1 p-4"
+      className="h-full space-y-1 bg-[#F6F7F9] p-4"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <SkeletonLine w="w-24" />
-      </div>
-
-      <div className="mb-4">
-        <SkeletonLine w="w-32" />
+      <div className="mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+        <div className="h-10 w-10 animate-pulse rounded-full bg-gradient-to-r from-blue-200 to-cyan-200" />
+        <div className="flex-1">
+          <div className="h-6 w-24 animate-pulse rounded bg-gray-200" />
+          <div className="mt-1 h-4 w-32 animate-pulse rounded bg-gray-200" />
+        </div>
       </div>
 
       <div role="region" aria-label="최근 본 주식 리스트">
