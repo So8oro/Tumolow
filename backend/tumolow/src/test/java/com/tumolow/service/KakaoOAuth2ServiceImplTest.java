@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
@@ -23,6 +24,7 @@ import com.tumolow.jwt.Token;
 import com.tumolow.jwt.TokenProvider;
 import com.tumolow.repository.RefreshTokenRepository;
 import com.tumolow.repository.UserRepository;
+import com.tumolow.service.cashbalance.CashBalanceService;
 import com.tumolow.util.IdTokenValidator;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDateTime;
@@ -105,6 +107,9 @@ class KakaoOAuth2ServiceImplTest {
     private RefreshTokenRepository refreshTokenRepository;
 
     @Mock
+    private CashBalanceService cashBalanceService;
+
+    @Mock
     private HttpSession httpSession;
 
     @BeforeEach
@@ -129,12 +134,15 @@ class KakaoOAuth2ServiceImplTest {
         KakaoTokenResponse tokenResponse = createKakaoTokenResponse(VALID_ID_TOKEN);
         KakaoProfileResponse profileResponse = createKakaoProfileResponse(NICKNAME_NEW_USER);
         User savedUser = new User(USER_SUB_NEW, NICKNAME_NEW_USER);
+        org.springframework.test.util.ReflectionTestUtils.setField(savedUser, "userId", 123L);
 
         mockKakaoTokenRequest(tokenResponse);
         mockKakaoProfileRequest(profileResponse);
         given(httpSession.getAttribute("oauth2_kakao_nonce")).willReturn(VALID_NONCE);
         given(userRepository.findBySubAndDeletedFalse(anyString())).willReturn(Optional.empty());
         given(userRepository.save(any())).willReturn(savedUser);
+        // 신규 가입 시 초기 예수금(10,000,000) 설정 호출을 검증하기 위해 목 동작 설정
+        given(cashBalanceService.updateCashBalance(any(Long.class), any(Long.class))).willReturn(10_000_000L);
 
         try (MockedStatic<IdTokenValidator> mockedIdToken = mockStatic(IdTokenValidator.class)) {
             mockedIdToken.when(() -> IdTokenValidator.validateIdTokenClaims(anyString(), any(HttpSession.class),
@@ -147,6 +155,8 @@ class KakaoOAuth2ServiceImplTest {
             assertNotNull(response);
             assertEquals(NICKNAME_NEW_USER, response.getNickname());
             assertEquals(TOKEN_REFRESH_SAMPLE, response.getRefreshToken().getToken());
+            // 신규 가입 경로에서 초기 예수금 설정 호출되었는지 검증
+            verify(cashBalanceService).updateCashBalance(eq(123L), eq(10_000_000L));
         }
     }
 
