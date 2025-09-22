@@ -1,18 +1,20 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getRealtimeChart } from '@/features/realtimechart/api/request';
-import { RealtimeChartResponse } from '@/widgets/realtimechart/model/realtimechartTypes';
 
-export function useRealtimeChart(sortBy: string) {
-  return useSuspenseQuery<RealtimeChartResponse>({
+const FIVE_SECONDS_IN_MS = 5 * 1000;
+
+export const useRealtimeChart = (sortBy: string = '거래대금', options?: {
+  refetchInterval?: number;
+  refetchIntervalInBackground?: boolean;
+}) => {
+  const { data } = useSuspenseQuery({
     queryKey: ['realtimeChart', sortBy],
     queryFn: () => getRealtimeChart(sortBy),
-     // 5초간 캐시된 데이터 사용 (폴링은 계속)
-    staleTime: 5000,
-     // 5초마다 자동 새로고침
-    refetchInterval: 5000,
-     // 백그라운드에서도 폴링 계속
-    refetchIntervalInBackground: true,
-    // 재시도 횟수
+    staleTime: 0, // 데이터를 즉시 stale로 처리
+    gcTime: 0, // 가비지 컬렉션 시간을 0으로 설정하여 캐시하지 않음
+    refetchInterval: options?.refetchInterval ?? FIVE_SECONDS_IN_MS, // 5초마다 자동 갱신
+    refetchIntervalInBackground: options?.refetchIntervalInBackground ?? true, // 백그라운드에서도 갱신
     retry: 3,
   });
-}
+  return { data };
+};

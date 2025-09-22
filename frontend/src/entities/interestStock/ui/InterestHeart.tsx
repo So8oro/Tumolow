@@ -3,12 +3,14 @@ import clsx from 'clsx';
 
 interface InterestHeartProps {
   className?: string;
+  stockName: string;
   isInterestStock: boolean;
   onClick: () => void;
 }
 
 function InterestHeart({
   className,
+  stockName,
   isInterestStock,
   onClick,
 }: InterestHeartProps) {
@@ -19,7 +21,7 @@ function InterestHeart({
       onClick={onClick}
     >
       <Heart
-        aria-label={`관심 ${isInterestStock ? '취소' : '추가'}`}
+        aria-label={`${stockName} 관심 ${isInterestStock ? '취소' : '추가'}`}
         fill={isInterestStock ? 'red' : 'none'}
         stroke={isInterestStock ? 'red' : 'gray'}
         className={clsx(

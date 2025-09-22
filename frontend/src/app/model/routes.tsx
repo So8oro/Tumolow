@@ -1,6 +1,7 @@
 import LoginPage from '@/pages/loginPage/page/index';
 import HomePage from '@/pages/homePage/page/index';
 import StockDetailPage from '@/pages/stockDetailPage/page/index';
+import MyPage from '@/pages/myPage/page/index';
 export interface Route {
   path: string;
   element: React.ReactNode;
@@ -19,6 +20,7 @@ const mainLayoutRoutes: readonly Route[] = [
     element: <StockDetailPage />,
     label: '주식 상세 페이지',
   },
+  { path: '/my', element: <MyPage />, label: 'my-page' },
 ];
 
 const appRoutes: AppRoutes = Object.freeze({ mainLayout: mainLayoutRoutes });

@@ -1,26 +1,29 @@
-function SectionCard({
-  title,
-  children,
-  right,
-  ariaLabel,
-}: {
+import { ReactNode } from 'react';
+
+interface SectionCardProps {
   title: string;
-  children: React.ReactNode;
-  right?: React.ReactNode;
-  ariaLabel: string;
-}) {
-  return (
-    <section
-      aria-label={ariaLabel}
-      className="w-full rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
-    >
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-        {right}
-      </div>
-      {children}
-    </section>
-  );
+  children: ReactNode;
+  className?: string;
+  titleClassName?: string;
+  headerAction?: ReactNode;
 }
 
-export default SectionCard;
+export default function SectionCard({ 
+  title, 
+  children, 
+  className = "",
+  titleClassName = "",
+  headerAction
+}: SectionCardProps) {
+  return (
+    <div className={`bg-white rounded-2xl p-6 border border-gray-200 ${className}`}>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className={`text-lg font-bold text-gray-900 ${titleClassName}`}>
+          {title}
+        </h2>
+        {headerAction && <div>{headerAction}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}

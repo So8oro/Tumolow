@@ -13,6 +13,7 @@ import com.tumolow.entity.User;
 import com.tumolow.jwt.Token;
 import com.tumolow.jwt.TokenProvider;
 import com.tumolow.repository.RefreshTokenRepository;
+import com.tumolow.service.cashbalance.CashBalanceService;
 import com.tumolow.repository.UserRepository;
 import com.tumolow.util.IdTokenValidator;
 import jakarta.servlet.http.HttpSession;
@@ -58,6 +59,7 @@ public class KakaoOAuth2ServiceImpl implements KakaoOAuth2Service {
     private final UserRepository userRepository;
     private final TokenProvider tokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final CashBalanceService cashBalanceService;
 
     @Override
     public String buildKakaoAuthorizeUrlAndSaveNonceInSession(HttpSession session) {
@@ -163,7 +165,12 @@ public class KakaoOAuth2ServiceImpl implements KakaoOAuth2Service {
                     }
                     return user;
                 })
-                .orElseGet(() -> userRepository.save(new User(kakaoSub, nickname)));
+                .orElseGet(() -> {
+                    User newUser = userRepository.save(new User(kakaoSub, nickname));
+                    // 신규 가입 시 예수금 초기화: 10,000,000원
+                    cashBalanceService.updateCashBalance(newUser.getUserId(), 10_000_000L);
+                    return newUser;
+                });
     }
 
     private void saveRefreshTokenForUser(User user, Token refreshToken) {
