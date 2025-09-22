@@ -2,9 +2,10 @@ import { useInterestStock } from '@/entities/interestStock/model/hooks';
 import SidebarStock from '@/widgets/sidebar/ui/SidebarStock';
 import { InterestStockData } from '@/entities/interestStock/model/response';
 import { SidebarStockData } from '@/widgets/sidebar/model/constants';
-import { codeToName } from '@/widgets/sidebar/model';
+import { getCompanyName } from '@/entities/stock/model/masterFile';
 import InterestHeart from '@/entities/interestStock/ui/InterestHeart';
 import { useDeleteInterestStock } from '@/features/deleteInterestStock/api/hooks';
+import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 
 function InterestSidebarContent() {
   const { data } = useInterestStock();
@@ -13,10 +14,10 @@ function InterestSidebarContent() {
     (stock: InterestStockData) => {
       return {
         stockCode: stock.stockCode,
-        stockName: codeToName(stock.stockCode),
+        stockName: getCompanyName(stock.stockCode),
         stockPrice: Math.abs(stock.price),
         stockChange: Math.abs(stock.change),
-        stockChangeRate: Math.abs(stock.changeRate),
+        stockChangeRate: Math.abs(stock.changeRate).toFixed(1),
         isDown: stock.change < 0,
       };
     },
@@ -24,7 +25,11 @@ function InterestSidebarContent() {
   const { mutate: deleteInterestStock } = useDeleteInterestStock();
 
   return (
-    <div role="region" aria-label="관심 주식" className="space-y-1 p-4">
+    <div
+      role="region"
+      aria-label={`${SidebarContentLabel.interest}`}
+      className="space-y-1 p-4"
+    >
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-foreground text-lg font-semibold">관심 종목</h2>
       </div>

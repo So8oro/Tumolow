@@ -5,6 +5,8 @@ import {
   MessageCircle,
   LucideIcon,
   Wallet,
+  Plus,
+  Minus,
 } from 'lucide-react';
 import useSidebarStore, {
   SidebarContentLabel,
@@ -73,7 +75,7 @@ export type SidebarStockData = {
   stockName: string;
   stockPrice: number;
   stockChange: number;
-  stockChangeRate: number;
+  stockChangeRate: string;
   isDown: boolean;
 };
 
@@ -83,3 +85,12 @@ export interface InterestStock {
   change: number;
   changeRate: number;
 }
+
+export interface MyInvestmentStock {
+  stockCode: string;
+  price: number;
+  avgPrice: number;
+  qty: number;
+}
+
+export const RECENT_STOCK_LIST_KEY = 'recentStockList';

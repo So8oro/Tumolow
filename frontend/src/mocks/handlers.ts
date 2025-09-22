@@ -5,6 +5,7 @@ import { realtimechartHandlers } from '@/mocks/realtimechartHandlers';
 import { meHandlers } from '@mocks/meHandlers';
 import { mypageHandlers } from '@/mocks/mypageHandlers';
 import { myinvestHandlers } from '@/mocks/myinvestHandlers';
+import { recentStockHandlers } from '@/mocks/recentStockHandlers';
 
 export const handlers = [
   ...userHandlers,
@@ -14,4 +15,5 @@ export const handlers = [
   ...meHandlers,
   ...mypageHandlers,
   ...myinvestHandlers,
+  ...recentStockHandlers,
 ];
