@@ -49,13 +49,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // 가격 변경 시 수량 재계산 (구매 가능 금액 대비)
   useEffect(() => {
     if (!cashBalance?.cashBalance) return;
-    
+
     const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
     if (currentOrderPrice <= 0) return;
-    
+
     // 현재 수량으로 계산된 총 금액
     const currentTotalAmount = orderQty * currentOrderPrice;
-    
+
     // 구매 가능 금액을 초과하는 경우 수량 조정
     if (currentTotalAmount > cashBalance.cashBalance) {
       const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
@@ -68,27 +68,28 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // 수량 조절
   const handleQtyChange = (value: number) => {
     const newQty = Math.max(1, value);
-    
+
     // 구매 가능 금액 검증
     if (cashBalance?.cashBalance) {
-      const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
+      const currentOrderPrice =
+        priceType === 'LIMIT' ? orderPrice : currentPrice;
       if (currentOrderPrice > 0) {
         const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
         setOrderQty(Math.min(newQty, maxQty));
         return;
       }
     }
-    
+
     setOrderQty(newQty);
   };
 
   const handleQtyPercentage = (percentage: number) => {
     if (!cashBalance?.cashBalance) return;
-    
+
     // 현재 가격 (지정가면 orderPrice, 시장가면 currentPrice)
     const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
     if (currentOrderPrice <= 0) return;
-    
+
     // 구매 가능 금액 대비 수량 계산
     const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
     const newQty = Math.floor((maxQty * percentage) / 100);
@@ -102,11 +103,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
     // 로그인 상태 확인
     if (!me) {
       // 로그인되지 않은 경우 로그인 페이지로 이동 (현재 경로를 state로 전달)
-      navigate('/login', { 
-        state: { 
+      navigate('/login', {
+        state: {
           from: window.location.pathname + window.location.search,
-          message: '주문을 위해 로그인이 필요합니다.' 
-        } 
+          message: '주문을 위해 로그인이 필요합니다.',
+        },
       });
       return;
     }
@@ -231,10 +232,15 @@ const OrderForm: React.FC<OrderFormProps> = ({
             수량
             {cashBalance?.cashBalance && (
               <span className="ml-2 text-gray-400">
-                (최대: {(() => {
-                  const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
-                  return currentOrderPrice > 0 ? Math.floor(cashBalance.cashBalance / currentOrderPrice) : 0;
-                })()}주)
+                (최대:{' '}
+                {(() => {
+                  const currentOrderPrice =
+                    priceType === 'LIMIT' ? orderPrice : currentPrice;
+                  return currentOrderPrice > 0
+                    ? Math.floor(cashBalance.cashBalance / currentOrderPrice)
+                    : 0;
+                })()}
+                주)
               </span>
             )}
           </label>
@@ -246,8 +252,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
               min={1}
               max={(() => {
                 if (!cashBalance?.cashBalance) return undefined;
-                const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
-                return currentOrderPrice > 0 ? Math.floor(cashBalance.cashBalance / currentOrderPrice) : undefined;
+                const currentOrderPrice =
+                  priceType === 'LIMIT' ? orderPrice : currentPrice;
+                return currentOrderPrice > 0
+                  ? Math.floor(cashBalance.cashBalance / currentOrderPrice)
+                  : undefined;
               })()}
               className="w-full border border-gray-300 px-3 py-2 text-center text-sm focus:outline-none"
             />
