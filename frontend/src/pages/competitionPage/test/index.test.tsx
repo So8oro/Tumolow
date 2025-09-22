@@ -1,9 +1,9 @@
 jest.mock('@/entities/competition/model/hooks');
 import { render, screen } from '@testing-library/react';
 import CompetitionPage from '@/pages/competitionPage/page/index';
-import { QueryProvider } from '@/app/providers/QueryProvider';
 import { useCompetition } from '@/entities/competition/model/hooks';
 import { mockCompetitions } from '@/entities/competition/model/constants';
+import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
 
 const mockCompetitionData = {
   Out: mockCompetitions,
@@ -15,11 +15,7 @@ describe('CompetitionPage', () => {
       data: mockCompetitionData,
     });
 
-    render(
-      <QueryProvider>
-        <CompetitionPage />
-      </QueryProvider>,
-    );
+    render(<MemoryRouterWrapped component={<CompetitionPage />} />);
   });
 
   test('CompetitionPage의 메인 래퍼가 aria-label과 함께 렌더링된다.', () => {

@@ -1,17 +1,14 @@
-import { useInterestStock } from '@/entities/interestStock/model/hooks';
 import SidebarStock from '@/widgets/sidebar/ui/SidebarStock';
-import {
-  MyInvestmentStock,
-  SidebarStockData,
-} from '@/widgets/sidebar/model/constants';
-import { myInvestmentStockMock } from '@/widgets/sidebar/model/mocks';
+import { SidebarStockData } from '@/widgets/sidebar/model/constants';
 import { useState } from 'react';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 import clsx from 'clsx';
 import Sign from '@/shared/ui/Sign';
+import { useHoldings } from '@/entities/asset/model/hooks';
+import { HoldingItem } from '@/entities/asset/model/types';
 function MyInvestmentSidebarContent() {
-  const { data } = useInterestStock();
+  const { data } = useHoldings();
 
   const [isShowPrice, setIsShowPrice] = useState(false);
 
@@ -19,18 +16,18 @@ function MyInvestmentSidebarContent() {
     setIsShowPrice(prev => !prev);
   };
 
-  const totalEvaluationAmount = myInvestmentStockMock.reduce(
-    (acc, stock) => acc + stock.price,
+  const totalEvaluationAmount = data.Out.reduce(
+    (acc, stock: HoldingItem) => acc + stock.price,
     0,
   );
-  const totalProfit = myInvestmentStockMock.reduce(
-    (acc, stock) => acc + stock.price - stock.avgPrice,
+  const totalProfit = data.Out.reduce(
+    (acc, stock: HoldingItem) => acc + stock.price - stock.avgPrice,
     0,
   );
   const totalProfitRate = (totalProfit / totalEvaluationAmount) * 100;
 
-  const MyInvestmentStockData: SidebarStockData[] = myInvestmentStockMock.map(
-    (stock: MyInvestmentStock) => {
+  const MyInvestmentStockData: SidebarStockData[] = data.Out.map(
+    (stock: HoldingItem) => {
       return {
         stockCode: stock.stockCode,
         stockName: getCompanyName(stock.stockCode),
@@ -39,8 +36,7 @@ function MyInvestmentSidebarContent() {
           : Math.abs(stock.avgPrice),
         stockChange: Math.abs(stock.price - stock.avgPrice),
         stockChangeRate: (
-          (stock.price - stock.avgPrice) /
-          stock.avgPrice
+          Math.abs(stock.price - stock.avgPrice) / stock.avgPrice
         ).toFixed(1),
         isDown: stock.price < stock.avgPrice,
       };
@@ -121,7 +117,8 @@ function MyInvestmentSidebarContent() {
             )}
           >
             <Sign type={totalProfit < 0 ? 'minus' : 'plus'} />{' '}
-            {totalProfit.toLocaleString()}원 ({totalProfitRate.toFixed(1)}
+            {Math.abs(totalProfit).toLocaleString()}원 (
+            {totalProfitRate.toFixed(1)}
             %)
           </span>
         </div>
