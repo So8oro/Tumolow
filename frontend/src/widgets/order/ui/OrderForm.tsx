@@ -8,6 +8,7 @@ import {
 } from '@/entities/order/model/types';
 import { useCreateOrder } from '@/entities/order/model/hooks';
 import { useMe } from '@/features/auth/api/me';
+import { useOrderStore } from '@/shared/store/orderStore';
 
 const OrderForm: React.FC<OrderFormProps> = ({
   stockCode,
@@ -18,7 +19,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // 상태
   const [side, setSide] = useState<OrderSide>('BUY');
   const [priceType, setPriceType] = useState<PriceType>('LIMIT');
-  const [orderPrice, setOrderPrice] = useState<number>(currentPrice);
   const [orderQty, setOrderQty] = useState<number>(1);
 
   // 훅
@@ -26,17 +26,22 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const { data: me, isLoading: isMeLoading } = useMe();
   const navigate = useNavigate();
 
-  // 현재가 변동 시 지정가 기본값 갱신
+  // 전역 상태
+  const { orderPrice, setOrderPrice } = useOrderStore();
+
+  // 현재가 변동 시 지정가 기본값 갱신 (전역 상태가 0일 때만)
   useEffect(() => {
-    if (currentPrice > 0) setOrderPrice(currentPrice);
-  }, [currentPrice]);
+    if (currentPrice > 0 && orderPrice === 0) {
+      setOrderPrice(currentPrice);
+    }
+  }, [currentPrice, orderPrice, setOrderPrice]);
 
   // 시장가 선택 시 가격을 현재가로 고정
   useEffect(() => {
     if (priceType === 'MARKET' && currentPrice > 0) {
       setOrderPrice(currentPrice);
     }
-  }, [priceType, currentPrice]);
+  }, [priceType, currentPrice, setOrderPrice]);
 
   // 수량 조절
   const handleQtyChange = (value: number) => setOrderQty(Math.max(1, value));
@@ -77,26 +82,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
 
-  // 테스트 주문 함수 (로그인 체크 없음)
-  const handleTestOrder = async (testSide: OrderSide) => {
-    const testOrderData: OrderRequest = {
-      stockCode,
-      side: testSide,
-      orderType: 'NORMAL',
-      priceType: priceType, // 현재 선택된 가격 유형 사용
-      orderPrice: priceType === 'LIMIT' ? orderPrice : undefined, // 현재 입력된 가격 사용
-      orderQty: orderQty, // 현재 입력된 수량 사용
-    };
-
-    console.log(`테스트 ${testSide} 주문:`, testOrderData);
-
-    const result = await createOrder(testOrderData);
-    if (result) {
-      console.log(`${testSide} 주문 성공:`, result);
-      onOrderSuccess?.(result);
-    }
-  };
-
   // 로그인 상태에 따른 버튼 텍스트 결정
   const getButtonText = () => {
     if (isMeLoading) return '확인 중...';
@@ -118,13 +103,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
         {error && (
           <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-600">
             {error.message}
-          </div>
-        )}
-
-        {/* 로그인 안내 메시지 */}
-        {!me && !isMeLoading && (
-          <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
-            로그인 후 주문하실 수 있습니다.
           </div>
         )}
 
@@ -152,16 +130,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
           >
             매도
           </button>
-        </div>
-
-        {/* 주문 방법: 수량만 표시 */}
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">주문방법</label>
-          <div className="flex">
-            <div className="flex-1 rounded-md bg-gray-100 px-3 py-2 text-center text-sm text-gray-700">
-              수량
-            </div>
-          </div>
         </div>
 
         {/* 가격 유형 */}
@@ -285,29 +253,6 @@ const OrderForm: React.FC<OrderFormProps> = ({
         >
           {getButtonText()}
         </button>
-
-        {/* 테스트 주문 버튼들 */}
-        <div className="border-t border-gray-100 pt-4">
-          <p className="mb-2 text-xs text-gray-500">테스트 주문</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleTestOrder('BUY')}
-              disabled={isLoading || isMeLoading}
-              className="rounded-md bg-[#F04452] px-3 py-2 text-xs font-medium text-white hover:bg-[#E03A47] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              테스트 매수
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTestOrder('SELL')}
-              disabled={isLoading || isMeLoading}
-              className="rounded-md bg-[#3182F6] px-3 py-2 text-xs font-medium text-white hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              테스트 매도
-            </button>
-          </div>
-        </div>
       </form>
     </div>
   );
