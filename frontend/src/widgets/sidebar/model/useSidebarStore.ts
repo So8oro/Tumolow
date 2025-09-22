@@ -4,7 +4,7 @@ export enum SidebarContentLabel {
   myInvestment = '내 투자',
   interest = '관심 주식',
   recent = '최근 본 주식',
-  realTime = '실시간 주식',
+  realtime = '실시간 주식',
   chatbot = '챗봇',
 }
 

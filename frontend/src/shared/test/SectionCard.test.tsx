@@ -4,10 +4,11 @@ import SectionCard from '@/shared/ui/SectionCard';
 describe('SectionCard', () => {
   test('SectionCard 컴포넌트가 렌더링 된다.', () => {
     render(
-      <SectionCard title="test" ariaLabel="test">
-        <div>test</div>
+      <SectionCard title="테스트 제목">
+        <div>테스트 내용</div>
       </SectionCard>,
     );
-    expect(screen.getByRole('region', { name: 'test' })).toBeInTheDocument();
+    expect(screen.getByText('테스트 제목')).toBeInTheDocument();
+    expect(screen.getByText('테스트 내용')).toBeInTheDocument();
   });
 });

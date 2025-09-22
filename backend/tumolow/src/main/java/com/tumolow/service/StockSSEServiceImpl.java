@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 @Service
 public class StockSSEServiceImpl implements StockSSEService {
 
-    private final static Long TIMEOUT = 60L * 1000 * 10; // 10분
+    private final static Long TIMEOUT = 3600L * 1000 * 24; // 24 시간
     private final Executor sseExecutor = Executors.newCachedThreadPool();
 
     private final EmitterRepositoryImpl emitterRepository;

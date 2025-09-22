@@ -5,14 +5,14 @@ describe('RealtimeChartSkeleton', () => {
   test('RealtimeChartSkeleton이 렌더링된다', () => {
     render(<RealtimeChartSkeleton />);
     
-    expect(screen.getByLabelText('realtime-chart-skeleton')).toBeInTheDocument();
-    expect(screen.getByLabelText('주식 데이터 스켈레톤')).toBeInTheDocument();
+    expect(screen.getByLabelText('실시간차트콘텐츠')).toBeInTheDocument();
+    expect(screen.getByLabelText('주식 데이터')).toBeInTheDocument();
   });
 
   test('테이블 헤더 스켈레톤이 렌더링된다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const table = screen.getByLabelText('주식 데이터 스켈레톤');
+    const table = screen.getByLabelText('주식 데이터');
     expect(table).toBeInTheDocument();
     expect(table).toHaveClass('w-full', 'table-fixed', 'min-w-[600px]');
   });
@@ -20,7 +20,7 @@ describe('RealtimeChartSkeleton', () => {
   test('10개의 행 스켈레톤이 렌더링된다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const tableBody = screen.getByLabelText('주식 데이터 스켈레톤').querySelector('tbody');
+    const tableBody = screen.getByLabelText('주식 데이터').querySelector('tbody');
     const rows = tableBody?.querySelectorAll('tr');
     expect(rows).toHaveLength(10);
   });
@@ -28,7 +28,7 @@ describe('RealtimeChartSkeleton', () => {
   test('각 행에 올바른 스켈레톤 요소들이 있다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const tableBody = screen.getByLabelText('주식 데이터 스켈레톤').querySelector('tbody');
+    const tableBody = screen.getByLabelText('주식 데이터').querySelector('tbody');
     const firstRow = tableBody?.querySelector('tr');
     
     // 즐겨찾기 버튼 스켈레톤
@@ -47,7 +47,7 @@ describe('RealtimeChartSkeleton', () => {
   test('페이지네이션 스켈레톤이 렌더링된다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const paginationContainer = screen.getByLabelText('realtime-chart-skeleton').querySelector('.border-t');
+    const paginationContainer = screen.getByLabelText('실시간차트콘텐츠').querySelector('.border-t');
     expect(paginationContainer).toBeInTheDocument();
     
     // 페이지 번호 스켈레톤들 (5개)
@@ -58,14 +58,14 @@ describe('RealtimeChartSkeleton', () => {
   test('모든 스켈레톤 요소에 animate-pulse 클래스가 있다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const pulseElements = screen.getByLabelText('realtime-chart-skeleton').querySelectorAll('.animate-pulse');
+    const pulseElements = screen.getByLabelText('실시간차트콘텐츠').querySelectorAll('.animate-pulse');
     expect(pulseElements.length).toBeGreaterThan(0);
   });
 
   test('올바른 컬럼 구조를 가진다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const table = screen.getByLabelText('주식 데이터 스켈레톤');
+    const table = screen.getByLabelText('주식 데이터');
     const colgroup = table.querySelector('colgroup');
     const cols = colgroup?.querySelectorAll('col');
     
@@ -78,7 +78,7 @@ describe('RealtimeChartSkeleton', () => {
   test('테이블 헤더 스켈레톤이 올바르게 렌더링된다', () => {
     render(<RealtimeChartSkeleton />);
     
-    const table = screen.getByLabelText('주식 데이터 스켈레톤');
+    const table = screen.getByLabelText('주식 데이터');
     const thead = table.querySelector('thead');
     const headerCells = thead?.querySelectorAll('th');
     

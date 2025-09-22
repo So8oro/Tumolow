@@ -6,7 +6,7 @@ const mockStockData = {
   stockName: 'test',
   stockPrice: 1000,
   stockChange: 100,
-  stockChangeRate: 10,
+  stockChangeRate: '10',
   isDown: true,
 };
 
