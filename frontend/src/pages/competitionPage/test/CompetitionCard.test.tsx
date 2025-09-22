@@ -30,7 +30,6 @@ describe('CompetitionCard', () => {
 
     expect(screen.getByText('종료')).toBeInTheDocument();
   });
-
   test('카드 클릭 시 onClick 함수가 호출된다.', async () => {
     render(
       <CompetitionCard competition={mockCompetition} onClick={mockOnClick} />,

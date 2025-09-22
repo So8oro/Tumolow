@@ -22,7 +22,7 @@ describe('CompetitionFilter', () => {
     render(<CompetitionFilter onFilterChange={mockOnFilterChange} />);
 
     const allFilter = screen.getByText('전체');
-    expect(allFilter).toHaveClass('bg-blue-500', 'text-white');
+    expect(allFilter).toHaveClass('bg-indigo-500', 'text-white');
   });
 
   test('필터 버튼 클릭 시 onFilterChange 함수가 호출된다.', async () => {
