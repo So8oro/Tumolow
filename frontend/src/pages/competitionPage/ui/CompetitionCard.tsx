@@ -2,7 +2,7 @@ import { Competition } from '@/entities/competition/model/response';
 
 interface CompetitionCardProps {
   competition: Competition;
-  onClick?: () => void;
+  onClick: () => void;
 }
 
 function CompetitionCard({ competition, onClick }: CompetitionCardProps) {
@@ -17,7 +17,6 @@ function CompetitionCard({ competition, onClick }: CompetitionCardProps) {
   };
 
   const now = Date.now();
-  // 대회 상태 가져오기
   const getStatus = () => {
     if (competition.endTime && now > competition.endTime) {
       return 'ended';
@@ -42,11 +41,15 @@ function CompetitionCard({ competition, onClick }: CompetitionCardProps) {
     ongoing: 'text-green-600 bg-green-100',
   };
 
+  const handleClick = () => {
+    onClick();
+  };
+
   return (
     <div
       aria-label="대회 카드"
       className="group cursor-pointer rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
-      onClick={onClick}
+      onClick={handleClick}
     >
       <div className="mb-4 flex items-start justify-between">
         <div className="flex-1">
