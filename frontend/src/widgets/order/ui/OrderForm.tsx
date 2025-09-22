@@ -25,10 +25,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // 훅
   const { createOrder, isLoading, error } = useCreateOrder();
   const { data: me, isLoading: isMeLoading } = useMe();
-  const {
-    data: cashBalance,
-    isLoading: isCashBalanceLoading,
-  } = useCashBalance();
+  const { data: cashBalance, isLoading: isCashBalanceLoading } =
+    useCashBalance();
   const navigate = useNavigate();
 
   // 전역 상태
@@ -65,12 +63,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
         setOrderQty(maxQty);
       }
     }
-  }, [
-    orderPrice,
-    currentPrice,
-    priceType,
-    cashBalance?.cashBalance,
-  ]);
+  }, [orderPrice, currentPrice, priceType, cashBalance?.cashBalance]);
 
   // 수량 조절
   const handleQtyChange = (value: number) => {

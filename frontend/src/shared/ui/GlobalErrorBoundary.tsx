@@ -18,7 +18,7 @@ export default class GlobalErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: unknown, errorInfo: unknown) {
     console.error('Global Error Boundary caught an error:', error, errorInfo);
-    
+
     // 에러 타입에 따라 다른 메시지 표시
     if (error instanceof Error) {
       if (error.message.includes('403')) {
