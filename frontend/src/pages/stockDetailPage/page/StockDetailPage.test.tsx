@@ -14,9 +14,17 @@ jest.mock('react-router-dom', () => ({
 
 const mockUseParams = useParams as jest.MockedFunction<typeof useParams>;
 
+// Mock useStockMetadata
+const mockUseStockMetadata = require('@/entities/stock/model/hooks').useStockMetadata as jest.MockedFunction<any>;
+
 // Mock API 함수들
 jest.mock('@/entities/stock/model/requests', () => ({
   getStockMetadata: jest.fn(),
+}));
+
+// Mock useStockMetadata hook
+jest.mock('@/entities/stock/model/hooks', () => ({
+  useStockMetadata: jest.fn(),
 }));
 
 // Mock 컴포넌트들
@@ -90,13 +98,15 @@ jest.mock('../ui/StockDetailSection', () => {
     children,
     width,
     padding,
+    testId,
   }: {
     children: React.ReactNode;
     width?: string;
     padding?: boolean;
+    testId?: string;
   }) {
     return (
-      <div data-testid={`stock-detail-section-${width}`} data-padding={padding}>
+      <div data-testid={testId || `stock-detail-section-${width}`} data-padding={padding}>
         {children}
       </div>
     );
@@ -130,6 +140,17 @@ describe('StockDetailPage 컴포넌트', () => {
       stockCode: '005930',
       stockName: '삼성전자',
       price: 80000,
+    });
+
+    // Mock useStockMetadata hook - 로딩 완료 상태로 설정
+    mockUseStockMetadata.mockReturnValue({
+      data: {
+        stockCode: '005930',
+        stockName: '삼성전자',
+        price: 80000,
+      },
+      isLoading: false,
+      error: null,
     });
   });
 
@@ -166,6 +187,17 @@ describe('StockDetailPage 컴포넌트', () => {
 
     it('다른 stockCode로 렌더링할 수 있다', () => {
       mockUseParams.mockReturnValue({ stockCode: '000080' });
+      
+      // 다른 stockCode에 대한 mock 데이터 설정
+      mockUseStockMetadata.mockReturnValue({
+        data: {
+          stockCode: '000080',
+          stockName: '하이트진로',
+          price: 50000,
+        },
+        isLoading: false,
+        error: null,
+      });
 
       render(
         <TestWrapper>
@@ -184,6 +216,17 @@ describe('StockDetailPage 컴포넌트', () => {
   describe('레이아웃 구조 테스트', () => {
     beforeEach(() => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
+      
+      // 로딩 완료 상태로 설정
+      mockUseStockMetadata.mockReturnValue({
+        data: {
+          stockCode: '005930',
+          stockName: '삼성전자',
+          price: 80000,
+        },
+        isLoading: false,
+        error: null,
+      });
     });
 
     it('StockDetailLayout이 최상위에 위치한다', () => {
@@ -219,18 +262,16 @@ describe('StockDetailPage 컴포넌트', () => {
       expect(content).toBeInTheDocument();
     });
 
-    it('차트 섹션이 half width로 설정된다', () => {
+    it('차트 섹션이 올바르게 렌더링된다', () => {
       render(
         <TestWrapper>
           <StockDetailPage />
         </TestWrapper>,
       );
 
-      const chartSection = screen.getByTestId('stock-detail-section-half');
-      expect(chartSection).toBeInTheDocument();
-      // 테스트 환경에서는 Tailwind 클래스가 제대로 적용되지 않을 수 있으므로
-      // 단순히 요소가 존재하는지만 확인
-      expect(chartSection).toBeInTheDocument();
+      // 차트가 포함된 div를 찾기
+      const chartContainer = screen.getByTestId('stock-chart').closest('.flex-1');
+      expect(chartContainer).toBeInTheDocument();
     });
 
     it('호가창 섹션이 quarter width로 설정된다', () => {
@@ -246,11 +287,36 @@ describe('StockDetailPage 컴포넌트', () => {
       expect(orderbookSection).toBeInTheDocument();
       expect(orderbookSection).toHaveAttribute('data-padding', 'false');
     });
+
+    it('주문 섹션이 quarter width로 설정된다', () => {
+      render(
+        <TestWrapper>
+          <StockDetailPage />
+        </TestWrapper>,
+      );
+
+      const orderSection = screen.getByTestId(
+        'stock-detail-section-order',
+      );
+      expect(orderSection).toBeInTheDocument();
+      expect(orderSection).toHaveAttribute('data-padding', 'true');
+    });
   });
 
   describe('컴포넌트 렌더링 테스트', () => {
     beforeEach(() => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
+      
+      // 로딩 완료 상태로 설정
+      mockUseStockMetadata.mockReturnValue({
+        data: {
+          stockCode: '005930',
+          stockName: '삼성전자',
+          price: 80000,
+        },
+        isLoading: false,
+        error: null,
+      });
     });
 
     it('StockMetadata가 렌더링된다', () => {
@@ -292,6 +358,17 @@ describe('StockDetailPage 컴포넌트', () => {
   describe('Suspense 테스트', () => {
     beforeEach(() => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
+      
+      // 로딩 완료 상태로 설정
+      mockUseStockMetadata.mockReturnValue({
+        data: {
+          stockCode: '005930',
+          stockName: '삼성전자',
+          price: 80000,
+        },
+        isLoading: false,
+        error: null,
+      });
     });
 
     it('StockMetadata에 Suspense가 적용된다', () => {

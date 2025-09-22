@@ -44,8 +44,8 @@ describe('StockChart', () => {
     expect(screen.getByText('차트')).toBeInTheDocument();
 
     // 타임프레임 버튼들이 렌더링되는지 확인
-    expect(screen.getByText('1m')).toBeInTheDocument();
-    expect(screen.getByText('5m')).toBeInTheDocument();
+    expect(screen.getByText('1분')).toBeInTheDocument();
+    expect(screen.getByText('5분')).toBeInTheDocument();
 
     // 관심 버튼이 렌더링되는지 확인
     expect(screen.getByText('관심')).toBeInTheDocument();

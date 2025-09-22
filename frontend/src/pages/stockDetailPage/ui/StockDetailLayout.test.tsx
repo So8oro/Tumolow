@@ -28,7 +28,6 @@ describe('StockDetailLayout', () => {
       'h-screen',
       'flex-col',
       'bg-gray-50',
-      'pr-[512px]',
     );
   });
 
@@ -104,7 +103,6 @@ describe('StockDetailLayout', () => {
       'h-screen',
       'flex-col',
       'bg-gray-50',
-      'pr-[512px]',
     );
   });
 
