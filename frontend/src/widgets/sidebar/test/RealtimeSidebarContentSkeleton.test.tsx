@@ -26,7 +26,7 @@ describe('RealtimeSidebarContentSkeleton', () => {
   test('RealtimeSidebarContentSkeleton 헤더 영역의 스켈레톤이 렌더링된다', () => {
     const headerSkeleton = screen
       .getByRole('region')
-      .querySelector('.h-6.w-32.animate-pulse');
+      .querySelector('.h-6.w-16.animate-pulse');
     expect(headerSkeleton).toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe('RealtimeSidebarContentSkeleton', () => {
     expect(container).toHaveClass('space-y-1', 'p-4');
 
     const headerSection = container.querySelector(
-      '.mb-4.flex.items-center.justify-between',
+      '.mb-6.flex.items-center.gap-3.border-b.border-gray-200.pb-4',
     );
     expect(headerSection).toBeInTheDocument();
 
@@ -88,7 +88,7 @@ describe('RealtimeSidebarContentSkeleton', () => {
       .getByRole('region')
       .querySelectorAll('.animate-pulse.bg-gray-200');
 
-    expect(skeletonLines).toHaveLength(21);
+    expect(skeletonLines).toHaveLength(20);
     expect(customSkeletons).toHaveLength(43);
   });
 });
