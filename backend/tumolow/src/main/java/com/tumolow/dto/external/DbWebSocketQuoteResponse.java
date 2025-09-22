@@ -27,25 +27,25 @@ public class DbWebSocketQuoteResponse {
         private String time;
 
         // 매도호가 (Ask) 1-10
-        @JsonProperty("askp1")
+        @JsonProperty("Askp1")
         private String askPrice1;
-        @JsonProperty("askp2")
+        @JsonProperty("Askp2")
         private String askPrice2;
-        @JsonProperty("askp3")
+        @JsonProperty("Askp3")
         private String askPrice3;
-        @JsonProperty("askp4")
+        @JsonProperty("Askp4")
         private String askPrice4;
-        @JsonProperty("askp5")
+        @JsonProperty("Askp5")
         private String askPrice5;
-        @JsonProperty("askp6")
+        @JsonProperty("Askp6")
         private String askPrice6;
-        @JsonProperty("askp7")
+        @JsonProperty("Askp7")
         private String askPrice7;
-        @JsonProperty("askp8")
+        @JsonProperty("Askp8")
         private String askPrice8;
-        @JsonProperty("askp9")
+        @JsonProperty("Askp9")
         private String askPrice9;
-        @JsonProperty("askp10")
+        @JsonProperty("Askp10")
         private String askPrice10;
 
         // 매도호가 잔량
@@ -93,25 +93,25 @@ public class DbWebSocketQuoteResponse {
         private String askQtyDelta10;
 
         // 매수호가 (Bid) 1-10
-        @JsonProperty("bidp1")
+        @JsonProperty("Bidp1")
         private String bidPrice1;
-        @JsonProperty("bidp2")
+        @JsonProperty("Bidp2")
         private String bidPrice2;
-        @JsonProperty("bidp3")
+        @JsonProperty("Bidp3")
         private String bidPrice3;
-        @JsonProperty("bidp4")
+        @JsonProperty("Bidp4")
         private String bidPrice4;
-        @JsonProperty("bidp5")
+        @JsonProperty("Bidp5")
         private String bidPrice5;
-        @JsonProperty("bidp6")
+        @JsonProperty("Bidp6")
         private String bidPrice6;
-        @JsonProperty("bidp7")
+        @JsonProperty("Bidp7")
         private String bidPrice7;
-        @JsonProperty("bidp8")
+        @JsonProperty("Bidp8")
         private String bidPrice8;
-        @JsonProperty("bidp9")
+        @JsonProperty("Bidp9")
         private String bidPrice9;
-        @JsonProperty("bidp10")
+        @JsonProperty("Bidp10")
         private String bidPrice10;
 
         // 매수호가 잔량
