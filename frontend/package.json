@@ -16,7 +16,12 @@
     "@tanstack/react-query": "^5.75.4",
     "@tanstack/react-query-devtools": "^5.76.1",
     "axios": "^1.9.0",
+    "clsx": "^2.1.1",
     "framer-motion": "^12.11.3",
+    "highcharts": "^12.4.0",
+    "highcharts-react-official": "^3.2.2",
+    "jest-fixed-jsdom": "^0.0.10",
+    "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
     "lucide-react": "^0.539.0",
     "path": "^0.12.7",
@@ -28,6 +33,7 @@
     "sockjs": "^0.3.24",
     "sockjs-client": "^1.6.1",
     "sonner": "^2.0.7",
+    "undici": "^7.16.0",
     "uuid": "^11.1.0",
     "zustand": "^5.0.6"
   },
@@ -42,6 +48,7 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@types/jest": "^30.0.0",
+    "@types/js-cookie": "^3.0.6",
     "@types/lodash": "^4.17.17",
     "@types/node": "^22.16.5",
     "@types/qs": "^6.14.0",
@@ -61,14 +68,21 @@
     "globals": "^16.3.0",
     "jest": "^30.0.4",
     "jest-environment-jsdom": "^30.0.4",
+    "msw": "^2.11.2",
     "postcss": "^8.5.6",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^4.1.11",
     "ts-jest": "^29.4.0",
+    "ts-node": "^10.9.2",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.1",
     "vite": "^7.0.4",
     "vite-tsconfig-paths": "^5.1.4"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

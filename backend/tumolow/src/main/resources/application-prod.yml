@@ -1,10 +1,13 @@
 spring:
+  profiles:
+    active: prod
+
   datasource:
-    # RDS MySQL 연결 정보 - Jenkins 환경변수에서 주입
-    url: jdbc:mysql://${DB_HOST}:${DB_PORT:3306}/${DB_NAME:tumolow}?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    # RDS PostgreSQL 연결 정보 - Jenkins 환경변수에서 주입
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME:tumolow}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    driver-class-name: org.postgresql.Driver
 
     # 커넥션 풀 설정
     hikari:
@@ -17,10 +20,10 @@ spring:
   jpa:
     hibernate:
       # 첫 배포: create, 이후: validate 또는 update
-      ddl-auto: ${DDL_AUTO:create}
+      ddl-auto: ${DDL_AUTO:update}
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         show_sql: false
         format_sql: false
         use_sql_comments: false
@@ -28,7 +31,7 @@ spring:
           batch_size: 20
         order_inserts: true
         order_updates: true
-    database-platform: org.hibernate.dialect.MySQL8Dialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
 
   # 배포 환경에서는 환경변수로 설정 주입
@@ -51,6 +54,16 @@ gms:
   api-key: ${GMS_API_KEY}
   whisper-url: ${GMS_WHISPER_URL:https://gms.ssafy.io/gmsapi/api.openai.com/v1/audio/transcriptions}
   gpt-url: ${GMS_GPT_URL:https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions}
+
+dbsecurity:
+  appkey1: ${DBSECURITY_APPKEY1}
+  appsecretkey1: ${DBSECURITY_APPSECRETKEY1}
+  appkey2: ${DBSECURITY_APPKEY2}
+  appsecretkey2: ${DBSECURITY_APPSECRETKEY2}
+  appkey3: ${DBSECURITY_APPKEY3}
+  appsecretkey3: ${DBSECURITY_APPSECRETKEY3}
+  appkey4: ${DBSECURITY_APPKEY4}
+  appsecretkey4: ${DBSECURITY_APPSECRETKEY4}
 
 # Actuator 설정 (헬스체크용)
 management:
@@ -81,9 +94,9 @@ logging:
 
 # 환경별 URL 설정 (Jenkins 환경변수에서 주입)
 app:
-  frontend-url: ${FRONTEND_URL:https://tumolow.site}
+  frontend-url: ${FRONTEND_URL:https://tumolow.store}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080,https://tumolow.site}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080,https://tumolow.store}
 
 # 서버 설정
 server:

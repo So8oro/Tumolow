@@ -1,0 +1,296 @@
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_NAME = "tumolow"
+        DOCKER_IMAGE = "todayisfirst/tumolow-backend"
+        DOCKER_TAG = "${BUILD_NUMBER}"
+        
+        DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
+        
+        // RDS 연결 정보
+        DB_HOST = credentials('mysql-host')
+        DB_PORT = "5432"
+        DB_NAME = "tumolow"
+        DB_USERNAME = credentials('mysql-username')
+        DB_PASSWORD = credentials('mysql-password')
+        
+        // 외부 API
+        GMS_API_KEY = credentials('gms-api-key')
+        GMS_WHISPER_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/audio/transcriptions"
+        GMS_GPT_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions"
+        
+        // JWT 설정
+        JWT_SECRET_KEY = credentials('jwt-secret-key')
+        JWT_ACCESS_TOKEN_MINUTE_TIME = "30"
+        JWT_REFRESH_TOKEN_MINUTE_TIME = "10080"
+        
+        // Kakao OAuth2 설정
+        KAKAO_CLIENT_ID = credentials('kakao-client-id')
+        KAKAO_CLIENT_SECRET = credentials('kakao-client-secret')
+        KAKAO_REDIRECT_URL = "https://tumolow.store/oauth2/authorization/kakao/callback"
+        KAKAO_TOKEN_URL = "https://kauth.kakao.com/oauth/token"
+        APP_FRONTEND_URL = "https://tumolow.store"
+        APP_CORS_ALLOWED_ORIGINS = "https://tumolow.store"
+        
+        // 배포 환경 설정
+        SPRING_PROFILES_ACTIVE = "prod"
+        DDL_AUTO = "update"
+        
+        // 경로/포트/도메인
+        BACKEND_DIR = "backend/tumolow"
+        FRONTEND_DIR = "frontend"
+        CONTAINER_NAME = "tumolow-backend"
+        SERVICE_PORT = "8081"
+        NGINX_DOC_ROOT = "/var/lib/jenkins/tumolow"
+        PUBLIC_HOST = "https://tumolow.store"
+
+        // DB증권
+        DBSECURITY_APPKEY1 = credentials('dbsecurity-appkey')
+        DBSECURITY_APPSECRETKEY1 = credentials('dbsecurity-appsecretkey')
+        DBSECURITY_APPKEY2 = credentials('dbsecurity-appkey2')
+        DBSECURITY_APPSECRETKEY2 = credentials('dbsecurity-appsecretkey2')
+        DBSECURITY_APPKEY3 = credentials('dbsecurity-appkey3')
+        DBSECURITY_APPSECRETKEY3 = credentials('dbsecurity-appsecretkey3')
+        DBSECURITY_APPKEY4 = credentials('dbsecurity-appkey4')
+        DBSECURITY_APPSECRETKEY4 = credentials('dbsecurity-appsecretkey4')
+    }
+
+    stages {
+        stage('🔧 Prepare Environment') {
+            steps {
+                echo '🔧 Preparing deployment environment...'
+                script {
+                    def nodeJS = tool name: 'NodeJS-22', type: 'jenkins.plugins.nodejs.tools.NodeJSInstallation'
+                    env.PATH = "${nodeJS}/bin:${env.PATH}"
+                }
+                sh '''
+                    chmod +x ${BACKEND_DIR}/gradlew || true
+                    java -version
+                    cd ${BACKEND_DIR} && ./gradlew --version
+                    node --version
+                    npm --version
+                '''
+            }
+        }
+
+        stage('🐳 Build Docker Image') {
+            steps {
+                echo '🐳 Building Docker image...'
+                script {
+                    try {
+                        sh "docker build -f ${BACKEND_DIR}/Dockerfile -t ${DOCKER_IMAGE}:${DOCKER_TAG} ${BACKEND_DIR}"
+                        sh "docker tag ${DOCKER_IMAGE}:${DOCKER_TAG} ${DOCKER_IMAGE}:latest"
+
+                        sh """
+                          echo "Built Docker images:"
+                          docker images | grep ${DOCKER_IMAGE} || true
+                          echo "Image size:"
+                          docker images ${DOCKER_IMAGE}:${DOCKER_TAG} --format "table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}"
+                        """
+                    } catch (Exception e) {
+                        error "❌ Docker build failed: ${e.getMessage()}"
+                    }
+                }
+            }
+        }
+
+        stage('📤 Push to Docker Hub') {
+            steps {
+                echo '📤 Pushing Docker image to Docker Hub...'
+                script {
+                    try {
+                        sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u $DOCKERHUB_CREDENTIALS_USR --password-stdin'
+                        sh "docker push ${DOCKER_IMAGE}:${DOCKER_TAG}"
+                        sh "docker push ${DOCKER_IMAGE}:latest"
+
+                        echo "✅ Successfully pushed ${DOCKER_IMAGE}:${DOCKER_TAG}"
+                        echo "✅ Successfully pushed ${DOCKER_IMAGE}:latest"
+                    } catch (Exception e) {
+                        error "❌ Docker push failed: ${e.getMessage()}"
+                    }
+                }
+            }
+        }
+
+        stage('🎨 Build Frontend for Production') {
+            steps {
+                echo '🎨 Building frontend for production...'
+                script {
+                    def nodeJS = tool name: 'NodeJS-22', type: 'jenkins.plugins.nodejs.tools.NodeJSInstallation'
+                    env.PATH = "${nodeJS}/bin:${env.PATH}"
+                }
+                dir("${FRONTEND_DIR}") {
+                    withCredentials([file(credentialsId: 'frontend-env-file', variable: 'ENV_FILE')]) {
+                        sh '''
+                            cp $ENV_FILE .env
+                            npm install
+                            npm run build
+                            echo "Frontend build artifacts:"
+                            ls -la dist/
+                            du -sh dist/
+                            rm -f .env
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('🚀 Deploy Backend') {
+            steps {
+                echo '🚀 Deploying backend application...'
+                script {
+                    try {
+                        sh """
+                            echo "Stopping existing container..."
+                            docker stop ${CONTAINER_NAME} || echo "No container to stop"
+                            docker rm   ${CONTAINER_NAME} || echo "No container to remove"
+
+                            echo "Checking containers using port ${SERVICE_PORT}..."
+                            docker ps --filter "publish=${SERVICE_PORT}" || true
+
+                            echo "Cleaning up unused images..."
+                            docker image prune -f
+                        """
+
+                        sh """
+                            echo "Starting new container..."
+                            docker run -d \\
+                              --name ${CONTAINER_NAME} \\
+                              --restart unless-stopped \\
+                              -p ${SERVICE_PORT}:8080 \\
+                              -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE} \\
+                              -e DB_HOST=${DB_HOST} \\
+                              -e DB_PORT=${DB_PORT} \\
+                              -e DB_NAME=${DB_NAME} \\
+                              -e DB_USERNAME=${DB_USERNAME} \\
+                              -e DB_PASSWORD=${DB_PASSWORD} \\
+                              -e DDL_AUTO=${DDL_AUTO} \\
+                              -e GMS_API_KEY=${GMS_API_KEY} \\
+                              -e GMS_WHISPER_URL=${GMS_WHISPER_URL} \\
+                              -e GMS_GPT_URL=${GMS_GPT_URL} \\
+                              -e JWT_SECRET_KEY=${JWT_SECRET_KEY} \\
+                              -e JWT_ACCESS_TOKEN_MINUTE_TIME=${JWT_ACCESS_TOKEN_MINUTE_TIME} \\
+                              -e JWT_REFRESH_TOKEN_MINUTE_TIME=${JWT_REFRESH_TOKEN_MINUTE_TIME} \\
+                              -e KAKAO_CLIENT_ID=${KAKAO_CLIENT_ID} \\
+                              -e KAKAO_CLIENT_SECRET=${KAKAO_CLIENT_SECRET} \\
+                              -e KAKAO_REDIRECT_URL=${KAKAO_REDIRECT_URL} \\
+                              -e KAKAO_TOKEN_URL=${KAKAO_TOKEN_URL} \\
+                              -e APP_FRONTEND_URL=${APP_FRONTEND_URL} \\
+                              -e APP_CORS_ALLOWED_ORIGINS=${APP_CORS_ALLOWED_ORIGINS} \\
+                              -e DBSECURITY_APPKEY1=${DBSECURITY_APPKEY1} \\
+                              -e DBSECURITY_APPSECRETKEY1=${DBSECURITY_APPSECRETKEY1} \\
+                              -e DBSECURITY_APPKEY2=${DBSECURITY_APPKEY2} \\
+                              -e DBSECURITY_APPSECRETKEY2=${DBSECURITY_APPSECRETKEY2} \\
+                              -e DBSECURITY_APPKEY3=${DBSECURITY_APPKEY3} \\
+                              -e DBSECURITY_APPSECRETKEY3=${DBSECURITY_APPSECRETKEY3} \\
+                              -e DBSECURITY_APPKEY4=${DBSECURITY_APPKEY4} \\
+                              -e DBSECURITY_APPSECRETKEY4=${DBSECURITY_APPSECRETKEY4} \\
+                              -e TZ=Asia/Seoul \\
+                              ${DOCKER_IMAGE}:${DOCKER_TAG}
+                        """
+
+                        sh '''
+                          echo "Waiting for container to start..."
+                          sleep 10
+                          if docker ps | grep -q ${CONTAINER_NAME}; then
+                            echo "✅ Container is running"
+                            docker ps | grep ${CONTAINER_NAME}
+                          else
+                            echo "❌ Container failed to start"
+                            docker logs ${CONTAINER_NAME} || true
+                            exit 1
+                          fi
+                        '''
+                    } catch (Exception e) {
+                        error "❌ Deployment failed: ${e.getMessage()}"
+                    }
+                }
+            }
+        }
+
+        stage('🌐 Deploy Frontend to Nginx') {
+            steps {
+                echo '🌐 Deploying frontend to Nginx...'
+                script {
+                    try {
+                        sh '''
+                        set -e
+
+                        echo "Creating deployment package..."
+                        tar -czf frontend-dist.tar.gz -C ${FRONTEND_DIR} dist/
+
+                        DOC_ROOT="/var/lib/jenkins/tumolow"   # 절대경로 고정! ${HOME} 쓰지 말기
+                        echo "Copying files to Nginx directory..."
+                        mkdir -p "$DOC_ROOT/frontend"
+
+                        if [ -f "frontend-dist.tar.gz" ]; then
+                            tar -xzf frontend-dist.tar.gz -C "$DOC_ROOT/frontend" --strip-components=1
+                            echo "✅ Frontend files extracted successfully"
+                            # jenkins 소유 디렉토리라 chown/chmod 필요 없음 (필요하면 아래 주석 해제)
+                            # chown -R $(id -u):$(id -g) "$DOC_ROOT/frontend"
+                            # chmod -R 755 "$DOC_ROOT/frontend"
+                            echo "Deployment status:"
+                            ls -la "$DOC_ROOT/frontend/"
+                        else
+                            echo "❌ Frontend tar file not found"
+                            exit 1
+                        fi
+
+                        echo "Testing & reloading Nginx (sudo only for nginx)..."
+                        sudo /usr/sbin/nginx -t
+                        sudo /usr/bin/systemctl reload nginx
+                        echo "✅ Nginx reloaded successfully"
+
+                        rm -f frontend-dist.tar.gz
+                        echo "✅ Frontend deployed successfully"
+                        '''
+                    } catch (Exception e) {
+                        error "❌ Frontend deployment failed: ${e.getMessage()}"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo '🧹 Cleaning up...'
+            script {
+                try {
+                    sh 'docker logout || true'
+                    sh 'docker system prune -f || true'
+                    cleanWs()
+                } catch (Exception e) {
+                    echo "⚠️ Cleanup warning: ${e.getMessage()}"
+                }
+            }
+        }
+
+        success {
+            echo """
+            🎉 ==============================
+               DEPLOYMENT SUCCESSFUL!
+            ==============================
+
+            ✅ Application deployed successfully!
+            🌐 Access URL: ${PUBLIC_HOST}
+            🏥 Health Check: ${PUBLIC_HOST}/actuator/health
+            📊 Application Info: ${PUBLIC_HOST}/actuator/info
+
+            📈 Build Number: ${env.BUILD_NUMBER}
+            ��️  Docker Image: ${env.DOCKER_IMAGE}:${env.DOCKER_TAG}
+
+            ==============================
+            """
+        }
+
+        failure {
+            echo """
+            💥 ==============================
+                DEPLOYMENT FAILED!
+            ==============================
+            """
+        }
+    }
+}

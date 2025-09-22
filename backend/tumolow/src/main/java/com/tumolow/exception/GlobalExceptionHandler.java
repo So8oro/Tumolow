@@ -46,6 +46,13 @@ public class GlobalExceptionHandler {
                 .body(CommonApiResponse.fail(500, ex.getMessage()));
     }
 
+    @ExceptionHandler(CustomRuntimeException.class)
+    public ResponseEntity<CommonApiResponse<Void>> handleCustomRuntimeException(CustomRuntimeException ex) {
+        log.warn("Custom runtime exception: {}", ex.getMessage());
+        return ResponseEntity.status(ex.getStatus())
+                .body(CommonApiResponse.fail(ex.getStatus().value(), ex.getExceptionMessage()));
+    }
+
     @ExceptionHandler(UserException.class)
     public ResponseEntity<CommonApiResponse<Void>> handleUserException(UserException e) {
         log.warn("User exception: {}", e.getMessage());

@@ -1,0 +1,175 @@
+import { renderHook, act } from '@testing-library/react';
+import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { useRealtimeChartLogic } from '../lib/useRealtimeChartLogic';
+import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
+
+// useNavigate 모킹
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
+
+const mockStocks: StockDetail[] = [
+  {
+    stockCode: '005930',
+    name: '삼성전자',
+    price: 80400,
+    high: 81000,
+    low: 79800,
+    open: 80000,
+    standard: 79000,
+    change: 1400,
+    changeRate: 1.77,
+    volume: 11075000,
+    amount: 890430000000,
+  },
+  {
+    stockCode: '000660',
+    name: 'SK하이닉스',
+    price: 123000,
+    high: 125000,
+    low: 120000,
+    open: 121000,
+    standard: 118000,
+    change: 5000,
+    changeRate: 4.24,
+    volume: 8500000,
+    amount: 1045500000000,
+  },
+];
+
+const wrapper = ({ children }: { children: React.ReactNode }) => 
+  React.createElement(MemoryRouter, {}, children);
+
+describe('useRealtimeChartLogic', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('초기 상태가 올바르게 설정된다', () => {
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      { wrapper }
+    );
+
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.totalPages).toBe(1); // 2개 아이템, 10개씩 페이지
+    expect(result.current.currentItems).toEqual(mockStocks);
+  });
+
+  test('페이지네이션이 올바르게 작동한다', () => {
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: mockStocks, itemsPerPage: 1 }),
+      { wrapper }
+    );
+
+    expect(result.current.totalPages).toBe(2);
+    expect(result.current.currentItems).toEqual([mockStocks[0]]);
+
+    act(() => {
+      result.current.handlePageChange(2);
+    });
+
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.currentItems).toEqual([mockStocks[1]]);
+  });
+
+  test('handleStockClick이 올바르게 navigate를 호출한다', () => {
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      { wrapper }
+    );
+
+    act(() => {
+      result.current.handleStockClick(mockStocks[0]);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('/stockDetail/005930');
+  });
+
+  test('handleFavoriteClick이 올바르게 작동한다', () => {
+    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      { wrapper }
+    );
+
+    act(() => {
+      result.current.handleFavoriteClick(mockStocks[0]);
+    });
+
+    expect(consoleSpy).toHaveBeenCalledWith('즐겨찾기 추가:', '삼성전자');
+    
+    consoleSpy.mockRestore();
+  });
+
+  test('handlePageChange가 올바르게 페이지를 변경한다', () => {
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: mockStocks, itemsPerPage: 1 }),
+      { wrapper }
+    );
+
+    expect(result.current.currentPage).toBe(1);
+
+    act(() => {
+      result.current.handlePageChange(2);
+    });
+
+    expect(result.current.currentPage).toBe(2);
+  });
+
+  test('빈 배열에 대해 올바르게 작동한다', () => {
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: [] }),
+      { wrapper }
+    );
+
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.totalPages).toBe(0);
+    expect(result.current.currentItems).toEqual([]);
+  });
+
+  test('itemsPerPage가 기본값으로 설정된다', () => {
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      { wrapper }
+    );
+
+    expect(result.current.totalPages).toBe(1); // 2개 아이템, 기본 10개씩 페이지
+  });
+
+  test('많은 데이터에 대해 페이지네이션이 올바르게 작동한다', () => {
+    const manyStocks = Array.from({ length: 25 }, (_, i) => ({
+      ...mockStocks[0],
+      stockCode: `00${i.toString().padStart(4, '0')}`,
+      name: `주식${i + 1}`,
+    }));
+
+    const { result } = renderHook(
+      () => useRealtimeChartLogic({ stocks: manyStocks, itemsPerPage: 10 }),
+      { wrapper }
+    );
+
+    expect(result.current.totalPages).toBe(3);
+    expect(result.current.currentItems).toHaveLength(10);
+    expect(result.current.currentItems[0].name).toBe('주식1');
+
+    act(() => {
+      result.current.handlePageChange(2);
+    });
+
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.currentItems).toHaveLength(10);
+    expect(result.current.currentItems[0].name).toBe('주식11');
+
+    act(() => {
+      result.current.handlePageChange(3);
+    });
+
+    expect(result.current.currentPage).toBe(3);
+    expect(result.current.currentItems).toHaveLength(5);
+    expect(result.current.currentItems[0].name).toBe('주식21');
+  });
+});
