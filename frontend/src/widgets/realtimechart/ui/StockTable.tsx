@@ -5,6 +5,8 @@ import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTyp
 interface StockTableProps {
   stocks: StockDetail[];
   selectedTab: string;
+  currentPage: number;
+  itemsPerPage: number;
   onStockClick: (stock: StockDetail) => void;
   onFavoriteClick?: (stock: StockDetail) => void;
 }
@@ -12,6 +14,8 @@ interface StockTableProps {
 export function StockTable({ 
   stocks, 
   selectedTab, 
+  currentPage,
+  itemsPerPage,
   onStockClick, 
   onFavoriteClick 
 }: StockTableProps) {
@@ -78,7 +82,7 @@ export function StockTable({
                 </button>
                 {/* 순위 */}
                 <span className="text-gray-500 text-xs font-medium w-5 text-center">
-                  {index + 1}
+                  {(currentPage - 1) * itemsPerPage + index + 1}
                 </span>
                 {/* 종목 아이콘 */}
                 <div className="w-6 h-6 rounded-md flex items-center justify-center overflow-hidden bg-gray-100">

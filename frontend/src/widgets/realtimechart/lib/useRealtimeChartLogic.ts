@@ -15,10 +15,10 @@ export const useRealtimeChartLogic = ({
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
 
-  // stocks 데이터가 변경될 때마다 페이지를 1로 리셋
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [stocks]);
+  // 폴링으로 인한 데이터 변경 시에도 현재 페이지 유지
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [stocks]);
 
   const totalPages = calculateTotalPages(stocks.length, itemsPerPage);
   const currentItems = paginateData(stocks, currentPage, itemsPerPage);

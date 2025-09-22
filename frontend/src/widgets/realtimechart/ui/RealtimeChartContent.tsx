@@ -30,6 +30,8 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
         <StockTable
           stocks={currentItems}
           selectedTab={selectedTab}
+          currentPage={currentPage}
+          itemsPerPage={10}
           onStockClick={handleStockClick}
           onFavoriteClick={handleFavoriteClick}
         />

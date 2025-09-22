@@ -25,13 +25,16 @@ function StockSearchModal({ isOpen, onClose }: SearchModalProps) {
 
   // ESC 키로 모달 닫기
   useEffect(() => {
-    const handleKeyDown = createEscapeHandler(onClose);
+    const handleKeyDown = createEscapeHandler(() => {
+      onClose();
+      clearSearch();
+    });
 
     if (isOpen) {
       document.addEventListener('keydown', handleKeyDown);
       return () => document.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, clearSearch]);
 
   const handleInputChange = (value: string) => {
     setSearchQuery(value);
@@ -63,7 +66,10 @@ function StockSearchModal({ isOpen, onClose }: SearchModalProps) {
       {/* 배경 오버레이 */}
       <div 
         className="fixed inset-0 bg-black/30"
-        onClick={onClose}
+        onClick={() => {
+          onClose();
+          clearSearch();
+        }}
       />
       
       {/* 모달 컨텐츠 */}
