@@ -51,11 +51,11 @@ export const SIDEBAR_BUTTON_CONTENTS: SidebarButtonProps[] = [
   {
     text: '실시간',
     Icon: TrendingUp,
-    label: SidebarContentLabel.realTime,
+    label: SidebarContentLabel.realtime,
     onClick: () => {
       useSidebarStore
         .getState()
-        .changeSidebarState(SidebarContentLabel.realTime);
+        .changeSidebarState(SidebarContentLabel.realtime);
     },
   },
   {
@@ -91,6 +91,29 @@ export interface MyInvestmentStock {
   price: number;
   avgPrice: number;
   qty: number;
+}
+
+export interface RealtimeStock {
+  stockCode: string;
+  price: number;
+  high: number;
+  low: number;
+  open: number;
+  standard: number;
+  change: number;
+  changeRate: number;
+  volume: number;
+  amount: number;
+}
+
+export interface RealtimeStockResponse {
+  baseTime: number;
+  criteria: {
+    ranking: string;
+    stockCode_count: number;
+  };
+  count: number;
+  Out: RealtimeStock[];
 }
 
 export const RECENT_STOCK_LIST_KEY = 'recentStockList';
