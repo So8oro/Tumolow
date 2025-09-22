@@ -49,7 +49,6 @@ public class StockControllerTest {
 
     @BeforeEach
     void setup() {
-
     }
 
     @Test
