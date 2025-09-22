@@ -20,16 +20,16 @@ const StockDetailSection: React.FC<StockDetailSectionProps> = ({
   testId,
 }) => {
   const widthClass = {
-    half: 'w-1/2',
-    quarter: 'w-1/4',
+    half: 'flex-1 min-w-[33.333%]',
+    quarter: 'w-80 flex-shrink-0',
     full: 'w-full',
   }[width];
 
-  const paddingClass = padding ? 'p-4 pt-0' : '';
+  const paddingClass = padding ? 'p-0' : '';
 
   return (
     <div
-      className={`${widthClass} ${paddingClass} ${className}`}
+      className={`${widthClass} ${paddingClass} h-full overflow-hidden ${className}`}
       data-testid={testId}
     >
       {children}

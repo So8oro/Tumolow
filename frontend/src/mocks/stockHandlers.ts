@@ -6,6 +6,7 @@ import {
   OrderBookItem,
 } from '@/entities/stock/model/response';
 import { buildMockCandles } from '@/widgets/stockChart/model/mockCandleGenerator';
+import mockCandlesData from './A005930_candles_converted.json';
 
 const buildMockOrderBook = (stockCode: string): getOrderBookResponse => {
   const basePrice = 70000;
@@ -87,12 +88,33 @@ export const stockHandlers = [
         toTimestamp,
       });
 
-      const payload = buildMockCandles({
-        stockCode,
-        interval,
-        from: fromTimestamp,
-        to: toTimestamp,
-      });
+      // 실제 목업 데이터를 사용하거나 buildMockCandles 사용
+      let payload;
+
+      if (interval === 'day' && !fromTimestamp && !toTimestamp) {
+        // 일봉이고 특정 기간 요청이 없으면 실제 목업 데이터 사용
+        const convertedData = mockCandlesData.map((candle: any) => ({
+          baseTime: candle.baseTime,
+          open: candle.open,
+          high: candle.high,
+          low: candle.low,
+          close: candle.close,
+          volume: candle.volume,
+        }));
+
+        payload = {
+          stockCode,
+          Out: convertedData.slice(-100), // 최근 100개만 반환
+        };
+      } else {
+        // 다른 경우는 기존 buildMockCandles 사용
+        payload = buildMockCandles({
+          stockCode,
+          interval,
+          from: fromTimestamp,
+          to: toTimestamp,
+        });
+      }
 
       console.log('MSW Handler - Generated payload:', payload);
 

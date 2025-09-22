@@ -16,8 +16,7 @@ const StockDetailLayout: React.FC<StockDetailLayoutProps> = ({
   return (
     <main
       aria-label="주식 상세 페이지"
-      className={`flex flex-col bg-gray-100 pb-4 ${className}`}
-      style={{ height: 'calc(100vh - 64px)' }}
+      className={`flex h-[calc(100vh-64px)] flex-col bg-gray-50 pr-26 ${className} rounded-lg`}
     >
       {children}
     </main>

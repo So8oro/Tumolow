@@ -3,181 +3,214 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import StockDetailSection from './StockDetailSection';
 
-describe('StockDetailSection 컴포넌트', () => {
-  describe('렌더링 테스트', () => {
-    it('기본 섹션이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailSection>
-          <div>섹션 콘텐츠</div>
-        </StockDetailSection>,
-      );
+describe('StockDetailSection', () => {
+  it('기본 렌더링이 올바르게 동작한다', () => {
+    render(
+      <StockDetailSection>
+        <div data-testid="test-child">Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('섹션 콘텐츠').parentElement;
-      expect(section).toBeInTheDocument();
-      expect(section).toHaveClass('w-1/2', 'p-4', 'pt-0');
-    });
-
-    it('children이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailSection>
-          <div data-testid="section-content">섹션 아이템</div>
-        </StockDetailSection>,
-      );
-
-      expect(screen.getByTestId('section-content')).toBeInTheDocument();
-      expect(screen.getByText('섹션 아이템')).toBeInTheDocument();
-    });
+    expect(screen.getByTestId('test-child')).toBeInTheDocument();
   });
 
-  describe('width prop 테스트', () => {
-    it('기본 width는 half이다', () => {
-      render(
-        <StockDetailSection>
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
+  it('기본 너비(half)가 올바르게 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-1/2');
-    });
-
-    it('width="half"일 때 w-1/2 클래스가 적용된다', () => {
-      render(
-        <StockDetailSection width="half">
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
-
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-1/2');
-    });
-
-    it('width="quarter"일 때 w-1/4 클래스가 적용된다', () => {
-      render(
-        <StockDetailSection width="quarter">
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
-
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-1/4');
-    });
-
-    it('width="full"일 때 w-full 클래스가 적용된다', () => {
-      render(
-        <StockDetailSection width="full">
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
-
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-full');
-    });
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass('flex-1', 'min-w-[33.333%]');
   });
 
-  describe('padding prop 테스트', () => {
-    it('기본 padding은 true이다', () => {
-      render(
-        <StockDetailSection>
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
+  it('quarter 너비가 올바르게 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection width="quarter">
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('p-4', 'pt-0');
-    });
-
-    it('padding=true일 때 p-4 pt-0 클래스가 적용된다', () => {
-      render(
-        <StockDetailSection padding={true}>
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
-
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('p-4', 'pt-0');
-    });
-
-    it('padding=false일 때 패딩 클래스가 적용되지 않는다', () => {
-      render(
-        <StockDetailSection padding={false}>
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
-
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).not.toHaveClass('p-4', 'pt-0');
-    });
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass('w-80', 'flex-shrink-0');
   });
 
-  describe('className prop 테스트', () => {
-    it('추가 className이 적용된다', () => {
-      render(
-        <StockDetailSection className="custom-section">
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
+  it('full 너비가 올바르게 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection width="full">
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-1/2', 'p-4', 'pt-0', 'custom-section');
-    });
-
-    it('여러 className이 적용된다', () => {
-      render(
-        <StockDetailSection className="custom-section another-class">
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
-
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass(
-        'w-1/2',
-        'p-4',
-        'pt-0',
-        'custom-section',
-        'another-class',
-      );
-    });
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass('w-full');
   });
 
-  describe('조합 테스트', () => {
-    it('quarter width와 padding=false가 함께 적용된다', () => {
-      render(
-        <StockDetailSection width="quarter" padding={false}>
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
+  it('커스텀 클래스명이 적용된다', () => {
+    const customClassName = 'custom-section-class';
+    const { container } = render(
+      <StockDetailSection className={customClassName}>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-1/4');
-      expect(section).not.toHaveClass('p-4', 'pt-0');
-    });
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass(customClassName);
+  });
 
-    it('full width와 custom className이 함께 적용된다', () => {
-      render(
-        <StockDetailSection width="full" className="custom-full">
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
+  it('padding이 true일 때 패딩 클래스가 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection padding={true}>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-full', 'p-4', 'pt-0', 'custom-full');
-    });
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass('p-0');
+  });
 
-    it('모든 props가 함께 적용된다', () => {
-      render(
-        <StockDetailSection
-          width="quarter"
-          padding={false}
-          className="custom-class"
-        >
-          <div>테스트</div>
-        </StockDetailSection>,
-      );
+  it('padding이 false일 때 패딩 클래스가 적용되지 않는다', () => {
+    const { container } = render(
+      <StockDetailSection padding={false}>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
 
-      const section = screen.getByText('테스트').parentElement;
-      expect(section).toHaveClass('w-1/4', 'custom-class');
-      expect(section).not.toHaveClass('p-4', 'pt-0');
-    });
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).not.toHaveClass('p-0');
+  });
+
+  it('testId가 올바르게 설정된다', () => {
+    const testId = 'test-section';
+    render(
+      <StockDetailSection testId={testId}>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
+
+    expect(screen.getByTestId(testId)).toBeInTheDocument();
+  });
+
+  it('기본 스타일 클래스들이 모두 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
+
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass(
+      'flex-1',
+      'min-w-[33.333%]',
+      'p-0',
+      'h-full',
+      'overflow-hidden',
+    );
+  });
+
+  it('quarter 너비일 때 올바른 스타일이 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection width="quarter" padding={false}>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
+
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass(
+      'w-80',
+      'flex-shrink-0',
+      'h-full',
+      'overflow-hidden',
+    );
+    expect(sectionElement).not.toHaveClass('p-0');
+  });
+
+  it('full 너비일 때 올바른 스타일이 적용된다', () => {
+    const { container } = render(
+      <StockDetailSection width="full">
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
+
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass(
+      'w-full',
+      'p-0',
+      'h-full',
+      'overflow-hidden',
+    );
+  });
+
+  it('여러 자식 요소를 올바르게 렌더링한다', () => {
+    render(
+      <StockDetailSection>
+        <div data-testid="child-1">Child 1</div>
+        <div data-testid="child-2">Child 2</div>
+        <div data-testid="child-3">Child 3</div>
+      </StockDetailSection>,
+    );
+
+    expect(screen.getByTestId('child-1')).toBeInTheDocument();
+    expect(screen.getByTestId('child-2')).toBeInTheDocument();
+    expect(screen.getByTestId('child-3')).toBeInTheDocument();
+  });
+
+  it('복잡한 자식 구조를 올바르게 렌더링한다', () => {
+    render(
+      <StockDetailSection>
+        <header>
+          <h2>Section Header</h2>
+        </header>
+        <main>
+          <div>Main Content</div>
+        </main>
+        <footer>
+          <div>Footer Content</div>
+        </footer>
+      </StockDetailSection>,
+    );
+
+    expect(screen.getByText('Section Header')).toBeInTheDocument();
+    expect(screen.getByText('Main Content')).toBeInTheDocument();
+    expect(screen.getByText('Footer Content')).toBeInTheDocument();
+  });
+
+  it('div 태그로 렌더링된다', () => {
+    const { container } = render(
+      <StockDetailSection>
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
+
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement.tagName).toBe('DIV');
+  });
+
+  it('모든 props가 올바르게 조합된다', () => {
+    const customClassName = 'custom-class';
+    const testId = 'complex-section';
+
+    const { container } = render(
+      <StockDetailSection
+        width="quarter"
+        padding={false}
+        className={customClassName}
+        testId={testId}
+      >
+        <div>Test Content</div>
+      </StockDetailSection>,
+    );
+
+    const sectionElement = container.firstChild as HTMLElement;
+    expect(sectionElement).toHaveClass(
+      'w-80',
+      'flex-shrink-0',
+      'h-full',
+      'overflow-hidden',
+      customClassName,
+    );
+    expect(sectionElement).not.toHaveClass('p-0');
+    expect(screen.getByTestId(testId)).toBeInTheDocument();
   });
 });

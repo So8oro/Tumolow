@@ -3,104 +3,119 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import StockDetailLayout from './StockDetailLayout';
 
-describe('StockDetailLayout 컴포넌트', () => {
-  describe('렌더링 테스트', () => {
-    it('기본 레이아웃이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailLayout>
-          <div>테스트 콘텐츠</div>
-        </StockDetailLayout>
-      );
+describe('StockDetailLayout', () => {
+  it('기본 렌더링이 올바르게 동작한다', () => {
+    render(
+      <StockDetailLayout>
+        <div data-testid="test-child">Test Content</div>
+      </StockDetailLayout>,
+    );
 
-      const main = screen.getByRole('main');
-      expect(main).toBeInTheDocument();
-      expect(main).toHaveAttribute('aria-label', '주식 상세 페이지');
-      expect(main).toHaveClass('flex', 'flex-col', 'bg-gray-100', 'pb-4');
-      expect(main).toHaveStyle({ height: 'calc(100vh - 64px)' });
-    });
-
-    it('children이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailLayout>
-          <div data-testid="test-content">테스트 콘텐츠</div>
-        </StockDetailLayout>
-      );
-
-      expect(screen.getByTestId('test-content')).toBeInTheDocument();
-      expect(screen.getByText('테스트 콘텐츠')).toBeInTheDocument();
-    });
-
-    it('여러 children이 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailLayout>
-          <div data-testid="header">헤더</div>
-          <div data-testid="content">콘텐츠</div>
-          <div data-testid="footer">푸터</div>
-        </StockDetailLayout>
-      );
-
-      expect(screen.getByTestId('header')).toBeInTheDocument();
-      expect(screen.getByTestId('content')).toBeInTheDocument();
-      expect(screen.getByTestId('footer')).toBeInTheDocument();
-    });
+    expect(screen.getByTestId('test-child')).toBeInTheDocument();
+    expect(screen.getByLabelText('주식 상세 페이지')).toBeInTheDocument();
   });
 
-  describe('스타일링 테스트', () => {
-    it('기본 className이 적용된다', () => {
-      render(
-        <StockDetailLayout>
-          <div>테스트</div>
-        </StockDetailLayout>
-      );
+  it('올바른 스타일 클래스가 적용된다', () => {
+    const { container } = render(
+      <StockDetailLayout>
+        <div>Test Content</div>
+      </StockDetailLayout>,
+    );
 
-      const main = screen.getByRole('main');
-      expect(main).toHaveClass('flex', 'flex-col', 'bg-gray-100', 'pb-4');
-    });
-
-    it('추가 className이 적용된다', () => {
-      render(
-        <StockDetailLayout className="custom-class">
-          <div>테스트</div>
-        </StockDetailLayout>
-      );
-
-      const main = screen.getByRole('main');
-      expect(main).toHaveClass('flex', 'flex-col', 'bg-gray-100', 'pb-4', 'custom-class');
-    });
-
-    it('높이가 올바르게 설정된다', () => {
-      render(
-        <StockDetailLayout>
-          <div>테스트</div>
-        </StockDetailLayout>
-      );
-
-      const main = screen.getByRole('main');
-      expect(main).toHaveStyle({ height: 'calc(100vh - 64px)' });
-    });
+    const mainElement = container.firstChild as HTMLElement;
+    expect(mainElement).toHaveClass(
+      'flex',
+      'h-[calc(100vh-64px)]',
+      'flex-col',
+      'bg-gray-50',
+      'pr-26',
+      'rounded-lg',
+    );
   });
 
-  describe('접근성 테스트', () => {
-    it('올바른 aria-label이 설정된다', () => {
-      render(
-        <StockDetailLayout>
-          <div>테스트</div>
-        </StockDetailLayout>
-      );
+  it('커스텀 클래스명이 적용된다', () => {
+    const customClassName = 'custom-layout-class';
+    const { container } = render(
+      <StockDetailLayout className={customClassName}>
+        <div>Test Content</div>
+      </StockDetailLayout>,
+    );
 
-      const main = screen.getByRole('main');
-      expect(main).toHaveAttribute('aria-label', '주식 상세 페이지');
-    });
+    const mainElement = container.firstChild as HTMLElement;
+    expect(mainElement).toHaveClass(customClassName);
+  });
 
-    it('main 요소가 올바르게 렌더링된다', () => {
-      render(
-        <StockDetailLayout>
-          <div>테스트</div>
-        </StockDetailLayout>
-      );
+  it('여러 자식 요소를 올바르게 렌더링한다', () => {
+    render(
+      <StockDetailLayout>
+        <div data-testid="child-1">Child 1</div>
+        <div data-testid="child-2">Child 2</div>
+        <div data-testid="child-3">Child 3</div>
+      </StockDetailLayout>,
+    );
 
-      const main = screen.getByRole('main');
-      expect(main.tagName).toBe('MAIN');
-    });
+    expect(screen.getByTestId('child-1')).toBeInTheDocument();
+    expect(screen.getByTestId('child-2')).toBeInTheDocument();
+    expect(screen.getByTestId('child-3')).toBeInTheDocument();
+  });
+
+  it('접근성 속성이 올바르게 설정된다', () => {
+    render(
+      <StockDetailLayout>
+        <div>Test Content</div>
+      </StockDetailLayout>,
+    );
+
+    const mainElement = screen.getByLabelText('주식 상세 페이지');
+    expect(mainElement).toHaveAttribute('aria-label', '주식 상세 페이지');
+  });
+
+  it('main 태그로 렌더링된다', () => {
+    const { container } = render(
+      <StockDetailLayout>
+        <div>Test Content</div>
+      </StockDetailLayout>,
+    );
+
+    const mainElement = container.firstChild as HTMLElement;
+    expect(mainElement.tagName).toBe('MAIN');
+  });
+
+  it('기본 클래스명이 빈 문자열일 때도 정상 동작한다', () => {
+    const { container } = render(
+      <StockDetailLayout className="">
+        <div>Test Content</div>
+      </StockDetailLayout>,
+    );
+
+    const mainElement = container.firstChild as HTMLElement;
+    expect(mainElement).toHaveClass(
+      'flex',
+      'h-[calc(100vh-64px)]',
+      'flex-col',
+      'bg-gray-50',
+      'pr-26',
+      'rounded-lg',
+    );
+  });
+
+  it('복잡한 자식 구조를 올바르게 렌더링한다', () => {
+    render(
+      <StockDetailLayout>
+        <header>
+          <h1>Header</h1>
+        </header>
+        <main>
+          <section>
+            <h2>Section</h2>
+            <p>Content</p>
+          </section>
+        </main>
+      </StockDetailLayout>,
+    );
+
+    expect(screen.getByText('Header')).toBeInTheDocument();
+    expect(screen.getByText('Section')).toBeInTheDocument();
+    expect(screen.getByText('Content')).toBeInTheDocument();
   });
 });
