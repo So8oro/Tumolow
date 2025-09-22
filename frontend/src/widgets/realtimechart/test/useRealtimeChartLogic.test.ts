@@ -48,7 +48,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('초기 상태가 올바르게 설정된다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -59,7 +59,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('페이지네이션이 올바르게 작동한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, itemsPerPage: 1 }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금', itemsPerPage: 1 }),
       { wrapper }
     );
 
@@ -76,7 +76,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('handleStockClick이 올바르게 navigate를 호출한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -90,7 +90,7 @@ describe('useRealtimeChartLogic', () => {
   test('handleFavoriteClick이 올바르게 작동한다', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -106,7 +106,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('handlePageChange가 올바르게 페이지를 변경한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, itemsPerPage: 1 }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금', itemsPerPage: 1 }),
       { wrapper }
     );
 
@@ -121,7 +121,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('빈 배열에 대해 올바르게 작동한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: [] }),
+      () => useRealtimeChartLogic({ stocks: [], selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -132,7 +132,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('itemsPerPage가 기본값으로 설정된다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -147,7 +147,7 @@ describe('useRealtimeChartLogic', () => {
     }));
 
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: manyStocks, itemsPerPage: 10 }),
+      () => useRealtimeChartLogic({ stocks: manyStocks, selectedTab: '거래대금', itemsPerPage: 10 }),
       { wrapper }
     );
 
@@ -170,5 +170,28 @@ describe('useRealtimeChartLogic', () => {
     expect(result.current.currentPage).toBe(3);
     expect(result.current.currentItems).toHaveLength(5);
     expect(result.current.currentItems[0].stockCode).toBe('000020');
+  });
+
+  test('탭이 변경되면 페이지가 1로 리셋된다', () => {
+    const { result, rerender } = renderHook(
+      ({ selectedTab }) => useRealtimeChartLogic({ stocks: mockStocks, selectedTab }),
+      { 
+        wrapper,
+        initialProps: { selectedTab: '거래대금' }
+      }
+    );
+
+    // 초기 상태 확인
+    expect(result.current.currentPage).toBe(1);
+
+    // 페이지를 2로 변경
+    act(() => {
+      result.current.handlePageChange(2);
+    });
+    expect(result.current.currentPage).toBe(2);
+
+    // 탭을 변경하면 페이지가 1로 리셋되어야 함
+    rerender({ selectedTab: '거래량' });
+    expect(result.current.currentPage).toBe(1);
   });
 });

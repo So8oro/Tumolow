@@ -21,7 +21,7 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
     handleStockClick,
     handleFavoriteClick,
     handlePageChange,
-  } = useRealtimeChartLogic({ stocks });
+  } = useRealtimeChartLogic({ stocks, selectedTab });
 
   return (
     <article aria-label="실시간차트콘텐츠" className="w-full h-full flex flex-col">
