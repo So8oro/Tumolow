@@ -26,16 +26,16 @@ export function StockTable({
     <table className="w-full table-fixed min-w-[600px]" aria-label="주식 데이터">
       {isThreeColumns ? (
         <colgroup>
-          <col style={{ width: '40%' }} />
+          <col style={{ width: '35%' }} />
           <col style={{ width: '20%' }} />
           <col style={{ width: '20%' }} />
-          <col style={{ width: '20%' }} />
+          <col style={{ width: '25%' }} />
         </colgroup>
       ) : (
         <colgroup>
-          <col style={{ width: '54%' }} />
-          <col style={{ width: '23%' }} />
-          <col style={{ width: '23%' }} />
+          <col style={{ width: '50%' }} />
+          <col style={{ width: '25%' }} />
+          <col style={{ width: '25%' }} />
         </colgroup>
       )}
       <thead>
@@ -63,7 +63,7 @@ export function StockTable({
             onClick={() => onStockClick(stock)}
           >
             {/* 종목명 */}
-            <td className="py-1.5 px-3">
+            <td className="py-4 px-3">
               <div className="flex items-center space-x-2">
                 {/* 종목 즐겨찾기 버튼 */}
                 <button 
@@ -97,20 +97,20 @@ export function StockTable({
               </div>
             </td>
             {/* 현재가와 등락률은 필수적으로 나옴 */}
-            <td className="text-right py-1.5 px-3 font-bold text-sm">
+            <td className="text-right py-4 px-3 font-bold text-sm">
               <PriceDisplay price={stock.price} changeRate={stock.changeRate} />
             </td>
-            <td className="text-right py-1.5 px-3 font-bold text-sm">
+            <td className="text-right py-4 px-3 font-bold text-sm">
               <ChangeRateDisplay changeRate={stock.changeRate} />
             </td>
             {/* 조건부 렌더링 */}
             {selectedTab === '거래대금' && (
-              <td className="text-right py-1.5 px-3 font-semibold text-gray-700 text-sm">
+              <td className="text-right py-4 px-3 font-semibold text-gray-700 text-sm">
                 <TradingAmountDisplay price={stock.price} volume={stock.volume} />
               </td>
             )}
             {selectedTab === '거래량' && (
-              <td className="text-right py-1.5 px-3 font-semibold text-gray-700 text-sm">
+              <td className="text-right py-4 px-3 font-semibold text-gray-700 text-sm">
                 <VolumeDisplay volume={stock.volume} />
               </td>
             )}

@@ -49,6 +49,18 @@ public class CashBalance extends BaseEntity {
      */
     @Column(name = "balance", nullable = false)
     private Long balance;
+
+    /**
+     * 잔액을 지정 값으로 갱신합니다.
+     * - 음수 잔액은 허용하지 않습니다.
+     * - 내부 서비스 로직에서 초기화/변경에 사용합니다.
+     */
+    public void updateBalance(long newBalance) {
+        if (newBalance < 0) {
+            throw new IllegalArgumentException("balance must be non-negative");
+        }
+        this.balance = newBalance;
+    }
 }
 
 

@@ -8,6 +8,8 @@ import MyInvestmentSidebarContent from '@/widgets/sidebar/ui/MyInvestmentSidebar
 import MyInvestmentSidebarContentSkeleton from '@/widgets/sidebar/ui/MyInvestmentSidebarContentSkeleton';
 import RecentSidebarContent from '@/widgets/sidebar/ui/RecentSidebarContent';
 import RecentSidebarContentSkeleton from '@/widgets/sidebar/ui/RecentSidebarContentSkeleton';
+import RealtimeSidebarContent from '@/widgets/sidebar/ui/RealtimeSidebarContent';
+import RealtimeSidebarContentSkeleton from '@/widgets/sidebar/ui/RealtimeSidebarContentSkeleton';
 
 function SidebarContent() {
   const sidebarState = useSidebarStore(s => s.sidebarState);
@@ -20,12 +22,8 @@ function SidebarContent() {
         return <InterestSidebarContent />;
       case SidebarContentLabel.recent:
         return <RecentSidebarContent />;
-      case SidebarContentLabel.realTime:
-        return (
-          <div role="region" aria-label={SidebarContentLabel.realTime}>
-            RealTimePage
-          </div>
-        );
+      case SidebarContentLabel.realtime:
+        return <RealtimeSidebarContent />;
       case SidebarContentLabel.chatbot:
         return (
           <div role="region" aria-label={SidebarContentLabel.chatbot}>
@@ -45,6 +43,8 @@ function SidebarContent() {
         return <MyInvestmentSidebarContentSkeleton />;
       case SidebarContentLabel.recent:
         return <RecentSidebarContentSkeleton />;
+      case SidebarContentLabel.realtime:
+        return <RealtimeSidebarContentSkeleton />;
       default:
         return null;
     }
@@ -57,7 +57,7 @@ function SidebarContent() {
       aria-label="사이드바 콘텐츠"
       className={clsx(
         'fixed top-0 right-28 z-50 h-full overflow-hidden bg-[#F6F7F9] transition-all duration-300',
-        isOpen ? 'w-100' : 'w-0',
+        isOpen ? 'w-80' : 'w-0',
       )}
     >
       <Suspense fallback={currentSkeleton()}>{currentContents()}</Suspense>

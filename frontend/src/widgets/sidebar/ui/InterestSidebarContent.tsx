@@ -46,6 +46,7 @@ function InterestSidebarContent() {
           >
             <SidebarStock sidebarStockData={stock} />
             <InterestHeart
+              stockName={getCompanyName(stock.stockCode)}
               className="h-6 w-6"
               isInterestStock={true}
               onClick={() => deleteInterestStock(stock.stockCode)}

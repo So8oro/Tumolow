@@ -4,7 +4,7 @@ import RealtimeChart from '../index';
 
 // useRealtimeChart 훅을 모킹 - Suspense 모드
 jest.mock('@/features/realtimechart/api/realtimechart', () => ({
-  useRealtimeChart: () => ({
+  useRealtimeChart: (sortBy: string) => ({
     data: {
       Out: [
         {

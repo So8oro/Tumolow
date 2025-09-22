@@ -1,6 +1,7 @@
 jest.mock('@/entities/interestStock/model/hooks');
 jest.mock('@/entities/recentStock/model/hooks');
 jest.mock('@/features/removeRecentStock/hooks');
+jest.mock('@/features/realtimechart/api/realtimechart');
 import { act, render, screen, waitFor } from '@testing-library/react';
 import SidebarContent from '@/widgets/sidebar/ui/SidebarContent';
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
@@ -11,6 +12,8 @@ import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 import { useRemoveRecentStock } from '@/features/removeRecentStock/hooks';
 import { useRecentStock } from '@/entities/recentStock/model/hooks';
 import { recentStockMock } from '@/entities/recentStock/model/constants';
+import { useRealtimeChart } from '@/features/realtimechart/api/realtimechart';
+import { RealtimeChartResponseMock } from '@/widgets/sidebar/model/mocks';
 
 const onClick = jest.fn();
 
@@ -24,6 +27,17 @@ describe('SidebarContent', () => {
     });
     (useRemoveRecentStock as jest.Mock).mockReturnValue({
       mutate: onClick,
+    });
+    (useRealtimeChart as jest.Mock).mockReturnValue({
+      data: {
+        baseTime: Date.now(),
+        criteria: {
+          ranking: 'amount',
+          stockCode_count: 100,
+        },
+        count: 100,
+        Out: RealtimeChartResponseMock.Out,
+      },
     });
   });
 

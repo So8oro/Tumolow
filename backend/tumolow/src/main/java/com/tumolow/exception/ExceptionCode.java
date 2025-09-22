@@ -56,45 +56,7 @@ public enum ExceptionCode {
     ADMIN_REQUIRED(6006, "관리자 권한이 필요합니다.", HttpStatus.FORBIDDEN),
 
     // ==== Competition 관련 ====
-    COMPETITION_NOT_FOUND(6501, "대회를 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
-
-    // ==== WebSocket 관련 ====
-    ROOM_CREATE_FAILED(7001, "방 생성에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    ROOM_JOIN_FAILED(7002, "방 참여에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    ROOM_STATUS_FAILED(7003, "방 상태 조회에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    INTERVIEW_START_FAILED(7004, "면접 시작에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    INTERVIEW_END_FAILED(7005, "면접 종료에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    ANSWER_PROCESSING_FAILED(7006, "답변 처리에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    QUESTION_SELECT_FAILED(7007, "질문 선택에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    ROLE_SWAP_FAILED(7008, "역할 변경에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-
-    // ==== QuestionSet 생성 관련 ====
-    EMPTY_QUESTIONS(8001, "질문이 비어있습니다.", HttpStatus.BAD_REQUEST),
-    NO_TITLE(8002, "질문 세트 제목은 필수입니다.", HttpStatus.BAD_REQUEST),
-    BLANK_TITLE(8003, "질문 세트 제목은 빈 문자열일 수 없습니다.", HttpStatus.BAD_REQUEST),
-    NO_QUESTION_CONTENT(8004, "질문 내용은 필수입니다.", HttpStatus.BAD_REQUEST),
-    NO_QUESTION_TYPE(8005, "질문 타입은 필수입니다.", HttpStatus.BAD_REQUEST),
-    NOT_LOGGED_IN(8006, "로그인이 필요합니다.", HttpStatus.BAD_REQUEST),
-    QUESTION_SET_INTERNAL_ERROR(8007, "질문 세트 처리 중 오류가 발생했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    QUESTION_SET_NOT_FOUND_EXCEPTION(8008, "질문 세트를 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
-    NO_PERMISSION(8009, "질문 세트에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN),
-
-    // ==== InterviewTailQuestion 관련 ====
-    TAIL_QUESTION_NOT_FOUND(9001, "꼬리 질문을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
-    TAIL_QUESTION_ALREADY_ANSWERED(9002, "이미 답변한 꼬리 질문입니다.", HttpStatus.CONFLICT),
-    INTERVIEW_ACCESS_DENIED(9003, "면접에 접근할 권한이 없습니다.", HttpStatus.FORBIDDEN),
-    INTERVIEW_ALREADY_COMPLETED(9004, "이미 완료된 면접입니다.", HttpStatus.CONFLICT),
-    INTERVIEW_CONCURRENCY_ERROR(9005, "동시 수정 오류가 발생했습니다.", HttpStatus.CONFLICT),
-
-    // ==== 동시성 제어 관련 ====
-    RESOURCE_LOCK_TIMEOUT(9010, "리소스 락 획득 시간이 초과되었습니다.", HttpStatus.REQUEST_TIMEOUT),
-    CONCURRENT_MODIFICATION_ERROR(9011, "동시 수정이 감지되었습니다.", HttpStatus.CONFLICT),
-
-    // ==== InterviewRecord 관련 ====
-    INTERVIEW_RECORD_NOT_FOUND(10001, "면접 기록을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
-    INTERVIEW_RECORD_ACCESS_DENIED(10002, "면접 기록에 접근할 권한이 없습니다.", HttpStatus.FORBIDDEN),
-    INTERVIEW_RECORD_LIST_FETCH_FAILED(10003, "면접 기록 목록 조회에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR),
-    INTERVIEW_RECORD_DETAIL_FETCH_FAILED(10004, "면접 기록 상세 조회에 실패했습니다.", HttpStatus.INTERNAL_SERVER_ERROR);
+    COMPETITION_NOT_FOUND(6501, "대회를 찾을 수 없습니다.", HttpStatus.NOT_FOUND);
 
     private final int code;
     private final String message;

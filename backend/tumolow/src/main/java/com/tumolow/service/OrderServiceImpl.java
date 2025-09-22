@@ -79,14 +79,14 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<OrderDto> getOrder(Long userId, String stockCode) {
-        List<Order> existingOrder = orderRepository.findByUserUserIdAndStockCodeAndIsDeletedFalseOrderByCreatedAtDesc(
+        List<Order> existingOrder = orderRepository.findByUserUserIdAndStockCodeAndIsDeletedFalseOrderByOrderIdDesc(
                 userId, stockCode);
         return existingOrder.stream().map(Order::toDto).collect(Collectors.toList());
     }
 
     @Override
     public List<OrderDto> getAllOrders(Long userId) {
-        List<Order> existingOrder = orderRepository.findByUserUserIdAndIsDeletedFalseOrderByCreatedAtDesc(userId);
+        List<Order> existingOrder = orderRepository.findByUserUserIdAndIsDeletedFalseOrderByOrderIdDesc(userId);
         return existingOrder.stream().map(Order::toDto).collect(Collectors.toList());
     }
 
