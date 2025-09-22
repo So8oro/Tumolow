@@ -9,4 +9,11 @@ export const userHandlers = [
       nickname: 'John',
     });
   }),
+
+  http.get(`${BASE_URL}/api/cash-balance`, async () => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return HttpResponse.json({
+      cashBalance: 10000000, // 1천만원
+    });
+  }),
 ];
