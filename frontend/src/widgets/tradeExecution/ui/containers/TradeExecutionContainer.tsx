@@ -9,10 +9,7 @@ const TradeExecutionContainer: React.FC<TradeExecutionContainerProps> = ({
   className = '',
   maxHeight,
 }) => {
-  console.log('TradeExecutionContainer 렌더링:', { stockCode, basePrice });
   const { data: executions, isLoading, error } = useTradeExecution(stockCode);
-
-  console.log('TradeExecution 데이터 상태:', { executions, isLoading, error });
 
   if (error) {
     return (

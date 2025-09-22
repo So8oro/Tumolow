@@ -17,12 +17,6 @@ const TradeExecution: React.FC<TradeExecutionComponentProps> = ({
   className = '',
   maxHeight = 'max-h-80',
 }) => {
-  console.log('TradeExecution 컴포넌트 렌더링:', {
-    executions: executions?.length,
-    isLoading,
-    basePrice,
-  });
-
   return (
     <div
       className={`flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm ${className}`}

@@ -20,7 +20,6 @@ export default function StockDetailPage() {
   const { data: stock, isLoading } = useStockMetadata(stockCode);
 
   const handleOrderSuccess = (order: any) => {
-    console.log('주문 성공:', order);
     // 여기에 주문 성공 후 처리 로직 추가 (예: 토스트 메시지, 주문 내역 업데이트 등)
   };
 
@@ -47,10 +46,8 @@ export default function StockDetailPage() {
       {/* 메인 컨텐츠 - 차트와 호가/체결정보/주문 */}
       <StockDetailContent>
         {/* 차트 섹션 */}
-        <div className="mb-4 flex gap-4">
-          <div className="flex-1">
-            <HighchartsStockChart stockCode={stockCode} />
-          </div>
+        <div className="flex-1">
+          <HighchartsStockChart stockCode={stockCode} />
         </div>
 
         {/* 호가/체결정보/주문 섹션 */}
