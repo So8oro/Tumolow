@@ -25,8 +25,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // 훅
   const { createOrder, isLoading, error } = useCreateOrder();
   const { data: me, isLoading: isMeLoading } = useMe();
-  const { data: cashBalance, isLoading: isCashBalanceLoading } =
-    useCashBalance();
+  const {
+    data: cashBalance,
+    isLoading: isCashBalanceLoading,
+    error: cashBalanceError,
+  } = useCashBalance();
   const navigate = useNavigate();
 
   // 전역 상태
@@ -48,7 +51,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // 가격 변경 시 수량 재계산 (구매 가능 금액 대비)
   useEffect(() => {
-    if (!cashBalance?.cashBalance) return;
+    if (!cashBalance?.cashBalance || cashBalanceError) return;
 
     const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
     if (currentOrderPrice <= 0) return;
@@ -63,14 +66,20 @@ const OrderForm: React.FC<OrderFormProps> = ({
         setOrderQty(maxQty);
       }
     }
-  }, [orderPrice, currentPrice, priceType, cashBalance?.cashBalance]);
+  }, [
+    orderPrice,
+    currentPrice,
+    priceType,
+    cashBalance?.cashBalance,
+    cashBalanceError,
+  ]);
 
   // 수량 조절
   const handleQtyChange = (value: number) => {
     const newQty = Math.max(1, value);
 
     // 구매 가능 금액 검증
-    if (cashBalance?.cashBalance) {
+    if (cashBalance?.cashBalance && !cashBalanceError) {
       const currentOrderPrice =
         priceType === 'LIMIT' ? orderPrice : currentPrice;
       if (currentOrderPrice > 0) {
@@ -84,7 +93,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   };
 
   const handleQtyPercentage = (percentage: number) => {
-    if (!cashBalance?.cashBalance) return;
+    if (!cashBalance?.cashBalance || cashBalanceError) return;
 
     // 현재 가격 (지정가면 orderPrice, 시장가면 currentPrice)
     const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
@@ -307,6 +316,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
             <span className="font-medium">
               {isCashBalanceLoading ? (
                 <span className="text-gray-400">로딩 중...</span>
+              ) : cashBalanceError ? (
+                <span className="text-red-500">조회 실패</span>
               ) : (
                 `${(cashBalance?.cashBalance || 0).toLocaleString()}원`
               )}

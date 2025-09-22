@@ -9,6 +9,7 @@ export function useMe() {
     queryFn: getMe,
     staleTime: FIVE_MINUTES_IN_MS,
     retry: false,
+    throwOnError: false, // 에러가 발생해도 컴포넌트가 깨지지 않도록
   });
 }
 
