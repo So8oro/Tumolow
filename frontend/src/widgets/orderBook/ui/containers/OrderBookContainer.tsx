@@ -13,22 +13,49 @@ const OrderBookContainer: React.FC<OrderBookContainerProps> = ({
 }) => {
   const { data, isLoading, error } = useOrderBook(stockCode);
 
+  console.log('호가창 컨테이너 렌더링:', {
+    stockCode,
+    isLoading,
+    error: error?.message,
+    hasData: !!data,
+    dataKeys: data ? Object.keys(data) : [],
+  });
+
   const rows: OrderBookRowData[] = useMemo(() => {
     if (!data || !data.Ask || !data.Buy) {
+      console.log('호가창 데이터 없음:', {
+        data,
+        hasAsk: !!data?.Ask,
+        hasBuy: !!data?.Buy,
+      });
       return [];
     }
 
-    const ask = Object.entries<any>(data.Ask).map(([key, v]) => ({
-      key: `ask-${key}`,
-      side: 'ask' as const,
-      ...v,
-    }));
-    const bid = Object.entries<any>(data.Buy).map(([key, v]) => ({
-      key: `bid-${key}`,
-      side: 'bid' as const,
-      ...v,
-    }));
-    return [...ask, ...bid].sort((a, b) => b.price - a.price);
+    const ask = Object.entries<any>(data.Ask)
+      .map(([key, v]) => ({
+        key: `ask-${key}`,
+        side: 'ask' as const,
+        ...v,
+      }))
+      .filter(row => row.price >= 0); // price가 0인 행 제외
+
+    const bid = Object.entries<any>(data.Buy)
+      .map(([key, v]) => ({
+        key: `bid-${key}`,
+        side: 'bid' as const,
+        ...v,
+      }))
+      .filter(row => row.price >= 0); // price가 0인 행 제외
+
+    const allRows = [...ask, ...bid].sort((a, b) => b.price - a.price);
+    console.log('호가창 행 데이터 생성:', {
+      askCount: ask.length,
+      bidCount: bid.length,
+      totalRows: allRows.length,
+      sampleRows: allRows.slice(0, 3),
+    });
+
+    return allRows;
   }, [data]);
 
   const { maxAsk, maxBid } = useMemo(() => {
