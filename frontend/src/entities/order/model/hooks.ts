@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { createOrder, modifyOrder, cancelOrder } from '../api/orderApi';
 import { OrderRequest, OrderResponse, OrderModifyRequest } from './types';
 
@@ -17,10 +18,31 @@ export const useCreateOrder = () => {
 
     try {
       const result = await createOrder(orderData);
+
+      // 성공 toast 표시
+      const sideText = orderData.side === 'BUY' ? '매수' : '매도';
+      const priceText =
+        orderData.priceType === 'MARKET'
+          ? '시장가'
+          : `${orderData.orderPrice?.toLocaleString()}원`;
+
+      toast.success(`${sideText} 주문이 접수되었습니다`, {
+        description: `${priceText} ${orderData.orderQty}주`,
+        duration: 3000,
+      });
+
       return result;
     } catch (err) {
       const error = err as Error;
       setError(error);
+
+      // 에러 toast 표시
+      const sideText = orderData.side === 'BUY' ? '매수' : '매도';
+      toast.error(`${sideText} 주문 실패`, {
+        description: error.message || '주문 처리 중 오류가 발생했습니다.',
+        duration: 3000,
+      });
+
       return null;
     } finally {
       setIsLoading(false);
