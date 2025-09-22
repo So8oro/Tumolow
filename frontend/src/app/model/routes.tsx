@@ -2,6 +2,7 @@ import LoginPage from '@/pages/loginPage/page/index';
 import HomePage from '@/pages/homePage/page/index';
 import StockDetailPage from '@/pages/stockDetailPage/page/index';
 import MyPage from '@/pages/myPage/page/index';
+import CompetitionPage from '@/pages/competitionPage/page';
 export interface Route {
   path: string;
   element: React.ReactNode;
@@ -19,6 +20,11 @@ const mainLayoutRoutes: readonly Route[] = [
     path: '/stockDetail/:stockCode',
     element: <StockDetailPage />,
     label: '주식 상세 페이지',
+  },
+  {
+    path: '/competition',
+    element: <CompetitionPage />,
+    label: '대회 페이지',
   },
   { path: '/my', element: <MyPage />, label: 'my-page' },
 ];
