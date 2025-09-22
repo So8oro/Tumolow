@@ -12,7 +12,7 @@ import {
 } from '@/features/search';
 
 function Header() {
-  const { data: me, isLoading, error } = useMe();
+  const { data: me, isLoading } = useMe();
   const { isSearchModalOpen, openSearchModal, closeSearchModal } =
     useSearchTrigger();
 
@@ -25,8 +25,6 @@ function Header() {
           <SearchTriggerButton onClick={openSearchModal} />
           {isLoading ? (
             <LoginButtonSkeleton />
-          ) : error ? (
-            <GoToLoginButton />
           ) : me ? (
             <UserMenu user={me} />
           ) : (

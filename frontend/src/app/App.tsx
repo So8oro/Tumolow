@@ -4,22 +4,25 @@ import AppRouter from '@/app/routes/AppRouter';
 import { QueryProvider } from '@/app/providers/QueryProvider';
 import MeBootstrap from '@/app/bootstrap/MeBootstrap';
 import { Toaster } from 'sonner';
+import GlobalErrorBoundary from '@/shared/ui/GlobalErrorBoundary';
 
 function App() {
   return (
-    <QueryProvider>
-      <Router>
-        <Toaster
-          position="top-right"
-          richColors
-          closeButton
-          expand
-          style={{ zIndex: 9999, top: '50px' }}
-        />
-        <MeBootstrap />
-        <AppRouter />
-      </Router>
-    </QueryProvider>
+    <GlobalErrorBoundary>
+      <QueryProvider>
+        <Router>
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            expand
+            style={{ zIndex: 9999, top: '50px' }}
+          />
+          <MeBootstrap />
+          <AppRouter />
+        </Router>
+      </QueryProvider>
+    </GlobalErrorBoundary>
   );
 }
 

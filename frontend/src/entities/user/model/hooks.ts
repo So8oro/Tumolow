@@ -9,6 +9,5 @@ export const useCashBalance = () => {
     gcTime: 5 * 60 * 1000, // 5분
     refetchOnWindowFocus: true,
     retry: false,
-    throwOnError: false, // 에러가 발생해도 컴포넌트가 깨지지 않도록
   });
 };
