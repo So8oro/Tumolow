@@ -7,6 +7,7 @@ export const useInterestStock = () => {
     queryKey: ['interestStock'],
     queryFn: getInterestStock,
     staleTime: TEN_SECONDS_IN_MS,
+    refetchInterval: TEN_SECONDS_IN_MS,
   });
 
   return { data };

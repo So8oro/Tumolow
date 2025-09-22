@@ -26,7 +26,7 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
   return (
     <article aria-label="실시간차트콘텐츠" className="w-full h-full flex flex-col">
       {/* 테이블 */}
-      <div className="flex-1 block overflow-x-auto overflow-y-auto">
+      <div className="flex-1 block overflow-x-auto">
         <StockTable
           stocks={currentItems}
           selectedTab={selectedTab}

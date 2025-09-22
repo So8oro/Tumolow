@@ -9,7 +9,11 @@ describe('InterestHeart', () => {
   test('관심하트가 렌더링 되어야 한다.', () => {
     render(
       <QueryProvider>
-        <InterestHeart isInterestStock={false} onClick={onClick} />
+        <InterestHeart
+          stockName="test"
+          isInterestStock={false}
+          onClick={onClick}
+        />
       </QueryProvider>,
     );
     expect(screen.getByRole('button')).toBeInTheDocument();
@@ -18,7 +22,11 @@ describe('InterestHeart', () => {
   test('관심하트가 클릭되면 Onclick 함수가 호출된다.', async () => {
     render(
       <QueryProvider>
-        <InterestHeart isInterestStock={false} onClick={onClick} />
+        <InterestHeart
+          stockName="test"
+          isInterestStock={false}
+          onClick={onClick}
+        />
       </QueryProvider>,
     );
     const button = screen.getByRole('button');
@@ -29,19 +37,27 @@ describe('InterestHeart', () => {
   test('관심 종목이면 꽉찬 하트 루시드 아이콘이 렌더링 된다.', async () => {
     render(
       <QueryProvider>
-        <InterestHeart isInterestStock={true} onClick={onClick} />
+        <InterestHeart
+          stockName="test"
+          isInterestStock={true}
+          onClick={onClick}
+        />
       </QueryProvider>,
     );
-    const heart = screen.getByLabelText('관심 취소');
+    const heart = screen.getByLabelText('test 관심 취소');
     expect(heart).toHaveAttribute('fill', 'red');
   });
   test('관심 종목이 아니면 빈 하트 루시드 아이콘이 렌더링 된다.', async () => {
     render(
       <QueryProvider>
-        <InterestHeart isInterestStock={false} onClick={onClick} />
+        <InterestHeart
+          stockName="test"
+          isInterestStock={false}
+          onClick={onClick}
+        />
       </QueryProvider>,
     );
-    const heart = screen.getByLabelText('관심 추가');
+    const heart = screen.getByLabelText('test 관심 추가');
     expect(heart).toHaveAttribute('fill', 'none');
   });
 });

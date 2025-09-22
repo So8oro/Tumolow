@@ -14,7 +14,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -103,16 +105,37 @@ public class DbWebSocketClient implements Runnable {
     }
 
     private void initializeWebSocketConnections() throws Exception {
-        long delay = Math.min(1000 * (long) Math.pow(2, retryCount.get()), 120000);
+        int maxRetries = 10; // 최대 재시도 횟수
+        int retryCount = 0;
 
-        try {
-            Thread.sleep(delay);
-            disconnectAllWebSocketSessions();
-            connectWebSocketAndSubscribeSymbol();
-            retryCount.set(0);
-        } catch (Exception e) {
-            retryCount.incrementAndGet();
-            initializeWebSocketConnections();
+        while (retryCount < maxRetries) {
+            try {
+                // 지수 백오프 계산 (첫 번째 시도는 지연 없음)
+                if (retryCount > 0) {
+                    long delay = Math.min(1000 * (long) Math.pow(2, retryCount - 1),
+                            120000);
+                    log.info("Retry attempt {} after {}ms delay", retryCount, delay);
+                    Thread.sleep(delay);
+                }
+
+                disconnectAllWebSocketSessions();
+                connectWebSocketAndSubscribeSymbol();
+
+                log.info("WebSocket connection successful on attempt {}", retryCount + 1);
+                return; // 성공시 메서드 종료
+
+            } catch (Exception e) {
+                retryCount++;
+                log.warn("WebSocket connection failed on attempt {}: {}", retryCount,
+                        e.getMessage());
+
+                if (retryCount >= maxRetries) {
+                    log.error("All connection attempts failed after {} retries",
+                            maxRetries);
+                    throw new RuntimeException("WebSocket connection failed after " +
+                            maxRetries + " attempts", e);
+                }
+            }
         }
     }
 
@@ -147,11 +170,15 @@ public class DbWebSocketClient implements Runnable {
     }
 
     private void connectQuoteWebSocket() throws Exception {
+
+        QuoteWebSocketHandler handler = new QuoteWebSocketHandler();
         WebSocketConnectionManager quoteManager = new WebSocketConnectionManager(
                 new StandardWebSocketClient(),
-                new QuoteWebSocketHandler(),
+                handler,
                 DB_WS_URL + DB_WS_URI
         );
+
+        log.info("Attempting Quote WebSocket Connection..");
 
         HttpHeaders headers = new HttpHeaders();
         headers.add("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId));
@@ -159,62 +186,59 @@ public class DbWebSocketClient implements Runnable {
 
         quoteManager.start();
 
-        CompletableFuture<WebSocketSession> future = CompletableFuture.supplyAsync(() -> {
-            int attempts = 0;
-            while (quoteSession == null && attempts < 50) {
-                try {
-                    Thread.sleep(100);
-                    ++attempts;
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-            return quoteSession;
-        });
-
-        quoteSession = future.get(5, TimeUnit.SECONDS);
+        try {
+            // 5초 대기하고 결과 받기
+            WebSocketSession session = handler.getConnectionFuture().get(5, TimeUnit.SECONDS);
+            log.info("WebSocket Connection successful: {}", session.getId());
+        } catch (TimeoutException e) {
+            log.error("WebSocket Connection timeout");
+            return;
+        } catch (ExecutionException e) {
+            log.error("WebSocket Connection failed", e.getCause());
+            return;
+        }
         log.info("Quote WebSocket Session connected: {}", quoteSession.getId());
-
     }
 
     private void connectExecWebSocket() throws Exception {
-        WebSocketConnectionManager quoteManager = new WebSocketConnectionManager(
+
+        ExecWebSocketHandler handler = new ExecWebSocketHandler();
+        WebSocketConnectionManager ExecManager = new WebSocketConnectionManager(
                 new StandardWebSocketClient(),
-                new ExecWebSocketHandler(),
+                handler,
                 DB_WS_URL + DB_WS_URI
         );
 
+        log.info("Attempting Exec WebSocket Connection..");
+
         HttpHeaders headers = new HttpHeaders();
         headers.add("Authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId));
-        quoteManager.setHeaders(headers);
+        ExecManager.setHeaders(headers);
 
-        quoteManager.start();
+        ExecManager.start();
 
-        CompletableFuture<WebSocketSession> future = CompletableFuture.supplyAsync(() -> {
-            int attempts = 0;
-            while (execSession == null && attempts < 50) {
-                try {
-                    Thread.sleep(100);
-                    ++attempts;
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-            return execSession;
-        });
-
-        execSession = future.get(5, TimeUnit.SECONDS);
+        try {
+            // 5초 대기하고 결과 받기
+            WebSocketSession session = handler.getConnectionFuture().get(5, TimeUnit.SECONDS);
+            log.info("WebSocket Connection successful: {}", session.getId());
+        } catch (TimeoutException e) {
+            log.error("WebSocket Connection timeout");
+            return;
+        } catch (ExecutionException e) {
+            log.error("WebSocket Connection failed", e.getCause());
+            return;
+        }
         log.info("Exec WebSocket Session connected: {}", execSession.getId());
 
     }
 
     private class QuoteWebSocketHandler extends TextWebSocketHandler {
+        private CompletableFuture<WebSocketSession> connectionFuture = new CompletableFuture<>();
 
         @Override
         public void afterConnectionEstablished(WebSocketSession session) throws Exception {
             quoteSession = session;
+            connectionFuture.complete(session);
             log.info("Quote WebSocket connection success: {}", session.getId());
         }
 
@@ -232,24 +256,33 @@ public class DbWebSocketClient implements Runnable {
 
         @Override
         public void handleTransportError(WebSocketSession session, Throwable exception) throws Exception {
+            connectionFuture.completeExceptionally(exception);
             log.error("Quote WebSocket connection error", exception);
-            reconnectQuoteSession();
+            quoteSession = null;
+            //reconnectQuoteSession();
         }
 
         @Override
         public void afterConnectionClosed(WebSocketSession session, CloseStatus closeStatus) throws Exception {
+            connectionFuture.completeExceptionally(
+                    new RuntimeException("Quote WebSocket Disconnection: " + closeStatus));
             log.warn("Quote WebSocket disconnected: {}", closeStatus);
             quoteSession = null;
-            reconnectQuoteSession();
+            //reconnectQuoteSession();
         }
 
+        public CompletableFuture<WebSocketSession> getConnectionFuture() {
+            return connectionFuture;
+        }
     }
 
     private class ExecWebSocketHandler extends TextWebSocketHandler {
+        private CompletableFuture<WebSocketSession> connectionFuture = new CompletableFuture<>();
 
         @Override
         public void afterConnectionEstablished(WebSocketSession session) throws Exception {
             execSession = session;
+            connectionFuture.complete(session);
             log.info("Exec WebSocket connection success: {}", session.getId());
         }
 
@@ -267,15 +300,23 @@ public class DbWebSocketClient implements Runnable {
 
         @Override
         public void handleTransportError(WebSocketSession session, Throwable exception) throws Exception {
+            connectionFuture.completeExceptionally(exception);
             log.error("Exec WebSocket connection error", exception);
-            reconnectExecSession();
+            quoteSession = null;
+            //reconnectExecSession();
         }
 
         @Override
         public void afterConnectionClosed(WebSocketSession session, CloseStatus closeStatus) throws Exception {
+            connectionFuture.completeExceptionally(
+                    new RuntimeException("Quote WebSocket Disconnection: " + closeStatus));
             log.warn("Exec WebSocket disconnected: {}", closeStatus);
             execSession = null;
-            reconnectExecSession();
+            //reconnectExecSession();
+        }
+
+        public CompletableFuture<WebSocketSession> getConnectionFuture() {
+            return connectionFuture;
         }
 
     }

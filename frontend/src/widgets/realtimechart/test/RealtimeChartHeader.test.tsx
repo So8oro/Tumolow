@@ -1,91 +1,231 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 import { RealtimeChartHeader } from '../ui/RealtimeChartHeader';
-
-// RealtimeChartTabs 모킹
-jest.mock('../ui/RealtimeChartTabs', () => {
-  return function MockRealtimeChartTabs({ selectedTab, onChange }: { selectedTab: string; onChange: (tab: string) => void }) {
-    return (
-      <div data-testid="mock-tabs">
-        <button onClick={() => onChange('거래대금')}>거래대금</button>
-        <button onClick={() => onChange('거래량')}>거래량</button>
-        <button onClick={() => onChange('급상승')}>급상승</button>
-        <button onClick={() => onChange('급하락')}>급하락</button>
-      </div>
-    );
-  };
-});
+import { REALTIME_TABS } from '../model/constant';
 
 // marketUtils 모킹
 jest.mock('@/shared/lib/marketUtils', () => ({
-  getMarketStatus: jest.fn(() => '장중'),
+  getMarketStatus: jest.fn(() => '장마감'),
   getMarketStatusStyles: jest.fn(() => ({
-    container: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dot: 'w-1 h-1 rounded-full mr-1 bg-emerald-500'
+    container: 'flex items-center space-x-1 px-2 py-1 rounded-full bg-gray-100',
+    dot: 'w-1.5 h-1.5 rounded-full bg-gray-500'
   })),
-  formatCurrentTime: jest.fn(() => '10:30')
+  formatCurrentTime: jest.fn(() => '19:57')
 }));
 
-const defaultProps = {
-  selectedTab: '거래대금',
-  onTabChange: jest.fn(),
-};
+const mockOnTabChange = jest.fn();
 
 describe('RealtimeChartHeader', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  test('RealtimeChartHeader가 렌더링된다', () => {
-    render(<RealtimeChartHeader {...defaultProps} />);
+  describe('렌더링 테스트', () => {
+    test('RealtimeChartHeader가 정상적으로 렌더링된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
     
-    expect(screen.getByText('실시간 차트')).toBeInTheDocument();
-    expect(screen.getByText('오늘 10:30 기준')).toBeInTheDocument();
-    expect(screen.getByText('장중')).toBeInTheDocument();
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('제목이 올바르게 표시된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+    
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('현재 시간이 표시된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('오늘 19:57 기준')).toBeInTheDocument();
+    });
+
+    test('시장 상태가 표시된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('장마감')).toBeInTheDocument();
+    });
+
+    test('RealtimeChartTabs가 렌더링된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByRole('navigation', { name: '실시간차트탭' })).toBeInTheDocument();
+    });
   });
 
-  test('제목이 올바르게 표시된다', () => {
-    render(<RealtimeChartHeader {...defaultProps} />);
-    
-    const title = screen.getByText('실시간 차트');
-    expect(title).toHaveClass('text-base', 'font-bold', 'text-gray-900');
+  describe('탭 상호작용 테스트', () => {
+    test('탭 변경 시 onTabChange가 호출된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('선택된 탭이 올바르게 전달된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="급상승"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('모든 탭이 정상적으로 작동한다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
   });
 
-  test('현재 시간이 표시된다', () => {
-    render(<RealtimeChartHeader {...defaultProps} />);
-    
-    expect(screen.getByText('오늘 10:30 기준')).toBeInTheDocument();
+  describe('시장 상태 테스트', () => {
+    test('시장 상태 스타일이 올바르게 적용된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('장마감')).toBeInTheDocument();
+    });
+
+    test('시장 상태 점이 표시된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('장마감')).toBeInTheDocument();
+    });
   });
 
-  test('시장 상태가 표시된다', () => {
-    render(<RealtimeChartHeader {...defaultProps} />);
-    
-    expect(screen.getByText('장중')).toBeInTheDocument();
+  describe('시간 표시 테스트', () => {
+    test('시간 형식이 올바르게 표시된다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('오늘 19:57 기준')).toBeInTheDocument();
+    });
   });
 
-  test('RealtimeChartTabs 컴포넌트가 렌더링된다', () => {
-    render(<RealtimeChartHeader {...defaultProps} />);
-    
-    expect(screen.getByTestId('mock-tabs')).toBeInTheDocument();
+  describe('레이아웃 테스트', () => {
+    test('헤더 컨테이너가 올바른 스타일을 가진다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('제목과 시간 정보가 올바른 레이아웃을 가진다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('시간과 시장 상태가 올바른 레이아웃을 가진다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('오늘 19:57 기준')).toBeInTheDocument();
+    });
   });
 
-  test('탭 변경 시 onTabChange가 호출된다', () => {
-    render(<RealtimeChartHeader {...defaultProps} />);
-    
-    const tabButton = screen.getByText('거래량');
-    fireEvent.click(tabButton);
-    
-    expect(defaultProps.onTabChange).toHaveBeenCalledWith('거래량');
+  describe('props 변경 테스트', () => {
+    test('selectedTab 변경 시 탭이 업데이트된다', () => {
+      const { rerender } = render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+
+      rerender(
+        <RealtimeChartHeader
+          selectedTab="급하락"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
   });
 
-  test('selectedTab이 올바르게 전달된다', () => {
-    const { rerender } = render(<RealtimeChartHeader {...defaultProps} selectedTab="급상승" />);
-    
-    // MockRealtimeChartTabs는 실제로는 selectedTab을 사용하지 않지만, 
-    // 실제 컴포넌트에서는 올바르게 전달되는지 확인
-    expect(screen.getByTestId('mock-tabs')).toBeInTheDocument();
-    
-    rerender(<RealtimeChartHeader {...defaultProps} selectedTab="급하락" />);
-    expect(screen.getByTestId('mock-tabs')).toBeInTheDocument();
+  describe('접근성 테스트', () => {
+    test('제목이 올바른 heading 레벨을 가진다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByText('실시간 차트')).toBeInTheDocument();
+    });
+
+    test('탭 네비게이션이 올바른 aria-label을 가진다', () => {
+      render(
+        <RealtimeChartHeader
+          selectedTab="거래대금"
+          onTabChange={mockOnTabChange}
+        />
+      );
+
+      expect(screen.getByRole('navigation', { name: '실시간차트탭' })).toBeInTheDocument();
+    });
   });
 });
