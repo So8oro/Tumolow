@@ -2,7 +2,6 @@ export interface RealtimeChartResponse {
 	baseTime: number;
 	criteria: {
 		ranking: "amount" | "volume" | "gainers" | "losers";
-		stockCode_count: number;
 	},
 	count: number;
 	Out: StockDetail[];

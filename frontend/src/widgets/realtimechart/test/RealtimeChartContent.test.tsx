@@ -4,7 +4,7 @@ import RealtimeChartContent from '../ui/RealtimeChartContent';
 
 // useRealtimeChart 훅을 모킹 - Suspense 모드에서는 data가 항상 존재
 jest.mock('@/features/realtimechart/api/realtimechart', () => ({
-  useRealtimeChart: () => ({
+  useRealtimeChart: (sortBy: string) => ({
     data: {
       Out: [
         {

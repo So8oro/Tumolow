@@ -1,4 +1,4 @@
-const masterFile = [
+export const masterFile = [
   {
     stockCode: '005930',
     companyName: '삼성전자',
