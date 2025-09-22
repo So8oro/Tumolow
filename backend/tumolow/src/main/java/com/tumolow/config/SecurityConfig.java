@@ -48,7 +48,8 @@ public class SecurityConfig {
             "/ws/**",
             "/actuator/**",
             "/api/login/guest",
-            "/api/stocks/**"
+            "/api/stocks/**",
+            "/sse/**"
     };
 
     private static final long HSTS_MAX_AGE_IN_SECONDS = 31536000L;
