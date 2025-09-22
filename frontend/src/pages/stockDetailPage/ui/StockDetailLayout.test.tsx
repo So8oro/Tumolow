@@ -25,21 +25,12 @@ describe('StockDetailLayout', () => {
     const mainElement = container.firstChild as HTMLElement;
     expect(mainElement).toHaveClass(
       'flex',
-      'h-screen',
+      'h-[calc(100vh-64px)]',
       'flex-col',
       'bg-gray-50',
+      'pr-26',
+      'rounded-lg',
     );
-  });
-
-  it('올바른 인라인 스타일이 적용된다', () => {
-    const { container } = render(
-      <StockDetailLayout>
-        <div>Test Content</div>
-      </StockDetailLayout>,
-    );
-
-    const mainElement = container.firstChild as HTMLElement;
-    expect(mainElement).toHaveStyle({ height: 'calc(100vh - 64px)' });
   });
 
   it('커스텀 클래스명이 적용된다', () => {
@@ -100,9 +91,11 @@ describe('StockDetailLayout', () => {
     const mainElement = container.firstChild as HTMLElement;
     expect(mainElement).toHaveClass(
       'flex',
-      'h-screen',
+      'h-[calc(100vh-64px)]',
       'flex-col',
       'bg-gray-50',
+      'pr-26',
+      'rounded-lg',
     );
   });
 
