@@ -20,7 +20,7 @@ const mainLayoutRoutes: readonly Route[] = [
     element: <StockDetailPage />,
     label: '주식 상세 페이지',
   },
-  { path: '/my', element: <MyPage />, label: 'my-page' },
+  // { path: '/my', element: <MyPage />, label: 'my-page' }, // ProtectedRoutes로 이동
 ];
 
 const appRoutes: AppRoutes = Object.freeze({ mainLayout: mainLayoutRoutes });
