@@ -283,7 +283,7 @@ pipeline {
 
               echo "CI succeeded. Detected branch='${branch}', commit='${commit}', rawBranch='${rawBranch}'"
 
-              if (branch ==~ /(?i).*develop.*/ ) {
+              if (branch ==~ /(?i).*master.*/ ) {
                 try {
                   build job: 'tumolow-cd',
                         parameters: [

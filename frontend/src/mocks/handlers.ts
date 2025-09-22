@@ -8,6 +8,10 @@ import { meHandlers } from '@mocks/meHandlers';
 import { mypageHandlers } from '@/mocks/mypageHandlers';
 import { myinvestHandlers } from '@/mocks/myinvestHandlers';
 import { recentStockHandlers } from '@/mocks/recentStockHandlers';
+import { chatHandlers } from '@/mocks/chatHandlers';
+import { competitionHandlers } from '@/mocks/competitionHandlers';
+import { competitionDetailHandlers } from '@/mocks/competitionDetailHandlers';
+import { rankingHandlers } from '@/mocks/rankingHandlers';
 
 export const handlers = [
   ...userHandlers,
@@ -20,4 +24,8 @@ export const handlers = [
   ...mypageHandlers,
   ...myinvestHandlers,
   ...recentStockHandlers,
+  ...chatHandlers,
+  ...competitionHandlers,
+  ...competitionDetailHandlers,
+  ...rankingHandlers,
 ];

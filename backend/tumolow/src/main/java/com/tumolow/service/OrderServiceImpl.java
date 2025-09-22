@@ -47,8 +47,7 @@ public class OrderServiceImpl implements OrderService {
                 throw new IllegalArgumentException("Not enough cash");
             }
 
-            // TODO: 예수금 차감 -> 주문가능금액 개념!!!!!!
-            // cashBalanceService.deductCash(userId, orderTotalPrice);
+            cashBalanceService.updateCashBalance(userId, currentCash - orderTotalPrice);
         }
 
         User user = userService.findById(userId);
@@ -93,7 +92,7 @@ public class OrderServiceImpl implements OrderService {
             long oldOrderAmount = existingOrder.getOrderPrice() * existingOrder.getOrderQty();
             long newOrderAmount = newPrice * newQty;
             long currentCash = cashBalanceService.getCashBalance(userId);
-            
+
             // 현재 예수금 + 기존 주문 환불액이 새 주문 금액보다 적으면 실패
             if (currentCash + oldOrderAmount < newOrderAmount) {
                 throw new IllegalArgumentException("Not enough cash");
@@ -114,9 +113,8 @@ public class OrderServiceImpl implements OrderService {
             long oldOrderAmount = existingOrder.getOrderPrice() * existingOrder.getOrderQty();
             long newOrderAmount = newPrice * newQty;
 
-            // TODO: 예수금 환불 및 차감
-            // cashBalanceService.addCash(userId, oldOrderAmount);
-            // cashBalanceService.deductCash(userId, newOrderAmount);
+            cashBalanceService.updateCashBalance(userId,
+                    cashBalanceService.getCashBalance(userId) + oldOrderAmount - newOrderAmount);
 
             log.info("Cash balance adjusted for order update: old amount {}, new amount {}",
                     oldOrderAmount, newOrderAmount);
@@ -174,8 +172,8 @@ public class OrderServiceImpl implements OrderService {
             // 매수 주문인 경우 예수금 환불 (지정가만)
             if (existingOrder.getSide() == Side.BUY && existingOrder.getPriceType() == PriceType.LIMIT) {
                 long refundAmount = existingOrder.getOrderPrice() * existingOrder.getOrderQty();
-                // TODO: 예수금 환불
-                // cashBalanceService.addCash(userId, refundAmount);
+                cashBalanceService.updateCashBalance(userId,
+                        cashBalanceService.getCashBalance(userId) + refundAmount);
                 log.info("Should refund {} to user {} for cancelled order {}", refundAmount, userId, orderId);
             }
         }
