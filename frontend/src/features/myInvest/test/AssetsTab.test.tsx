@@ -52,9 +52,9 @@ jest.mock('@/entities/asset', () => ({
       {stockCode}: {price}원 ({qty}주)
     </div>
   ),
-  AccountInfo: ({ accountNumber, totalAssets, isLoading }: any) => (
+  AccountInfo: ({ totalAssets, isLoading }: any) => (
     <div data-testid="account-info" data-loading={isLoading}>
-      계좌: {accountNumber}, 총자산: {totalAssets}원
+      총자산: {totalAssets}원
     </div>
   )
 }));
@@ -180,7 +180,6 @@ describe('AssetsTab', () => {
       renderWithQueryClient(<AssetsTab />);
 
       expect(screen.getByTestId('account-info')).toBeInTheDocument();
-      expect(screen.getByText(/계좌:/)).toBeInTheDocument();
       expect(screen.getByText(/총자산:/)).toBeInTheDocument();
     });
 

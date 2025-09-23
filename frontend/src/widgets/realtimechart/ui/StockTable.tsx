@@ -78,7 +78,6 @@ export function StockTable({
                     stockName={getCompanyName(stock.stockCode) || stock.name || stock.stockCode}
                     isInterestStock={interestStockCodes.includes(stock.stockCode)}
                     onClick={() => onFavoriteClick?.(stock)}
-                    className="w-3.5 h-3.5"
                   />
                 </div>
                 {/* 순위 */}
