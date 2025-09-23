@@ -142,10 +142,10 @@ public class CandleDataService {
     }
 
     /**
-     * 매일 오전 8시에 하루 전의 DailyCandles을 호출해 저장합니다.
+     * 매일 오후 8시에 하루 전의 DailyCandles을 호출해 저장합니다.
      * 모든 주식 그룹과 종목에 대해 전일 일봉 데이터를 수집합니다.
      */
-    @Scheduled(cron = "0 0 8 * * ?") // 매일 오전 8시 실행
+    @Scheduled(cron = "0 0 20 * * ?", zone = "Asia/Seoul") // 매일 오후 8시 실행
     public void updateLatestDailyCandles() {
         log.info("Starting scheduled update of latest daily candles");
 
