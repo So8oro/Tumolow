@@ -7,13 +7,16 @@ import com.tumolow.dto.StockInfo;
 import com.tumolow.dto.external.DbRestMultiPriceResponse;
 import com.tumolow.infrastructure.DbRestClient;
 import com.tumolow.repository.StockInfoRepository;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class StockInfoService {
@@ -44,6 +47,17 @@ public class StockInfoService {
         return cachedStock;
     }
 
+    @PostConstruct
+    public void initStockInfoData() {
+        try {
+            log.info("Initializing stock info data at application startup");
+            List<DbRestMultiPriceResponse.MultiPriceItem> multiPriceItems = dbRestClient.getMultiPrice();
+            stockInfoRepository.upsertMultiplePriceItems(multiPriceItems);
+            log.info("Successfully initialized {} stock info items", multiPriceItems.size());
+        } catch (Exception e) {
+            log.error("Failed to initialize stock info data", e);
+        }
+    }
 
     public List<StockInfo> getMultipleStockInfos(List<String> stockCodes) {
         return stockInfoRepository.findByMultipleStockCodes(stockCodes);
