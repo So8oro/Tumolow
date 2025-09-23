@@ -74,9 +74,9 @@ export type SidebarStockData = {
   stockCode: string;
   stockName: string;
   stockPrice: number;
-  stockChange: number;
-  stockChangeRate: string;
-  isDown: boolean;
+  stockChange?: number;
+  stockChangeRate?: string;
+  isDown?: boolean;
 };
 
 export interface InterestStock {
