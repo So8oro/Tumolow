@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStockMetadata } from '@/entities/stock/model/hooks';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
+import { getLogo } from '@/shared/lib/logoLoader';
 
 interface StockMetadataProps {
   stockCode: string;
@@ -16,7 +17,7 @@ function StockMetadata({ stockCode }: StockMetadataProps) {
           <div className="flex items-center gap-2">
             <img
               className="h-12 w-12 rounded-md"
-              src={`/src/assets/companyLogos/${stockCode}.png`}
+              src={getLogo(stockCode)}
               alt={companyName}
               onError={e => {
                 (e.currentTarget as HTMLImageElement).src = '/companyMock.png';
