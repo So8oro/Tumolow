@@ -28,13 +28,10 @@ export const tradeExecutionHandlers = [
     async ({ params }) => {
       const { stockCode } = params as { stockCode: string };
 
-      console.log('MSW 체결 정보 SSE 핸들러 호출:', { stockCode });
-
       const stream = new ReadableStream({
         start(controller) {
           const sendData = () => {
             const tradeExecution = generateTradeExecution(stockCode);
-            console.log('MSW 체결 정보 SSE 데이터 전송:', tradeExecution);
 
             const sseData = `data: ${JSON.stringify(tradeExecution)}\n\n`;
             controller.enqueue(new TextEncoder().encode(sseData));

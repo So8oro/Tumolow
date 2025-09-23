@@ -249,17 +249,6 @@ const useStockChartData = (stockCode: string, interval: string) => {
     },
     [stockCode, interval, fetchAdditionalData],
   );
-
-  // 반환되는 데이터 로그
-  console.log('useStockChartData 반환:', {
-    interval,
-    stockCode,
-    dataLength: allLoadedData.current.length,
-    isLoading,
-    firstData: allLoadedData.current[0],
-    lastData: allLoadedData.current[allLoadedData.current.length - 1],
-  });
-
   return {
     data: allLoadedData.current,
     handleRangeChange,

@@ -116,8 +116,6 @@ export const stockHandlers = [
         });
       }
 
-      console.log('MSW Handler - Generated payload:', payload);
-
       return HttpResponse.json(payload);
     },
   ),
@@ -129,7 +127,6 @@ export const stockHandlers = [
       start(controller) {
         const sendData = () => {
           const payload = buildMockOrderBook(stockCode);
-          console.log('MSW Handler - OrderBook SSE:', payload);
 
           const sseData = `data: ${JSON.stringify(payload)}\n\n`;
           controller.enqueue(new TextEncoder().encode(sseData));

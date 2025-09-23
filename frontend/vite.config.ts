@@ -25,5 +25,8 @@ export default defineConfig(({ mode }) => {
       global: 'window',
       ...processEnv,
     },
+    esbuild: {
+      pure: ['console.log', 'console.info', 'console.debug', 'console.trace'],
+    },
   };
 });

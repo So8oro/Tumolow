@@ -7,7 +7,8 @@
  * @param price 가격
  * @returns 포맷팅된 가격 문자열
  */
-export const formatPrice = (price: number): string => {
+export const formatPrice = (price?: number | null): string => {
+  if (typeof price !== 'number' || Number.isNaN(price)) return '-';
   return price.toLocaleString();
 };
 
@@ -16,7 +17,8 @@ export const formatPrice = (price: number): string => {
  * @param quantity 수량
  * @returns 포맷팅된 수량 문자열
  */
-export const formatQuantity = (quantity: number): string => {
+export const formatQuantity = (quantity?: number | null): string => {
+  if (typeof quantity !== 'number' || Number.isNaN(quantity)) return '-';
   return quantity.toLocaleString();
 };
 
@@ -25,8 +27,10 @@ export const formatQuantity = (quantity: number): string => {
  * @param timestamp 밀리초 타임스탬프
  * @returns HH:MM 형식의 시간 문자열
  */
-export const formatTime = (timestamp: number): string => {
-  const date = new Date(timestamp);
+export const formatTime = (timestamp?: number | string | null): string => {
+  if (timestamp === null || timestamp === undefined) return '-';
+  const date = new Date(timestamp as any);
+  if (isNaN(date.getTime())) return '-';
   const hours = date.getHours().toString().padStart(2, '0');
   const minutes = date.getMinutes().toString().padStart(2, '0');
   return `${hours}:${minutes}`;

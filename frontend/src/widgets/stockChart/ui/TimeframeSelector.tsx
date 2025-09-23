@@ -5,7 +5,7 @@ export interface TimeframeOption {
   label: string;
 }
 
-export interface TimeframeSelectorProps {
+interface TimeframeSelectorProps {
   options: TimeframeOption[];
   selectedInterval: string;
   onIntervalChange: (interval: string) => void;
@@ -13,7 +13,7 @@ export interface TimeframeSelectorProps {
 }
 
 /**
- * 타임프레임 선택 컴포넌트 (뷰만 담당)
+ * 차트 타임프레임 선택기 컴포넌트
  */
 export const TimeframeSelector: React.FC<TimeframeSelectorProps> = ({
   options,
@@ -21,15 +21,20 @@ export const TimeframeSelector: React.FC<TimeframeSelectorProps> = ({
   onIntervalChange,
   className = '',
 }) => {
+  const handleIntervalClick = (key: string) => {
+    console.log('버튼 클릭:', { key, selectedInterval });
+    onIntervalChange(key);
+  };
+
   return (
     <div
-      className={`flex items-center gap-2 border-b border-gray-100 px-5 py-3 ${className}`}
+      className={`flex items-center gap-2 border-b border-gray-100 px-4 py-2 ${className}`}
     >
       {options.map(({ key, label }) => (
         <button
           key={key}
           type="button"
-          onClick={() => onIntervalChange(key)}
+          onClick={() => handleIntervalClick(key)}
           className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             selectedInterval === key
               ? 'bg-blue-500 text-white'
