@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import SidebarStock from '@/widgets/sidebar/ui/SidebarStock';
+import { MemoryRouter } from 'react-router-dom';
 
 // getLogo 함수 모킹
 jest.mock('@/shared/lib/logoLoader', () => ({
@@ -16,10 +17,16 @@ const mockStockData = {
 };
 
 describe('SidebarStock', () => {
-  beforeEach(() => {
-    render(<SidebarStock sidebarStockData={mockStockData} />);
-  });
+  const renderComponent = () => {
+    render(
+      <MemoryRouter>
+        <SidebarStock sidebarStockData={mockStockData} />
+      </MemoryRouter>,
+    );
+  };
+
   test('InterestStock 컴포넌트가 렌더링 된다.', () => {
+    renderComponent();
     expect(screen.getByLabelText(mockStockData.stockName)).toBeInTheDocument();
     expect(
       screen.getByLabelText(`${mockStockData.stockName} 가격`),
