@@ -1,6 +1,13 @@
 package com.tumolow.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.tumolow.entity.MinuteCandle;
+import com.tumolow.repository.timescale.MinuteCandleRepository;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,13 +18,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -119,7 +119,8 @@ public class MinuteCandleRepositoryTest {
         ZonedDateTime to = candle2.getTime().plusMinutes(1);
 
         // When
-        List<MinuteCandle> result = minuteCandleRepository.findByTimeRangeAndStockCodeWithLimit(from, to, TEST_STOCK_CODE, 1);
+        List<MinuteCandle> result = minuteCandleRepository.findByTimeRangeAndStockCodeWithLimit(from, to,
+                TEST_STOCK_CODE, 1);
 
         // Then
         assertThat(result).hasSize(1);
@@ -136,7 +137,8 @@ public class MinuteCandleRepositoryTest {
         Pageable pageable = PageRequest.of(0, 1);
 
         // When
-        List<MinuteCandle> result = minuteCandleRepository.findByTimeRangeAndStockCodeWithPaging(from, to, TEST_STOCK_CODE, pageable);
+        List<MinuteCandle> result = minuteCandleRepository.findByTimeRangeAndStockCodeWithPaging(from, to,
+                TEST_STOCK_CODE, pageable);
 
         // Then
         assertThat(result).hasSize(1);
