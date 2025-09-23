@@ -1,0 +1,147 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import TradeExecution from './TradeExecution';
+import { TradeExecution as TradeExecutionType } from '@/entities/tradeExecution/model/types';
+
+// Mock TradeExecutionTable 컴포넌트
+jest.mock('./TradeExecutionTable', () => {
+  return function MockTradeExecutionTable({
+    executions,
+    isLoading,
+    basePrice,
+  }: {
+    executions: TradeExecutionType[];
+    isLoading: boolean;
+    basePrice: number;
+  }) {
+    return (
+      <div data-testid="trade-execution-table">
+        <div data-testid="executions-count">{executions?.length || 0}</div>
+        <div data-testid="is-loading">{isLoading.toString()}</div>
+        <div data-testid="base-price">{basePrice}</div>
+      </div>
+    );
+  };
+});
+
+describe('TradeExecution', () => {
+  const mockExecutions: TradeExecutionType[] = [
+    {
+      execId: 1,
+      orderId: 1001,
+      stockCode: 'A005930',
+      execPrice: 81000,
+      execQty: 100,
+      execTotPrice: 8100000,
+      execTime: 1640995200000, // 2022-01-01 00:00:00
+    },
+    {
+      execId: 2,
+      orderId: 1002,
+      stockCode: 'A005930',
+      execPrice: 82000,
+      execQty: 200,
+      execTotPrice: 16400000,
+      execTime: 1640995260000, // 2022-01-01 00:01:00
+    },
+  ];
+
+  it('기본 렌더링이 올바르게 동작한다', () => {
+    render(<TradeExecution executions={mockExecutions} />);
+
+    expect(screen.getByText('실시간 체결 정보')).toBeInTheDocument();
+    expect(screen.getByTestId('trade-execution-table')).toBeInTheDocument();
+  });
+
+  it('체결 데이터가 올바르게 전달된다', () => {
+    render(<TradeExecution executions={mockExecutions} />);
+
+    expect(screen.getByTestId('executions-count')).toHaveTextContent('2');
+    expect(screen.getByTestId('is-loading')).toHaveTextContent('false');
+    expect(screen.getByTestId('base-price')).toHaveTextContent('80000');
+  });
+
+  it('로딩 상태가 올바르게 전달된다', () => {
+    render(<TradeExecution executions={mockExecutions} isLoading={true} />);
+
+    expect(screen.getByTestId('is-loading')).toHaveTextContent('true');
+  });
+
+  it('기본 가격이 올바르게 전달된다', () => {
+    const customBasePrice = 90000;
+    render(
+      <TradeExecution
+        executions={mockExecutions}
+        basePrice={customBasePrice}
+      />,
+    );
+
+    expect(screen.getByTestId('base-price')).toHaveTextContent(
+      customBasePrice.toString(),
+    );
+  });
+
+  it('커스텀 클래스명이 적용된다', () => {
+    const customClassName = 'custom-class';
+    const { container } = render(
+      <TradeExecution
+        executions={mockExecutions}
+        className={customClassName}
+      />,
+    );
+
+    expect(container.firstChild).toHaveClass(customClassName);
+  });
+
+  it('커스텀 최대 높이가 적용된다', () => {
+    const customMaxHeight = 'max-h-96';
+    const { container } = render(
+      <TradeExecution
+        executions={mockExecutions}
+        maxHeight={customMaxHeight}
+      />,
+    );
+
+    expect(container.firstChild).toHaveStyle({ maxHeight: customMaxHeight });
+  });
+
+  it('빈 체결 데이터 배열을 처리한다', () => {
+    render(<TradeExecution executions={[]} />);
+
+    expect(screen.getByTestId('executions-count')).toHaveTextContent('0');
+  });
+
+  it('undefined 체결 데이터를 처리한다', () => {
+    render(<TradeExecution executions={undefined as any} />);
+
+    expect(screen.getByTestId('executions-count')).toHaveTextContent('0');
+  });
+
+  it('헤더 텍스트가 올바르게 표시된다', () => {
+    render(<TradeExecution executions={mockExecutions} />);
+
+    const header = screen.getByText('실시간 체결 정보');
+    expect(header).toBeInTheDocument();
+    expect(header).toHaveClass('text-[15px]', 'font-semibold', 'text-gray-900');
+  });
+
+  it('컨테이너 스타일이 올바르게 적용된다', () => {
+    const { container } = render(
+      <TradeExecution executions={mockExecutions} />,
+    );
+    const mainContainer = container.firstChild as HTMLElement;
+
+    expect(mainContainer).toHaveClass(
+      'flex',
+      'h-full',
+      'flex-col',
+      'overflow-hidden',
+      'rounded-xl',
+      'border',
+      'border-gray-300',
+      'bg-white',
+      'shadow-sm',
+    );
+  });
+});

@@ -36,9 +36,8 @@ out/
 ### VS Code ###
 .vscode/
 
-### sercret key
-application-secret.yml
-application.yml
+### Secret configurations (local development only)
 application-test.yml
+application-local.yml
 
 /src/test/java/com/tumolow/performance/

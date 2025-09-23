@@ -65,6 +65,3 @@ application-secret.yml
 application-local.yml
 application.yml
 application-test.yml
-
-# Test files
-demo.m4a

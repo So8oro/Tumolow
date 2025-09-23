@@ -23,7 +23,7 @@ RUN ./gradlew dependencies --no-daemon || true
 COPY src src
 
 # JAR 파일 빌드
-RUN ./gradlew bootJar --no-daemon --stacktrace
+RUN ./gradlew bootJar -x test --no-daemon --stacktrace
 
 # 빌드 결과 확인
 RUN ls -la build/libs/

@@ -1,0 +1,95 @@
+import {
+  getMarketStatus,
+  getMarketStatusStyles,
+  formatCurrentTime,
+} from './marketUtils';
+
+describe('marketUtils', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('getMarketStatus', () => {
+    test('장중 시간에 장중을 반환한다', () => {
+      // 10:30은 장중 시간 (9:00-15:30)
+      const mockDate = new Date('2024-01-15T10:30:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketStatus()).toBe('장중');
+      
+      global.Date = originalDate;
+    });
+
+    test('장마감 시간에 장마감을 반환한다', () => {
+      // 16:00은 장마감 시간
+      const mockDate = new Date('2024-01-15T16:00:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketStatus()).toBe('장마감');
+      
+      global.Date = originalDate;
+    });
+
+    test('장 시작 시간에 장중을 반환한다', () => {
+      // 9:00은 장 시작 시간
+      const mockDate = new Date('2024-01-15T09:00:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketStatus()).toBe('장중');
+      
+      global.Date = originalDate;
+    });
+
+    test('장 마감 시간에 장마감을 반환한다', () => {
+      // 15:31은 장 마감 시간 (15:30까지 장중)
+      const mockDate = new Date('2024-01-15T15:31:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketStatus()).toBe('장마감');
+      
+      global.Date = originalDate;
+    });
+  });
+
+  describe('getMarketStatusStyles', () => {
+    test('장중 상태에 대해 올바른 스타일을 반환한다', () => {
+      const styles = getMarketStatusStyles('장중');
+      
+      expect(styles.container).toContain('bg-emerald-50');
+      expect(styles.container).toContain('text-emerald-700');
+      expect(styles.container).toContain('border-emerald-200');
+      expect(styles.dot).toContain('bg-emerald-500');
+    });
+
+    test('장마감 상태에 대해 올바른 스타일을 반환한다', () => {
+      const styles = getMarketStatusStyles('장마감');
+      
+      expect(styles.container).toContain('bg-gray-50');
+      expect(styles.container).toContain('text-gray-600');
+      expect(styles.container).toContain('border-gray-200');
+      expect(styles.dot).toContain('bg-gray-400');
+    });
+  });
+
+  describe('formatCurrentTime', () => {
+    test('현재 시간을 올바른 형식으로 포맷팅한다', () => {
+      const mockDate = new Date('2024-01-15T14:30:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      const formattedTime = formatCurrentTime();
+      expect(formattedTime).toMatch(/^\d{2}:\d{2}$/);
+      
+      global.Date = originalDate;
+    });
+  });
+});

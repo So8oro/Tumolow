@@ -1,0 +1,86 @@
+package com.tumolow.repository.timescale;
+
+import com.tumolow.entity.DailyCandleId;
+import com.tumolow.entity.WeeklyCandle;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface WeeklyCandleRepository extends JpaRepository<WeeklyCandle, DailyCandleId> {
+
+    /**
+     * TimescaleDB 최적화: time 컬럼을 첫 번째 조건으로 사용하여 파티션 프루닝 활용
+     */
+    @Query(value = """
+            SELECT * FROM weekly_candles
+            WHERE time >= :from AND time <= :to AND stock_code = :stockCode
+            ORDER BY time ASC
+            """, nativeQuery = true)
+    List<WeeklyCandle> findByTimeRangeAndStockCode(
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("stockCode") String stockCode);
+
+    /**
+     * TimescaleDB 최적화: 최신 데이터 조회 시 LIMIT을 활용하여 성능 향상
+     */
+    @Query(value = """
+            SELECT * FROM weekly_candles
+            WHERE stock_code = :stockCode
+            ORDER BY time DESC
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<WeeklyCandle> findTopNByStockCodeOrderByTimeDesc(
+            @Param("stockCode") String stockCode,
+            @Param("limit") int limit);
+
+    /**
+     * TimescaleDB 최적화: 시간 범위 + 개수 제한으로 대량 데이터 처리 최적화
+     */
+    @Query(value = """
+            SELECT * FROM weekly_candles
+            WHERE time >= :from AND time <= :to AND stock_code = :stockCode
+            ORDER BY time ASC
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<WeeklyCandle> findByTimeRangeAndStockCodeWithLimit(
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("stockCode") String stockCode,
+            @Param("limit") int limit);
+
+    /**
+     * TimescaleDB 최적화: 페이징 지원으로 대량 데이터 스트리밍 처리
+     */
+    @Query(value = """
+            SELECT * FROM weekly_candles
+            WHERE time >= :from AND time <= :to AND stock_code = :stockCode
+            ORDER BY time ASC
+            """,
+            countQuery = """
+                    SELECT COUNT(*) FROM weekly_candles
+                    WHERE time >= :from AND time <= :to AND stock_code = :stockCode
+                    """,
+            nativeQuery = true)
+    List<WeeklyCandle> findByTimeRangeAndStockCodeWithPaging(
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("stockCode") String stockCode,
+            Pageable pageable);
+
+    /**
+     * 여러 종목 동시 조회 (배치 처리)
+     */
+    @Query(value = """
+            SELECT * FROM weekly_candles
+            WHERE time >= :from AND time <= :to AND stock_code IN (:stockCodes)
+            ORDER BY time ASC, stock_code ASC
+            """, nativeQuery = true)
+    List<WeeklyCandle> findByTimeRangeAndStockCodes(
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("stockCodes") List<String> stockCodes);
+}

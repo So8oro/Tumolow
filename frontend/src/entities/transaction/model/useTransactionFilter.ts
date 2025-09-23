@@ -1,0 +1,80 @@
+/**
+ * 거래내역 필터링을 위한 커스텀 훅
+ */
+
+import { useState, useMemo, useCallback } from 'react';
+import { Transaction, FilterType } from './types';
+
+interface UseTransactionFilterOptions {
+  initialMonth?: string;
+  initialFilter?: FilterType;
+}
+
+interface UseTransactionFilterReturn {
+  filteredData: Transaction[];
+  activeFilter: FilterType;
+  selectedMonth: string;
+  setActiveFilter: (filter: FilterType) => void;
+  setSelectedMonth: (month: string) => void;
+  filterStats: {
+    all: number;
+    buy: number;
+    sell: number;
+  };
+}
+
+/**
+ * 타임스탬프에서 'YYYY년 M월' 형식의 문자열을 반환합니다.
+ */
+const getMonthFromTimestamp = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  return `${year}년 ${month}월`;
+};
+
+/**
+ * 거래내역 필터링을 위한 커스텀 훅
+ * @param transactions - 필터링할 거래내역 배열
+ * @param options - 초기 필터링 옵션
+ * @returns 필터링된 데이터, 필터 상태 및 설정 함수, 통계
+ */
+export const useTransactionFilter = (
+  transactions: Transaction[],
+  options?: UseTransactionFilterOptions
+): UseTransactionFilterReturn => {
+  const [activeFilter, setActiveFilter] = useState<FilterType>(options?.initialFilter || 'ALL');
+  const [selectedMonth, setSelectedMonth] = useState(options?.initialMonth || '');
+
+  const filteredData = useMemo(() => {
+    return transactions.filter((transaction) => {
+      // 1. 월별 필터링
+      const transactionMonth = getMonthFromTimestamp(transaction.orderTime);
+      if (selectedMonth && transactionMonth !== selectedMonth) {
+        return false;
+      }
+
+      // 2. 매수/매도 필터링
+      if (activeFilter === 'ALL') {
+        return true;
+      }
+      return transaction.side === activeFilter;
+    });
+  }, [transactions, activeFilter, selectedMonth]);
+
+  const filterStats = useMemo(() => {
+    const all = transactions.length;
+    const buy = transactions.filter(t => t.side === 'BUY').length;
+    const sell = transactions.filter(t => t.side === 'SELL').length;
+    return { all, buy, sell };
+  }, [transactions]);
+
+  return {
+    filteredData,
+    activeFilter,
+    selectedMonth,
+    setActiveFilter,
+    setSelectedMonth,
+    filterStats,
+  };
+};
