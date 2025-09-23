@@ -122,7 +122,7 @@ public class StockSSEServiceImpl implements StockSSEService {
 
         Optional<SseEmitter> byTopicAndEmitterId = emitterRepository.findByTopicAndEmitterId(topic, emitterId);
         if (byTopicAndEmitterId.isEmpty()) {
-            log.debug("topic이 없거나 emitterId가 없습니다.");
+            log.error("topic이 없거나 emitterId가 없습니다.");
             return;
         }
 
