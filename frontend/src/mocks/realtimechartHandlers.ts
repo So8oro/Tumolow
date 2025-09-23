@@ -32,7 +32,7 @@ export const realtimechartHandlers = [
 				
 				return {
 					stockCode: stock.stockCode,
-					name: stock.companyName,
+					// name 필드 제거 - API에서 제공하지 않음
 					price: price,
 					high: price + Math.floor(Math.abs(totalVariation) * 1000),
 					low: Math.max(1000, price - Math.floor(Math.abs(totalVariation) * 1000)),

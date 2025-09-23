@@ -117,7 +117,7 @@ export const mypageHandlers = [
   }),
 
   // 보유종목 조회 (동적 가격) - 사용자별 데이터
-  http.get(`${BASE_URL}/api/my/holdings/`, ({ request }) => {
+  http.get(`${BASE_URL}/api/my/holdings`, ({ request }) => {
     const userId = getUserIdFromRequest(request);
     const dynamicHoldings = generateDynamicHoldings(userId);
     

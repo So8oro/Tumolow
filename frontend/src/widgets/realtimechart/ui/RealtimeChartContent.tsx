@@ -21,7 +21,7 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
     handleStockClick,
     handleFavoriteClick,
     handlePageChange,
-  } = useRealtimeChartLogic({ stocks });
+  } = useRealtimeChartLogic({ stocks, selectedTab });
 
   return (
     <article aria-label="실시간차트콘텐츠" className="w-full h-full flex flex-col">
@@ -30,6 +30,8 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
         <StockTable
           stocks={currentItems}
           selectedTab={selectedTab}
+          currentPage={currentPage}
+          itemsPerPage={10}
           onStockClick={handleStockClick}
           onFavoriteClick={handleFavoriteClick}
         />

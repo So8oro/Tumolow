@@ -38,7 +38,6 @@ const mainLayoutRoutes: readonly Route[] = [
     element: <RankingPage />,
     label: '현재 랭킹 페이지',
   },
-  { path: '/my', element: <MyPage />, label: 'my-page' },
 ];
 
 const appRoutes: AppRoutes = Object.freeze({ mainLayout: mainLayoutRoutes });

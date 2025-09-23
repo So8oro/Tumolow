@@ -14,7 +14,6 @@ jest.mock('react-router-dom', () => ({
 const mockStocks: StockDetail[] = [
   {
     stockCode: '005930',
-    name: '삼성전자',
     price: 80400,
     high: 81000,
     low: 79800,
@@ -27,7 +26,6 @@ const mockStocks: StockDetail[] = [
   },
   {
     stockCode: '000660',
-    name: 'SK하이닉스',
     price: 123000,
     high: 125000,
     low: 120000,
@@ -50,7 +48,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('초기 상태가 올바르게 설정된다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -61,7 +59,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('페이지네이션이 올바르게 작동한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, itemsPerPage: 1 }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금', itemsPerPage: 1 }),
       { wrapper }
     );
 
@@ -78,7 +76,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('handleStockClick이 올바르게 navigate를 호출한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -92,7 +90,7 @@ describe('useRealtimeChartLogic', () => {
   test('handleFavoriteClick이 올바르게 작동한다', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -100,14 +98,15 @@ describe('useRealtimeChartLogic', () => {
       result.current.handleFavoriteClick(mockStocks[0]);
     });
 
-    expect(consoleSpy).toHaveBeenCalledWith('즐겨찾기 추가:', '삼성전자');
+    // name이 없으므로 undefined가 전달됨
+    expect(consoleSpy).toHaveBeenCalledWith('즐겨찾기 추가:', undefined);
     
     consoleSpy.mockRestore();
   });
 
   test('handlePageChange가 올바르게 페이지를 변경한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, itemsPerPage: 1 }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금', itemsPerPage: 1 }),
       { wrapper }
     );
 
@@ -122,7 +121,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('빈 배열에 대해 올바르게 작동한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: [] }),
+      () => useRealtimeChartLogic({ stocks: [], selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -133,7 +132,7 @@ describe('useRealtimeChartLogic', () => {
 
   test('itemsPerPage가 기본값으로 설정된다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks }),
+      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
@@ -143,18 +142,18 @@ describe('useRealtimeChartLogic', () => {
   test('많은 데이터에 대해 페이지네이션이 올바르게 작동한다', () => {
     const manyStocks = Array.from({ length: 25 }, (_, i) => ({
       ...mockStocks[0],
-      stockCode: `00${i.toString().padStart(4, '0')}`,
-      name: `주식${i + 1}`,
+      stockCode: `${i.toString().padStart(6, '0')}`,
+      // name 필드 제거 - API에서 제공하지 않음
     }));
 
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: manyStocks, itemsPerPage: 10 }),
+      () => useRealtimeChartLogic({ stocks: manyStocks, selectedTab: '거래대금', itemsPerPage: 10 }),
       { wrapper }
     );
 
     expect(result.current.totalPages).toBe(3);
     expect(result.current.currentItems).toHaveLength(10);
-    expect(result.current.currentItems[0].name).toBe('주식1');
+    expect(result.current.currentItems[0].stockCode).toBe('000000');
 
     act(() => {
       result.current.handlePageChange(2);
@@ -162,7 +161,7 @@ describe('useRealtimeChartLogic', () => {
 
     expect(result.current.currentPage).toBe(2);
     expect(result.current.currentItems).toHaveLength(10);
-    expect(result.current.currentItems[0].name).toBe('주식11');
+    expect(result.current.currentItems[0].stockCode).toBe('000010');
 
     act(() => {
       result.current.handlePageChange(3);
@@ -170,6 +169,29 @@ describe('useRealtimeChartLogic', () => {
 
     expect(result.current.currentPage).toBe(3);
     expect(result.current.currentItems).toHaveLength(5);
-    expect(result.current.currentItems[0].name).toBe('주식21');
+    expect(result.current.currentItems[0].stockCode).toBe('000020');
+  });
+
+  test('탭이 변경되면 페이지가 1로 리셋된다', () => {
+    const { result, rerender } = renderHook(
+      ({ selectedTab }) => useRealtimeChartLogic({ stocks: mockStocks, selectedTab }),
+      { 
+        wrapper,
+        initialProps: { selectedTab: '거래대금' }
+      }
+    );
+
+    // 초기 상태 확인
+    expect(result.current.currentPage).toBe(1);
+
+    // 페이지를 2로 변경
+    act(() => {
+      result.current.handlePageChange(2);
+    });
+    expect(result.current.currentPage).toBe(2);
+
+    // 탭을 변경하면 페이지가 1로 리셋되어야 함
+    rerender({ selectedTab: '거래량' });
+    expect(result.current.currentPage).toBe(1);
   });
 });

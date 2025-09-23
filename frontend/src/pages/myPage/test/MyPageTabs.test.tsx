@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MyPageTabNavigation, MyPageTabContent } from '../ui/MyPageTabs';
 import { AssetsTab, TransactionsTab } from '@/features/myInvest';
+import { QUERY_KEYS } from '@/features/myInvest/lib/constants';
 
 // 컴포넌트들을 모킹
 jest.mock('@/features/myInvest', () => ({
@@ -129,7 +130,7 @@ describe('MyPageTabs', () => {
 
       await waitFor(() => {
         expect(invalidateQueriesSpy).toHaveBeenCalledWith({ 
-          queryKey: ['holdings'] 
+          queryKey: QUERY_KEYS.HOLDINGS 
         });
       });
     });

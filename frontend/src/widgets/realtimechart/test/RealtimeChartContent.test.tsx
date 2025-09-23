@@ -9,7 +9,7 @@ jest.mock('@/features/realtimechart/api/realtimechart', () => ({
       Out: [
         {
           stockCode: '005930',
-          name: '삼성전자',
+          // name 필드 제거 - API에서 제공하지 않음
           price: 71000,
           high: 72000,
           low: 70000,
