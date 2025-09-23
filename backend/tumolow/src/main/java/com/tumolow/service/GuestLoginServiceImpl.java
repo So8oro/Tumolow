@@ -7,6 +7,7 @@ import com.tumolow.jwt.Token;
 import com.tumolow.jwt.TokenProvider;
 import com.tumolow.repository.RefreshTokenRepository;
 import com.tumolow.repository.UserRepository;
+import com.tumolow.service.cashbalance.CashBalanceService;
 import com.tumolow.util.NicknameGenerator;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -34,6 +35,7 @@ public class GuestLoginServiceImpl implements GuestLoginService {
     private final UserRepository userRepository;
     private final TokenProvider tokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final CashBalanceService cashBalanceService;
 
     @Override
     public LoginResponse createGuestUserAndLogin() {
@@ -70,6 +72,7 @@ public class GuestLoginServiceImpl implements GuestLoginService {
                 .build();
 
         User savedUser = userRepository.save(guestUser);
+        cashBalanceService.updateCashBalance(savedUser.getUserId(), 10_000_000L);
         log.info("게스트 사용자 생성됨: sub={}, nickname={}", savedUser.getSub(), savedUser.getNickname());
         return savedUser;
     }
