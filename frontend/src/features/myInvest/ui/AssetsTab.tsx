@@ -22,8 +22,12 @@ import {
 function AssetsContent() {
   const { cashBalance, holdings } = useAssetsData();
 
-  const stockTotals = calculateStockTotals(holdings?.Out || []);
-  const totalAssets = calculateTotalAssets(cashBalance?.cashBalance || 0, stockTotals);
+  // 데이터가 없을 때 기본값 설정
+  const cashBalanceValue = cashBalance?.cashBalance ?? 0;
+  const holdingsList = holdings?.Out ?? [];
+  
+  const stockTotals = calculateStockTotals(holdingsList);
+  const totalAssets = calculateTotalAssets(cashBalanceValue, stockTotals);
 
   return (
     <div className="w-full" aria-label="자산 탭 콘텐츠">
@@ -44,7 +48,7 @@ function AssetsContent() {
           />
           <AssetCard 
             title="예수금" 
-            value={formatCurrencyWithUnit(cashBalance?.cashBalance || 0)} 
+            value={formatCurrencyWithUnit(cashBalanceValue)} 
             icon={<span className="text-white text-xs font-bold">{ASSET_ICONS.CASH}</span>} 
             iconBgColor={ASSET_COLORS.CASH} 
           />
@@ -52,9 +56,9 @@ function AssetsContent() {
       </SectionCard>
       
       <SectionCard title="보유 종목">
-        {holdings?.Out && holdings.Out.length > 0 ? (
+        {holdingsList.length > 0 ? (
           <InfiniteScrollList
-            items={holdings.Out}
+            items={holdingsList}
             itemsPerPage={PAGINATION.ASSETS_ITEMS_PER_PAGE}
             className="space-y-3"
             renderItem={(stock, index) => (

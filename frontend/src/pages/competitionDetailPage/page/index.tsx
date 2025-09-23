@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import {
   useCompetitionDetail,
   getCompetitionStatus,
@@ -48,7 +48,9 @@ function CompetitionDetailPageContent() {
 
   // 진행중인 대회 - 랭킹 페이지로 리다이렉트
   if (status === 'in_progress') {
-    navigate('/ranking');
+    useEffect(() => {
+      navigate('/ranking');
+    }, [navigate]);
     return null;
   }
 

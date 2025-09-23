@@ -1,6 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import SidebarStock from '@/widgets/sidebar/ui/SidebarStock';
 
+// getLogo 함수 모킹
+jest.mock('@/shared/lib/logoLoader', () => ({
+  getLogo: jest.fn((stockCode: string) => `/mock/${stockCode}.png`),
+}));
+
 const mockStockData = {
   stockCode: '123',
   stockName: 'test',

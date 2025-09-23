@@ -53,19 +53,25 @@ function SidebarStock({
           >
             {formattedPrice}원
           </span>
-          <div
-            className={clsx(
-              'flex items-center justify-end font-mono text-xs tabular-nums md:text-sm',
-              isDown ? 'text-blue-600' : 'text-red-500',
-            )}
-          >
-            <Sign type={isDown ? 'minus' : 'plus'} />
-            <span className="mr-1 text-nowrap" aria-label={`${stockName} 변동`}>
-              {stockChange}원
-            </span>
-            (<Sign type={isDown ? 'minus' : 'plus'} />
-            <span aria-label={`${stockName} 변동률`}>{stockChangeRate}%</span>)
-          </div>
+          {stockChange !== undefined && stockChangeRate !== undefined && (
+            <div
+              className={clsx(
+                'flex items-center justify-end font-mono text-xs tabular-nums md:text-sm',
+                isDown ? 'text-blue-600' : 'text-red-500',
+              )}
+            >
+              <Sign type={isDown ? 'minus' : 'plus'} />
+              <span
+                className="mr-1 text-nowrap"
+                aria-label={`${stockName} 변동`}
+              >
+                {stockChange}원
+              </span>
+              (<Sign type={isDown ? 'minus' : 'plus'} />
+              <span aria-label={`${stockName} 변동률`}>{stockChangeRate}%</span>
+              )
+            </div>
+          )}
         </div>
       </div>
     </div>

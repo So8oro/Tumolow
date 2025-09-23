@@ -76,27 +76,12 @@ export const useStockChart = ({
     }
   }, [currentInterval]);
 
-  // 디버깅: 현재 interval과 데이터 상태 로그
-  console.log('차트 데이터 상태:', {
-    currentInterval,
-    chartDataLength: chartData.length,
-    stockCode,
-    chartDataFirst: chartData[0],
-    chartDataLast: chartData[chartData.length - 1],
-  });
-
   // 목업 데이터 생성 (실제 데이터가 없을 때 사용)
   const mockData = useMemo(() => {
     const mockResult = buildMockCandles({
       stockCode,
       interval: currentInterval as any,
       count: 100,
-    });
-    console.log('목업 데이터 생성:', {
-      currentInterval,
-      mockDataLength: mockResult.Out.length,
-      firstCandle: mockResult.Out[0],
-      lastCandle: mockResult.Out[mockResult.Out.length - 1],
     });
     return mockResult.Out;
   }, [stockCode, currentInterval]);
@@ -110,39 +95,15 @@ export const useStockChart = ({
     actualTimeDiff = finalChartData[1].baseTime - finalChartData[0].baseTime;
   }
 
-  console.log('최종 차트 데이터:', {
-    currentInterval,
-    usingRealData: chartData.length > 0,
-    finalDataLength: finalChartData.length,
-    actualTimeDiff,
-    expectedInterval: currentInterval,
-    firstData: finalChartData[0],
-    lastData: finalChartData[finalChartData.length - 1],
-  });
-
   // 과거 데이터 로딩 함수
   const loadMoreHistoricalData = useCallback(
     async (fromTime: number, toTime: number) => {
       if (isLoadingMore.current) return;
-
       // 디바운싱: 500ms 내에 연속 요청 방지
       const now = Date.now();
       const timeSinceLastRequest = now - lastRequestTime.current;
       if (timeSinceLastRequest < 500) {
         console.log('과거 데이터 요청 디바운싱:', { timeSinceLastRequest });
-        return;
-      }
-
-      // 최대 일주일 전까지만 요청 제한
-      const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000; // 7일 전
-      if (fromTime < oneWeekAgo) {
-        console.log(
-          '과거 데이터 요청 제한: 일주일 이전 데이터는 요청할 수 없습니다.',
-          {
-            fromTime: new Date(fromTime),
-            oneWeekAgo: new Date(oneWeekAgo),
-          },
-        );
         return;
       }
 
@@ -236,16 +197,6 @@ export const useStockChart = ({
           afterSetExtremes: function (e: any) {
             if (!isLoadingMore.current) {
               const { min, max, dataMin, dataMax, trigger } = e;
-
-              console.log('차트 범위 변경:', {
-                min: new Date(min),
-                max: new Date(max),
-                dataMin: new Date(dataMin),
-                dataMax: new Date(dataMax),
-                trigger,
-                range: Math.round((max - min) / (60 * 1000)) + '분',
-              });
-
               // 패닝/드래그/마우스휠로 왼쪽으로 이동했을 때 과거 데이터 로딩
               if (
                 (trigger === 'pan' ||

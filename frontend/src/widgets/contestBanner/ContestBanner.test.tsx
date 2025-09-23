@@ -30,8 +30,7 @@ describe('ContestBanner', () => {
   });
 
 
-  it('배너 클릭 시 콘솔 로그가 출력되어야 한다', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  it('배너 클릭 시 대회 페이지로 이동해야 한다', async () => {
     const user = userEvent.setup();
     
     render(<ContestBanner />, { wrapper: createWrapper() });
@@ -39,9 +38,7 @@ describe('ContestBanner', () => {
     const bannerImage = screen.getByAltText('모의투자대회 배너');
     await user.click(bannerImage);
     
-    expect(consoleSpy).toHaveBeenCalledWith('모의투자대회 배너 클릭');
-    
-    consoleSpy.mockRestore();
+    expect(mockNavigate).toHaveBeenCalledWith('/competition');
   });
 
 });

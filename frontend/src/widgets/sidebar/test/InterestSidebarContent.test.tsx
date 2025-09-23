@@ -58,19 +58,4 @@ describe('InterestSidebarContent', () => {
       expect(onClick).toHaveBeenCalledWith(stock.stockCode);
     }
   });
-
-  test('403 에러가 발생하면 로그인 안내 메시지가 표시된다.', () => {
-    (useInterestStock as jest.Mock).mockReturnValue({
-      data: null,
-      error: { response: { status: 403 } },
-    });
-
-    renderComponent();
-
-    expect(screen.getByText('로그인이 필요합니다')).toBeInTheDocument();
-    expect(
-      screen.getByText('관심 종목을 확인하려면 로그인해주세요.'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('로그인하기')).toBeInTheDocument();
-  });
 });

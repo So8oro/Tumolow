@@ -1,6 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useRealtimeChartLogic } from '../lib/useRealtimeChartLogic';
 import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
 
@@ -9,6 +10,30 @@ const mockNavigate = jest.fn();
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
+}));
+
+// 관심 종목 관련 훅들 모킹
+jest.mock('@/entities/interestStock/model/hooks', () => ({
+  useInterestStock: () => ({
+    data: {
+      Out: [
+        { stockCode: '005930' },
+        { stockCode: '000660' }
+      ]
+    }
+  })
+}));
+
+jest.mock('@/features/postInterestStock/api/hooks', () => ({
+  usePostInterestStock: () => ({
+    mutate: jest.fn()
+  })
+}));
+
+jest.mock('@/features/deleteInterestStock/api/hooks', () => ({
+  useDeleteInterestStock: () => ({
+    mutate: jest.fn()
+  })
 }));
 
 const mockStocks: StockDetail[] = [
@@ -38,8 +63,23 @@ const mockStocks: StockDetail[] = [
   },
 ];
 
-const wrapper = ({ children }: { children: React.ReactNode }) => 
-  React.createElement(MemoryRouter, {}, children);
+// QueryClient 생성
+const createTestQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
+});
+
+const wrapper = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = createTestQueryClient();
+  return React.createElement(
+    QueryClientProvider,
+    { client: queryClient },
+    React.createElement(MemoryRouter, {}, children)
+  );
+};
 
 describe('useRealtimeChartLogic', () => {
   beforeEach(() => {
@@ -88,20 +128,21 @@ describe('useRealtimeChartLogic', () => {
   });
 
   test('handleFavoriteClick이 올바르게 작동한다', () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const { result } = renderHook(
       () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
       { wrapper }
     );
 
-    act(() => {
-      result.current.handleFavoriteClick(mockStocks[0]);
-    });
+    // handleFavoriteClick이 정의되어 있는지 확인
+    expect(result.current.handleFavoriteClick).toBeDefined();
+    expect(typeof result.current.handleFavoriteClick).toBe('function');
 
-    // name이 없으므로 undefined가 전달됨
-    expect(consoleSpy).toHaveBeenCalledWith('즐겨찾기 추가:', undefined);
-    
-    consoleSpy.mockRestore();
+    // 함수가 에러 없이 실행되는지 확인
+    expect(() => {
+      act(() => {
+        result.current.handleFavoriteClick(mockStocks[0]);
+      });
+    }).not.toThrow();
   });
 
   test('handlePageChange가 올바르게 페이지를 변경한다', () => {

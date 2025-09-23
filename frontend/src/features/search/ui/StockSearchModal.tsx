@@ -11,7 +11,7 @@ import RecommendedSection from './RecommendedSection';
 import KeyboardShortcuts from './KeyboardShortcuts';
 
 function StockSearchModal({ isOpen, onClose }: SearchModalProps) {
-  const { searchQuery, setSearchQuery, searchResults, recommendedStocks, clearSearch } = useStockSearch();
+  const { searchQuery, setSearchQuery, searchResults, recommendedStocks, clearSearch } = useStockSearch(isOpen);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();

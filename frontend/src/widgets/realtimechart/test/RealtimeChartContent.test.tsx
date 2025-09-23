@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import RealtimeChartContent from '../ui/RealtimeChartContent';
 
 // useRealtimeChart 훅을 모킹 - Suspense 모드에서는 data가 항상 존재
@@ -25,22 +26,34 @@ jest.mock('@/features/realtimechart/api/realtimechart', () => ({
   })
 }));
 
+// QueryClient 생성
+const createTestQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
+});
+
+const renderWithProviders = (component: React.ReactElement) => {
+  const queryClient = createTestQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        {component}
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+};
+
 describe('RealtimeChartContent', () => {
   test('RealtimeChartContent가 렌더링 된다.', () => {
-    render(
-      <MemoryRouter>
-        <RealtimeChartContent selectedTab="거래대금" />
-      </MemoryRouter>
-    );
+    renderWithProviders(<RealtimeChartContent selectedTab="거래대금" />);
     expect(screen.getByLabelText('실시간차트콘텐츠')).toBeInTheDocument();
   });
 
   test('RealtimeChartContent에 주식 데이터가 렌더링 된다.', () => {
-    render(
-      <MemoryRouter>
-        <RealtimeChartContent selectedTab="거래대금" />
-      </MemoryRouter>
-    );
+    renderWithProviders(<RealtimeChartContent selectedTab="거래대금" />);
     expect(screen.getByLabelText('주식 데이터')).toBeInTheDocument();
   });
 

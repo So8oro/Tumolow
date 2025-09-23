@@ -21,7 +21,7 @@ public class StockSSEController {
             @LoginUser Long userId,
             @PathVariable String stockCode
     ) {
-        return stockSSEService.subscribe(userId, stockCode, StockDataType.EXECUTIONS);
+        return stockSSEService.subscribeStockInfo(userId, stockCode, StockDataType.EXECUTIONS);
     }
 
     @GetMapping(value = "/{stockCode}/quotes", produces = "text/event-stream")
@@ -29,7 +29,14 @@ public class StockSSEController {
             @LoginUser Long userId,
             @PathVariable String stockCode
     ) {
-        return stockSSEService.subscribe(userId, stockCode, StockDataType.QUOTES);
+        return stockSSEService.subscribeStockInfo(userId, stockCode, StockDataType.QUOTES);
+    }
+
+    @GetMapping(value = "/user/trades", produces = "text/event-stream")
+    public SseEmitter subscribeTrade(
+            @LoginUser Long userId
+    ) {
+        return stockSSEService.subscribeTrade(userId);
     }
 
 }

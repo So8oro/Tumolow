@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event';
 import StockItem from '../ui/StockItem';
 import type { StockSearchResult } from '../model/types';
 
+// getLogo 함수 모킹
+jest.mock('@/shared/lib/logoLoader', () => ({
+  getLogo: jest.fn((stockCode: string) => `/mock/${stockCode}.png`),
+}));
+
 const mockStock: StockSearchResult = {
   stockCode: '005930',
   companyName: '삼성전자',

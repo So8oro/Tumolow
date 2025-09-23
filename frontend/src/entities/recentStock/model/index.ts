@@ -13,7 +13,14 @@ export const removeRecentStock = (stockCode: string) => {
   if (stored) {
     const list = JSON.parse(stored);
     const newList = list.filter((code: string) => stockCode !== code);
-    Cookie.set(RECENT_STOCK_LIST_KEY, JSON.stringify(newList));
+
+    if (newList.length === 0) {
+      Cookie.remove(RECENT_STOCK_LIST_KEY);
+    } else {
+      Cookie.set(RECENT_STOCK_LIST_KEY, JSON.stringify(newList), {
+        expires: 7,
+      });
+    }
     return newList;
   }
   return [];
