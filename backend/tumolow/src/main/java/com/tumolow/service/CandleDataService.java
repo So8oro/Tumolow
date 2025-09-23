@@ -94,6 +94,28 @@ public class CandleDataService {
         log.info("Completed candle data initialization");
     }
 
+    @Transactional
+    public void initializeMinuteCandleData() {
+        log.info("Starting minute candle data initialization for all groups and symbols");
+
+        for (int groupId = 0; groupId < StockSymbols.ALL_GROUPS.size(); groupId++) {
+            List<String> symbols = StockSymbols.ALL_GROUPS.get(groupId);
+            log.info("Minute candle: Processing group {} with {} symbols", groupId, symbols.size());
+
+            for (String stockCode : symbols) {
+                try {
+                    log.info("Minute candle: Processing stock code: {} in group: {}", stockCode, groupId);
+                    initializeMinuteCandleDataForStock(groupId, stockCode);
+                } catch (Exception e) {
+                    log.error("Minute candle: Error processing stock code {} in group {}: {}", stockCode, groupId,
+                            e.getMessage(), e);
+                }
+            }
+        }
+
+        log.info("Completed minute candle data initialization");
+    }
+
     /**
      * 특정 종목에 대한 캔들 데이터를 초기화합니다. 1주일치 분봉 데이터와 1년치 일봉, 주봉, 월봉 데이터를 수집합니다.
      *
@@ -109,10 +131,20 @@ public class CandleDataService {
         String oneWeekAgoStr = oneWeekAgo.format(DATE_FORMATTER);
         String oneYearAgoStr = oneYearAgo.format(DATE_FORMATTER);
 
-        saveMinuteCandles(groupId, stockCode, oneWeekAgoStr);
+        saveMinuteCandles(groupId, stockCode, oneWeekAgoStr, todayStr);
         saveDailyCandles(groupId, stockCode, oneYearAgoStr, todayStr);
         saveWeeklyCandles(groupId, stockCode, oneYearAgoStr, todayStr);
         saveMonthlyCandles(groupId, stockCode, oneYearAgoStr, todayStr);
+    }
+
+    private void initializeMinuteCandleDataForStock(int groupId, String stockCode) {
+        LocalDate now = LocalDate.now();
+        LocalDate oneWeekAgo = now.minusWeeks(1);
+
+        String oneWeekAgoStr = oneWeekAgo.format(DATE_FORMATTER);
+        String todayStr = now.format(DATE_FORMATTER);
+
+        saveMinuteCandles(groupId, stockCode, oneWeekAgoStr, todayStr);
     }
 
     /**
@@ -184,11 +216,12 @@ public class CandleDataService {
      * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
      * @param startDate 데이터 조회 시작일 (yyyyMMdd 형식)
+     * @param endDate   데이터 조회 종료일 (yyyyMMdd 형식)
      */
-    private void saveMinuteCandles(int groupId, String stockCode, String startDate) {
+    private void saveMinuteCandles(int groupId, String stockCode, String startDate, String endDate) {
         try {
             List<DbRestMinuteCandleResponse.MinuteCandleItem> minuteData =
-                    dbRestClient.getMinuteCandleData(groupId, stockCode, startDate);
+                    dbRestClient.getMinuteCandleDataRange(groupId, stockCode, startDate, endDate);
 
             List<MinuteCandle> candles = new ArrayList<>();
             for (DbRestMinuteCandleResponse.MinuteCandleItem item : minuteData) {
@@ -199,8 +232,17 @@ public class CandleDataService {
             }
 
             if (!candles.isEmpty()) {
-                minuteCandleRepository.saveAll(candles);
-                log.info("Saved {} minute candles for stock: {}", candles.size(), stockCode);
+                //minuteCandleRepository.saveAll(candles);
+                int saveCnt = 0;
+                for (MinuteCandle candle : candles) {
+                    try {
+                        minuteCandleRepository.save(candle);
+                        ++saveCnt;
+                    } catch (Exception e) {
+                        log.warn("Failed to save candle: {}", e.getMessage());
+                    }
+                }
+                log.info("Saved {} minute candles for stock: {}", saveCnt, stockCode);
             }
         } catch (Exception e) {
             log.error("Error saving minute candles for stock {}: {}", stockCode, e.getMessage(), e);
