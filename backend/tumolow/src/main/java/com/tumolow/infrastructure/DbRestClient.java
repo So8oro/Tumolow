@@ -8,6 +8,8 @@ import com.tumolow.dto.external.DbRestMonthlyCandleResponse;
 import com.tumolow.dto.external.DbRestMultiPriceResponse;
 import com.tumolow.dto.external.DbRestMultiPriceResponse.MultiPriceItem;
 import com.tumolow.dto.external.DbRestWeeklyCandleResponse;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -90,6 +92,22 @@ public class DbRestClient {
         lastRequestTimeByGroup.put(groupId, System.currentTimeMillis());
     }
 
+    public List<DbRestMinuteCandleResponse.MinuteCandleItem> getMinuteCandleDataRange(int groupId, String stockCode,
+                                                                                      String startDate, String endDate) {
+        List<DbRestMinuteCandleResponse.MinuteCandleItem> allData = new ArrayList<>();
+        LocalDate start = LocalDate.parse(startDate, DateTimeFormatter.ofPattern("yyyyMMdd"));
+        LocalDate end = LocalDate.parse(endDate, DateTimeFormatter.ofPattern("yyyyMMdd"));
+
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            String dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+            List<DbRestMinuteCandleResponse.MinuteCandleItem> dayData =
+                getMinuteCandleData(groupId, stockCode, dateStr);
+            allData.addAll(dayData);
+        }
+
+        return allData;
+    }
+
     public List<DbRestMinuteCandleResponse.MinuteCandleItem> getMinuteCandleData(int groupId, String stockCode,
                                                                                  String startDate) {
         waitForRateLimit(groupId);
@@ -100,7 +118,7 @@ public class DbRestClient {
         in.put("InputDate1", startDate);
         in.put("InputDivXtick", "60");
         in.put("InputOrgAdjPrc", "1");
-        in.put("dataCnt", "2000");
+        in.put("dataCnt", "420");
 
         Map<String, Object> body = Map.of("In", in);
 
