@@ -68,10 +68,6 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
       <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-2">
         {[
           { key: '1min', label: '1분' },
-          { key: '5min', label: '5분' },
-          { key: '15min', label: '15분' },
-          { key: '30min', label: '30분' },
-          { key: '60min', label: '60분' },
           { key: 'day', label: '1일' },
           { key: 'week', label: '1주' },
           { key: 'month', label: '1달' },

@@ -21,7 +21,7 @@ import {
   CandleData,
   getIntervalMs,
 } from '../lib/chartUtils';
-import { useTradeExecution } from '@/widgets/tradeExecution/api/useTradeExecution';
+import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
 
 interface RealtimeStockChartProps {
   stockCode: string;
