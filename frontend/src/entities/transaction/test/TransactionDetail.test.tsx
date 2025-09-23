@@ -5,13 +5,16 @@ import type { Transaction } from '../model/types';
 
 // 마스터파일 기반 테스트 거래내역 데이터 생성
 const generateTestTransaction = (stockCode: string): Transaction => {
-  const seed = stockCode.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const baseRandom = (seed * 9301 + 49297) % 233280 / 233280;
+  const seed = stockCode
+    .split('')
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const baseRandom = ((seed * 9301 + 49297) % 233280) / 233280;
   const basePrice = 10000 + Math.floor(baseRandom * 50000);
   const change = Math.floor((baseRandom - 0.5) * basePrice * 0.1);
   const price = Math.max(1000, basePrice + change);
   const orderQty = Math.floor(baseRandom * 100) + 1;
-  const orderTime = Date.now() - Math.floor(baseRandom * 7 * 24 * 60 * 60 * 1000); // 최근 7일 내
+  const orderTime =
+    Date.now() - Math.floor(baseRandom * 7 * 24 * 60 * 60 * 1000); // 최근 7일 내
 
   const transaction: Transaction = {
     orderId: 1000000 + seed,
@@ -21,7 +24,8 @@ const generateTestTransaction = (stockCode: string): Transaction => {
     orderPrice: price,
     orderQty: orderQty,
     stockCode: stockCode,
-    status: baseRandom > 0.2 ? 'FILLED' : (baseRandom > 0.1 ? 'PENDING' : 'CANCELLED'),
+    status:
+      baseRandom > 0.2 ? 'FILLED' : baseRandom > 0.1 ? 'PENDING' : 'CANCELLED',
     orderTime: orderTime,
   };
 
@@ -45,48 +49,48 @@ jest.mock('../lib/transactionUtils', () => ({
   formatQuantity: jest.fn((qty: number) => qty.toLocaleString()),
   getStatusText: jest.fn((status: string) => {
     const statusMap: Record<string, string> = {
-      'FILLED': '체결완료',
-      'PENDING': '체결대기',
-      'CANCELLED': '체결취소'
+      FILLED: '체결완료',
+      PENDING: '체결대기',
+      CANCELLED: '체결취소',
     };
     return statusMap[status] || status;
   }),
   getSideText: jest.fn((side: string) => {
     const sideMap: Record<string, string> = {
-      'BUY': '매수',
-      'SELL': '매도'
+      BUY: '매수',
+      SELL: '매도',
     };
     return sideMap[side] || side;
   }),
   getOrderTypeText: jest.fn((orderType: string) => {
     const orderTypeMap: Record<string, string> = {
-      'NORMAL': '일반주문',
-      'STOP': '스탑주문'
+      NORMAL: '일반주문',
+      STOP: '스탑주문',
     };
     return orderTypeMap[orderType] || orderType;
   }),
   getPriceTypeText: jest.fn((priceType: string) => {
     const priceTypeMap: Record<string, string> = {
-      'MARKET': '시장가',
-      'LIMIT': '지정가'
+      MARKET: '시장가',
+      LIMIT: '지정가',
     };
     return priceTypeMap[priceType] || priceType;
   }),
   getStatusColor: jest.fn((status: string) => {
     const colorMap: Record<string, string> = {
-      'FILLED': 'text-green-600',
-      'PENDING': 'text-yellow-600',
-      'CANCELLED': 'text-red-600'
+      FILLED: 'text-green-600',
+      PENDING: 'text-yellow-600',
+      CANCELLED: 'text-red-600',
     };
     return colorMap[status] || 'text-gray-600';
   }),
   getSideColor: jest.fn((side: string) => {
     const colorMap: Record<string, string> = {
-      'BUY': 'text-blue-600',
-      'SELL': 'text-red-600'
+      BUY: 'text-blue-600',
+      SELL: 'text-red-600',
     };
     return colorMap[side] || 'text-gray-600';
-  })
+  }),
 }));
 
 // getCompanyName 함수 모킹
@@ -95,14 +99,14 @@ jest.mock('@/entities/stock/model/masterFile', () => ({
   getCompanyName: jest.fn((stockCode: string) => {
     const stock = masterFile.find(s => s.stockCode === stockCode);
     return stock ? stock.companyName : stockCode;
-  })
+  }),
 }));
 
 describe('TransactionDetail', () => {
   describe('렌더링 테스트', () => {
     test('TransactionDetail이 정상적으로 렌더링된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       expect(screen.getByText(masterFile[0].companyName)).toBeInTheDocument();
@@ -112,19 +116,21 @@ describe('TransactionDetail', () => {
       // 마스터파일의 첫 5개 종목으로 테스트
       masterFile.slice(0, 5).forEach(stock => {
         const transaction = generateTestTransaction(stock.stockCode);
-        
-        const { unmount } = render(<TransactionDetail transaction={transaction} />);
-        
+
+        const { unmount } = render(
+          <TransactionDetail transaction={transaction} />,
+        );
+
         expect(screen.getByText(stock.companyName)).toBeInTheDocument();
         expect(screen.getByText(stock.stockCode)).toBeInTheDocument();
-        
+
         unmount();
       });
     });
 
     test('회사명이 없을 때 종목코드가 표시된다', () => {
       const transaction = generateTestTransaction('999999'); // 존재하지 않는 종목코드
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 종목코드가 여러 곳에 나타날 수 있으므로 getAllByText 사용
@@ -136,17 +142,17 @@ describe('TransactionDetail', () => {
   describe('헤더 섹션 테스트', () => {
     test('회사 로고가 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       const logoImage = screen.getByAltText(masterFile[0].companyName);
       expect(logoImage).toBeInTheDocument();
-      expect(logoImage).toHaveAttribute('src', `/src/assets/companyLogos/${masterFile[0].stockCode}.png`);
+      expect(logoImage).toHaveAttribute('src', `/mock/005930.png`);
     });
 
     test('회사명과 종목코드가 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       expect(screen.getByText(masterFile[0].companyName)).toBeInTheDocument();
@@ -155,7 +161,7 @@ describe('TransactionDetail', () => {
 
     test('거래 상태가 올바른 색상으로 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 상태에 따른 색상 클래스 확인 (여러 곳에 나타날 수 있음)
@@ -167,7 +173,7 @@ describe('TransactionDetail', () => {
   describe('거래 상세 정보 테스트', () => {
     test('모든 거래 정보가 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       expect(screen.getByText('거래 상세 정보')).toBeInTheDocument();
@@ -182,7 +188,7 @@ describe('TransactionDetail', () => {
 
     test('거래구분이 올바르게 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 매수 또는 매도가 표시되는지 확인 (여러 곳에 나타날 수 있음)
@@ -192,7 +198,7 @@ describe('TransactionDetail', () => {
 
     test('거래상태가 올바르게 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 체결완료, 체결대기, 체결취소 중 하나가 표시되는지 확인
@@ -202,7 +208,7 @@ describe('TransactionDetail', () => {
 
     test('주문유형이 올바르게 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 일반주문 또는 스탑주문이 표시되는지 확인
@@ -212,7 +218,7 @@ describe('TransactionDetail', () => {
 
     test('가격유형이 올바르게 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 시장가 또는 지정가가 표시되는지 확인
@@ -222,7 +228,7 @@ describe('TransactionDetail', () => {
 
     test('주문가격이 올바른 형식으로 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 가격이 숫자 + '원' 형식으로 표시되는지 확인 (여러 곳에 나타날 수 있음)
@@ -232,7 +238,7 @@ describe('TransactionDetail', () => {
 
     test('주문수량이 올바른 형식으로 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 수량이 숫자 + '주' 형식으로 표시되는지 확인 (여러 곳에 나타날 수 있음)
@@ -242,24 +248,28 @@ describe('TransactionDetail', () => {
 
     test('주문시간이 올바른 형식으로 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       // 시간이 YYYY.MM.DD HH:MM 형식으로 표시되는지 확인 (여러 곳에 나타날 수 있음)
-      const timeElements = screen.getAllByText(/\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}/);
+      const timeElements = screen.getAllByText(
+        /\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}/,
+      );
       expect(timeElements.length).toBeGreaterThan(0);
     });
   });
 
   describe('체결 정보 테스트', () => {
     test('체결된 거래에만 체결 정보가 표시된다', () => {
-      const filledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const filledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       filledTransaction.status = 'FILLED';
       filledTransaction.execPrice = 50000;
       filledTransaction.execQty = 10;
       filledTransaction.execTotPrice = 500000;
       filledTransaction.execTime = Date.now();
-      
+
       render(<TransactionDetail transaction={filledTransaction} />);
 
       expect(screen.getByText('체결 정보')).toBeInTheDocument();
@@ -270,19 +280,23 @@ describe('TransactionDetail', () => {
     });
 
     test('체결되지 않은 거래에는 체결 정보가 표시되지 않는다', () => {
-      const pendingTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const pendingTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       pendingTransaction.status = 'PENDING';
-      
+
       render(<TransactionDetail transaction={pendingTransaction} />);
 
       expect(screen.queryByText('체결 정보')).not.toBeInTheDocument();
     });
 
     test('체결가격이 올바른 형식으로 표시된다', () => {
-      const filledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const filledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       filledTransaction.status = 'FILLED';
       filledTransaction.execPrice = 50000;
-      
+
       render(<TransactionDetail transaction={filledTransaction} />);
 
       const execPriceText = screen.getByText(/50,000원/);
@@ -290,10 +304,12 @@ describe('TransactionDetail', () => {
     });
 
     test('체결수량이 올바른 형식으로 표시된다', () => {
-      const filledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const filledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       filledTransaction.status = 'FILLED';
       filledTransaction.execQty = 10;
-      
+
       render(<TransactionDetail transaction={filledTransaction} />);
 
       const execQtyText = screen.getByText(/10주/);
@@ -301,10 +317,12 @@ describe('TransactionDetail', () => {
     });
 
     test('체결금액이 올바른 형식으로 표시된다', () => {
-      const filledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const filledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       filledTransaction.status = 'FILLED';
       filledTransaction.execTotPrice = 500000;
-      
+
       render(<TransactionDetail transaction={filledTransaction} />);
 
       const execTotPriceText = screen.getByText(/500,000원/);
@@ -315,16 +333,18 @@ describe('TransactionDetail', () => {
   describe('로고 에러 처리 테스트', () => {
     test('로고 이미지 로드 실패 시 기본 아이콘이 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
-      
+
       render(<TransactionDetail transaction={transaction} />);
 
       const logoImage = screen.getByAltText(masterFile[0].companyName);
-      
+
       // 이미지 로드 에러 시뮬레이션
       fireEvent.error(logoImage);
 
       // 기본 아이콘이 표시되는지 확인 (회사명의 첫 글자)
-      expect(screen.getByText(masterFile[0].companyName.charAt(0))).toBeInTheDocument();
+      expect(
+        screen.getByText(masterFile[0].companyName.charAt(0)),
+      ).toBeInTheDocument();
     });
   });
 
@@ -332,7 +352,7 @@ describe('TransactionDetail', () => {
     test('매수 거래가 올바르게 표시된다', () => {
       const buyTransaction = generateTestTransaction(masterFile[0].stockCode);
       buyTransaction.side = 'BUY';
-      
+
       render(<TransactionDetail transaction={buyTransaction} />);
 
       expect(screen.getByText('매수')).toBeInTheDocument();
@@ -341,25 +361,29 @@ describe('TransactionDetail', () => {
     test('매도 거래가 올바르게 표시된다', () => {
       const sellTransaction = generateTestTransaction(masterFile[0].stockCode);
       sellTransaction.side = 'SELL';
-      
+
       render(<TransactionDetail transaction={sellTransaction} />);
 
       expect(screen.getByText('매도')).toBeInTheDocument();
     });
 
     test('체결대기 상태가 올바르게 표시된다', () => {
-      const pendingTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const pendingTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       pendingTransaction.status = 'PENDING';
-      
+
       render(<TransactionDetail transaction={pendingTransaction} />);
 
       expect(screen.getByText('체결대기')).toBeInTheDocument();
     });
 
     test('체결취소 상태가 올바르게 표시된다', () => {
-      const cancelledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const cancelledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       cancelledTransaction.status = 'CANCELLED';
-      
+
       render(<TransactionDetail transaction={cancelledTransaction} />);
 
       expect(screen.getByText('체결취소')).toBeInTheDocument();
@@ -368,27 +392,41 @@ describe('TransactionDetail', () => {
 
   describe('스타일링 테스트', () => {
     test('체결 정보 섹션이 올바른 스타일을 가진다', () => {
-      const filledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const filledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       filledTransaction.status = 'FILLED';
       filledTransaction.execPrice = 50000;
       filledTransaction.execQty = 10;
       filledTransaction.execTotPrice = 500000;
-      
+
       render(<TransactionDetail transaction={filledTransaction} />);
 
       const execInfoSection = screen.getByText('체결 정보').closest('div');
-      expect(execInfoSection).toHaveClass('bg-green-50', 'rounded-2xl', 'p-6', 'border', 'border-green-200');
+      expect(execInfoSection).toHaveClass(
+        'bg-green-50',
+        'rounded-2xl',
+        'p-6',
+        'border',
+        'border-green-200',
+      );
     });
 
     test('체결 정보 제목이 올바른 스타일을 가진다', () => {
-      const filledTransaction = generateTestTransaction(masterFile[0].stockCode);
+      const filledTransaction = generateTestTransaction(
+        masterFile[0].stockCode,
+      );
       filledTransaction.status = 'FILLED';
       filledTransaction.execPrice = 50000;
-      
+
       render(<TransactionDetail transaction={filledTransaction} />);
 
       const execInfoTitle = screen.getByText('체결 정보');
-      expect(execInfoTitle).toHaveClass('text-xl', 'font-bold', 'text-green-800');
+      expect(execInfoTitle).toHaveClass(
+        'text-xl',
+        'font-bold',
+        'text-green-800',
+      );
     });
   });
 });
