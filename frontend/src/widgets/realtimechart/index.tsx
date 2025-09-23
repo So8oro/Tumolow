@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { RealtimeChartHeader } from './ui/RealtimeChartHeader';
 import RealtimeChartContentWithSuspense from './ui/RealtimeChartContent';
-import { ChartOverlay } from '../stockChart/ui/ChartOverlay';
 import { useRealtimeClock } from './lib/useRealtimeClock';
-import { useOverlay } from '../stockChart/lib/useOverlay';
 
 interface RealtimeChartProps {
   className?: string;
@@ -12,7 +10,6 @@ interface RealtimeChartProps {
 function RealtimeChart({ className = '' }: RealtimeChartProps) {
   const [selectedTab, setSelectedTab] = useState('거래대금');
   const { currentTime } = useRealtimeClock();
-  const { isVisible: isOverlayVisible, hide: hideOverlay } = useOverlay();
 
   return (
     <div
