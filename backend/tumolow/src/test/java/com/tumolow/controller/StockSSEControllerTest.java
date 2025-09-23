@@ -61,7 +61,7 @@ public class StockSSEControllerTest {
         StockDataType type = StockDataType.EXECUTIONS;
 
         // Mock 설정: stockSSEService.subscribe() 호출 시 mockEmitter 반환
-        when(stockSSEService.subscribe(eq(1L), eq(stockCode), eq(type)))
+        when(stockSSEService.subscribeStockInfo(eq(1L), eq(stockCode), eq(type)))
                 .thenReturn(mockEmitter);
 
         // When & Then
@@ -70,7 +70,7 @@ public class StockSSEControllerTest {
                 .andExpect(status().isOk());
 
         // Service 메서드가 올바른 파라미터로 호출되었는지 검증
-        verify(stockSSEService).subscribe(1L, stockCode, type);
+        verify(stockSSEService).subscribeStockInfo(1L, stockCode, type);
     }
 
     @Test
@@ -82,7 +82,7 @@ public class StockSSEControllerTest {
         StockDataType type = StockDataType.QUOTES;
 
         // Mock 설정: stockSSEService.subscribe() 호출 시 mockEmitter 반환
-        when(stockSSEService.subscribe(eq(1L), eq(stockCode), eq(type)))
+        when(stockSSEService.subscribeStockInfo(eq(1L), eq(stockCode), eq(type)))
                 .thenReturn(mockEmitter);
 
         // When & Then
@@ -91,8 +91,26 @@ public class StockSSEControllerTest {
                 .andExpect(status().isOk());
 
         // Service 메서드가 올바른 파라미터로 호출되었는지 검증
-        verify(stockSSEService).subscribe(1L, stockCode, type);
+        verify(stockSSEService).subscribeStockInfo(1L, stockCode, type);
     }
 
+    @Test
+    @DisplayName("사용자 거래 구독: 거래 이벤트 구독을 요청하면 SSE에 구독하여 SseEmitter 정보를 반환받는다.")
+    void subscribeTrade_ShouldReturnSseEmitter() throws Exception {
+        // Given
+        SseEmitter mockEmitter = new SseEmitter();
+
+        // Mock 설정: stockSSEService.subscribeTrade() 호출 시 mockEmitter 반환
+        when(stockSSEService.subscribeTrade(eq(1L)))
+                .thenReturn(mockEmitter);
+
+        // When & Then
+        mockMvc.perform(MockMvcRequestBuilders.get("/sse/stocks/user/trades")
+                        .accept(MediaType.TEXT_EVENT_STREAM))
+                .andExpect(status().isOk());
+
+        // Service 메서드가 올바른 파라미터로 호출되었는지 검증
+        verify(stockSSEService).subscribeTrade(1L);
+    }
 
 }

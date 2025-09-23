@@ -1,5 +1,6 @@
 package com.tumolow.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tumolow.enums.PriceType;
 import java.time.OffsetDateTime;
 import lombok.AllArgsConstructor;
@@ -8,6 +9,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class TradeEvent {
+    @JsonIgnore
     private OrderDto orderDto;     // 체결된 주문 정보
     private Long execPrice;        // 체결 가격
     private PriceType priceType;   // 체결 유형 (LIMIT/MARKET)

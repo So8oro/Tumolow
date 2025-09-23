@@ -1,6 +1,9 @@
 package com.tumolow.service;
 
 import com.tumolow.dto.*;
+import com.tumolow.enums.OrderType;
+import com.tumolow.enums.PriceType;
+import com.tumolow.enums.Side;
 import com.tumolow.enums.StockDataType;
 import com.tumolow.repository.EmitterRepositoryImpl;
 import org.junit.jupiter.api.*;
@@ -20,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.time.OffsetDateTime;
 
 @ExtendWith(MockitoExtension.class)
 public class StockSSEServiceTest {
@@ -73,13 +77,13 @@ public class StockSSEServiceTest {
 
     @Test
     @DisplayName("구독 요청이 오면 SseEmitter를 생성하여 반환한다.")
-    void shouldCreateSseEmitterWhenSubscribe() {
+    void shouldCreateSseEmitterWhenSubscribeStockInfo() {
         // Given
         when(emitterRepository.findByTopicAndEmitterId(anyString(), anyString()))
                 .thenReturn(Optional.empty());
 
         // When
-        SseEmitter result = stockSSEService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then
         assertThat(result).isNotNull();
@@ -88,13 +92,13 @@ public class StockSSEServiceTest {
 
     @Test
     @DisplayName("구독 요청이 오면 생성된 Emitter를 Repository에 저장한다.")
-    void shouldSaveEmitterToRepositoryWhenSubscribe() {
+    void shouldSaveEmitterToRepositoryWhenSubscribeStockInfo() {
         // Given
         when(emitterRepository.findByTopicAndEmitterId(anyString(), anyString()))
                 .thenReturn(Optional.empty());
 
         // When
-        SseEmitter result = stockSSEService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then
         verify(emitterRepository).addSseEmitter(eq(expectedTopic), eq(expectedEmitterId), eq(result));
@@ -108,7 +112,7 @@ public class StockSSEServiceTest {
                 .thenReturn(Optional.of(mockEmitter));
 
         // When
-        SseEmitter result = stockSSEService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then
         verify(emitterRepository).deleteByTopicAndEmitterId(expectedTopic, expectedEmitterId);
@@ -117,7 +121,7 @@ public class StockSSEServiceTest {
 
     @Test
     @DisplayName("구독 시 연결 확인 메시지를 전송한다.")
-    void shouldSendConnectionMessageWhenSubscribe() throws IOException {
+    void shouldSendConnectionMessageWhenSubscribeStockInfo() throws IOException {
         // Given
         when(emitterRepository.findByTopicAndEmitterId(anyString(), anyString()))
                 .thenReturn(Optional.empty());
@@ -126,7 +130,7 @@ public class StockSSEServiceTest {
         doNothing().when(spyService).sendSseEmitterData(any(SseEmitter.class), anyString());
 
         // When
-        SseEmitter result = spyService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = spyService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then
         verify(spyService).sendSseEmitterData(eq(result), eq("Connected: " + expectedEmitterId));
@@ -144,7 +148,7 @@ public class StockSSEServiceTest {
                 .when(spyService).sendSseEmitterData(any(SseEmitter.class), anyString());
 
         // When
-        SseEmitter result = spyService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = spyService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then
         verify(emitterRepository).deleteByTopicAndEmitterId(expectedTopic, expectedEmitterId);
@@ -203,7 +207,7 @@ public class StockSSEServiceTest {
                 .thenReturn(Optional.empty());
 
         // When
-        SseEmitter result = stockSSEService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then - SseEmitter가 생성되고 repository에 저장됨을 확인
         assertThat(result).isNotNull();
@@ -221,7 +225,7 @@ public class StockSSEServiceTest {
                 .thenReturn(Optional.empty());
 
         // When
-        SseEmitter result = stockSSEService.subscribe(userId, stockCode, stockDataType);
+        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
 
         // Then - SseEmitter가 생성되고 repository에 저장됨을 확인
         assertThat(result).isNotNull();
@@ -399,5 +403,135 @@ public class StockSSEServiceTest {
 
         verify(mockEmitter).send(execInfo);
         verify(mockEmitter).send(quoteInfo);
+    }
+
+    @Test
+    @DisplayName("TradeEvent를 처리하여 해당 사용자에게 거래 정보를 전송한다.")
+    void shouldHandleTradeEventAndSendToUser() throws IOException {
+        // Given
+        OrderDto orderDto = OrderDto.builder()
+                .userId(userId)
+                .stockCode(stockCode)
+                .side(Side.BUY)
+                .orderType(OrderType.NORMAL)
+                .priceType(PriceType.LIMIT)
+                .orderPrice(70000L)
+                .orderQty(100L)
+                .orderId(1L)
+                .build();
+
+        TradeEvent tradeEvent = new TradeEvent(
+                orderDto,
+                70000L,
+                PriceType.LIMIT,
+                1L,
+                1L,
+                stockCode,
+                100L,
+                7000000L,
+                OffsetDateTime.now()
+        );
+
+        String expectedTopic = "trade";
+        String expectedEmitterId = expectedTopic + ":" + userId;
+
+        when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
+                .thenReturn(Optional.of(mockEmitter));
+
+        StockSSEServiceImpl spyService = spy(stockSSEService);
+        doNothing().when(spyService).sendSseEmitterData(eq(mockEmitter), eq(tradeEvent));
+
+        // When
+        spyService.handleTradeEvent(tradeEvent);
+
+        // Then
+        verify(spyService).sendSseEmitterData(mockEmitter, tradeEvent);
+    }
+
+    @Test
+    @DisplayName("TradeEvent 처리 시 해당 사용자의 구독이 없으면 로그만 남기고 종료한다.")
+    void shouldReturnEarlyWhenNoSubscriptionForTradeEvent() throws IOException {
+        // Given
+        OrderDto orderDto = OrderDto.builder()
+                .userId(userId)
+                .stockCode(stockCode)
+                .side(Side.BUY)
+                .orderType(OrderType.NORMAL)
+                .priceType(PriceType.LIMIT)
+                .orderPrice(70000L)
+                .orderQty(100L)
+                .orderId(1L)
+                .build();
+
+        TradeEvent tradeEvent = new TradeEvent(
+                orderDto,
+                70000L,
+                PriceType.LIMIT,
+                1L,
+                1L,
+                stockCode,
+                100L,
+                7000000L,
+                OffsetDateTime.now()
+        );
+
+        String expectedTopic = "trade";
+        String expectedEmitterId = expectedTopic + ":" + userId;
+
+        when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
+                .thenReturn(Optional.empty());
+
+        StockSSEServiceImpl spyService = spy(stockSSEService);
+
+        // When
+        spyService.handleTradeEvent(tradeEvent);
+
+        // Then
+        verify(spyService, never()).sendSseEmitterData(any(SseEmitter.class), any());
+        verify(emitterRepository, never()).deleteByTopicAndEmitterId(anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("TradeEvent 처리 시 IOException 발생하면 해당 emitter를 repository에서 삭제한다.")
+    void shouldDeleteEmitterWhenIOExceptionOccursDuringTradeEventHandling() throws IOException {
+        // Given
+        OrderDto orderDto = OrderDto.builder()
+                .userId(userId)
+                .stockCode(stockCode)
+                .side(Side.BUY)
+                .orderType(OrderType.NORMAL)
+                .priceType(PriceType.LIMIT)
+                .orderPrice(70000L)
+                .orderQty(100L)
+                .orderId(1L)
+                .build();
+
+        TradeEvent tradeEvent = new TradeEvent(
+                orderDto,
+                70000L,
+                PriceType.LIMIT,
+                1L,
+                1L,
+                stockCode,
+                100L,
+                7000000L,
+                OffsetDateTime.now()
+        );
+
+        String expectedTopic = "trade";
+        String expectedEmitterId = expectedTopic + ":" + userId;
+
+        when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
+                .thenReturn(Optional.of(mockEmitter));
+
+        StockSSEServiceImpl spyService = spy(stockSSEService);
+        doThrow(new IOException("Connection failed"))
+                .when(spyService).sendSseEmitterData(eq(mockEmitter), eq(tradeEvent));
+
+        // When
+        spyService.handleTradeEvent(tradeEvent);
+
+        // Then
+        verify(emitterRepository).deleteByTopicAndEmitterId(expectedTopic, expectedEmitterId);
     }
 }
