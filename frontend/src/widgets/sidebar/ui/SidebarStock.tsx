@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { SidebarStockData } from '@/widgets/sidebar/model/constants';
 import Sign from '@/shared/ui/Sign';
+import { getLogo } from '@/shared/lib/logoLoader';
 
 function SidebarStock({
   sidebarStockData,
@@ -26,13 +27,13 @@ function SidebarStock({
   return (
     <div
       className={clsx(
-        'hover:bg-accent/50 flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
+        'hover:bg-accent/50 flex w-full min-w-0 items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
         className,
       )}
     >
       <div className="flex items-center justify-between gap-3">
         <img
-          src={`/src/assets/companyLogos/${stockCode}.png`}
+          src={getLogo(stockCode)}
           alt={stockName}
           className="h-8 w-8 rounded-full"
         />

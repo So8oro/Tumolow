@@ -8,29 +8,22 @@ import { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
 import { REALTIME_TABS } from '@/widgets/realtimechart/model/constant';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import { useQueryClient } from '@tanstack/react-query';
-import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
+
 function RealtimeSidebarContent() {
-  const sidebarState = useSidebarStore(s => s.sidebarState);
-  const isSidebarOpen = sidebarState !== 'closed';
-  const isRealtimeTabOpen = sidebarState === SidebarContentLabel.realtime;
-  
-  const { data } = useRealtimeChart(
-    useRealtimeCategoryStore.getState()
-      .realtimeCategoryState as RealtimeCategoryLabel,
-    {
-      refetchInterval: (isSidebarOpen && isRealtimeTabOpen) ? 5000 : 0, // 사이드바가 열려있고 실시간 탭일 때만 폴링
-      refetchIntervalInBackground: false,
-    }
-  );
+  const category = useRealtimeCategoryStore.getState()
+    .realtimeCategoryState as RealtimeCategoryLabel;
+
+  const { data } = useRealtimeChart(category);
   const queryClient = useQueryClient();
 
   return (
     <div
       role="region"
       aria-label={`${SidebarContentLabel.realtime}`}
-      className="h-full space-y-1 bg-[#F6F7F9] p-4"
+      className="flex h-full min-h-0 flex-col bg-[#F6F7F9] p-4" // ★ 핵심: flex-col + min-h-0
     >
-      <div className="mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+      {/* 헤더: 고정 높이 */}
+      <div className="mb-4 flex shrink-0 items-center gap-3 border-b border-gray-200 pb-4">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-orange-500 to-red-500">
           <svg
             className="h-5 w-5 text-white"
@@ -56,12 +49,10 @@ function RealtimeSidebarContent() {
         </div>
       </div>
 
-      <div className="mb-4 flex">
+      {/* 셀렉트: 고정 높이 */}
+      <div className="mb-3 shrink-0">
         <select
-          value={
-            useRealtimeCategoryStore.getState()
-              .realtimeCategoryState as RealtimeCategoryLabel
-          }
+          value={category}
           onChange={e => {
             useRealtimeCategoryStore
               .getState()
@@ -73,21 +64,19 @@ function RealtimeSidebarContent() {
           className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
         >
           {REALTIME_TABS.map(tab => (
-            <option
-              key={tab}
-              value={tab}
-              className="px-3 py-2 text-sm hover:bg-gray-100 focus:bg-blue-50 focus:text-blue-700"
-            >
+            <option key={tab} value={tab} className="px-3 py-2 text-sm">
               {tab}
             </option>
           ))}
         </select>
       </div>
 
+      {/* 리스트: 남은 높이 모두 차지 + 스크롤 */}
       <div
-        aria-label={`실시간 ${useRealtimeCategoryStore.getState().realtimeCategoryState as RealtimeCategoryLabel}순 주식 리스트`}
+        aria-label={`실시간 ${category}순 주식 리스트`}
+        className="min-h-0 flex-1 overflow-y-auto" // ★ 핵심: flex-1 + min-h-0 + overflow
       >
-        {data.Out.slice(0, 10).map((stock: StockDetail) => (
+        {(data?.Out ?? []).slice(0, 10).map((stock: StockDetail) => (
           <div
             key={stock.stockCode}
             className="flex items-center justify-between gap-3"
