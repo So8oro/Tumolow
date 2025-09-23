@@ -3,12 +3,10 @@ import { useGuestLogin } from '@/features/auth/api/me';
 import { User } from 'lucide-react';
 
 function GuestLoginButton() {
-  const navigate = useNavigate();
   const { mutate: guestLogin } = useGuestLogin();
 
   const handleClick = () => {
     guestLogin();
-    navigate('/');
   };
 
   return (

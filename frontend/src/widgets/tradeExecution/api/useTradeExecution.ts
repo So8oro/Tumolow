@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { createTradeExecutionStream } from './tradeExecutionApi';
-import { TradeExecution } from '../model/types';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 
 export const useTradeExecution = (stockCode: string) => {
   const [executions, setExecutions] = useState<TradeExecution[]>([]);
@@ -14,25 +14,7 @@ export const useTradeExecution = (stockCode: string) => {
     console.log('체결 정보 SSE 훅 시작:', stockCode);
     setIsLoading(true);
     setError(null);
-
-    // 초기 체결 정보 생성 (빈 상태에서 시작하지 않도록)
-    const initialExecutions: TradeExecution[] = Array.from(
-      { length: 5 },
-      (_, i) => ({
-        execId: Date.now() - i * 1000,
-        orderId: Math.floor(Math.random() * 100000),
-        stockCode,
-        execPrice: 80000 + Math.floor(Math.random() * 200 - 100),
-        execQty: Math.floor(Math.random() * 500) + 1,
-        execTotPrice: 0, // 계산해서 설정
-        execTime: Date.now() - i * 1000,
-      }),
-    ).map(exec => ({
-      ...exec,
-      execTotPrice: exec.execPrice * exec.execQty,
-    }));
-
-    setExecutions(initialExecutions);
+    setExecutions([]);
     setIsLoading(false);
 
     const eventSource = createTradeExecutionStream(

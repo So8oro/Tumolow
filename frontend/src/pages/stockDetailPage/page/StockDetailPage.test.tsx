@@ -15,7 +15,8 @@ jest.mock('react-router-dom', () => ({
 const mockUseParams = useParams as jest.MockedFunction<typeof useParams>;
 
 // Mock useStockMetadata
-const mockUseStockMetadata = require('@/entities/stock/model/hooks').useStockMetadata as jest.MockedFunction<any>;
+const mockUseStockMetadata = require('@/entities/stock/model/hooks')
+  .useStockMetadata as jest.MockedFunction<any>;
 
 // Mock API 함수들
 jest.mock('@/entities/stock/model/requests', () => ({
@@ -25,12 +26,37 @@ jest.mock('@/entities/stock/model/requests', () => ({
 // Mock useStockMetadata hook
 jest.mock('@/entities/stock/model/hooks', () => ({
   useStockMetadata: jest.fn(),
+  useStockChartData: jest.fn().mockReturnValue({
+    data: [],
+    isLoading: false,
+    error: null,
+  }),
+  useStockInitialCandle: jest.fn(),
+  useStockCandle: jest.fn(),
+}));
+
+jest.mock('@/entities/tradeExecution/model/hooks', () => ({
+  useTradeExecution: jest.fn().mockReturnValue({
+    data: [],
+    isLoading: false,
+    error: null,
+  }),
 }));
 
 // Mock 컴포넌트들
 jest.mock('@/widgets/stockChart/ui/HighchartsStockChart', () => {
   return function MockStockChart({ stockCode }: { stockCode: string }) {
     return <div data-testid="stock-chart">StockChart for {stockCode}</div>;
+  };
+});
+
+jest.mock('@/widgets/stockChart/ui/RealtimeStockChart', () => {
+  return function MockRealtimeStockChart({ stockCode }: { stockCode: string }) {
+    return (
+      <div data-testid="realtime-stock-chart">
+        RealtimeStockChart for {stockCode}
+      </div>
+    );
   };
 });
 
@@ -106,7 +132,10 @@ jest.mock('../ui/StockDetailSection', () => {
     testId?: string;
   }) {
     return (
-      <div data-testid={testId || `stock-detail-section-${width}`} data-padding={padding}>
+      <div
+        data-testid={testId || `stock-detail-section-${width}`}
+        data-padding={padding}
+      >
         {children}
       </div>
     );
@@ -187,7 +216,7 @@ describe('StockDetailPage 컴포넌트', () => {
 
     it('다른 stockCode로 렌더링할 수 있다', () => {
       mockUseParams.mockReturnValue({ stockCode: '000080' });
-      
+
       // 다른 stockCode에 대한 mock 데이터 설정
       mockUseStockMetadata.mockReturnValue({
         data: {
@@ -216,7 +245,7 @@ describe('StockDetailPage 컴포넌트', () => {
   describe('레이아웃 구조 테스트', () => {
     beforeEach(() => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
-      
+
       // 로딩 완료 상태로 설정
       mockUseStockMetadata.mockReturnValue({
         data: {
@@ -270,7 +299,9 @@ describe('StockDetailPage 컴포넌트', () => {
       );
 
       // 차트가 포함된 div를 찾기
-      const chartContainer = screen.getByTestId('stock-chart').closest('.flex-1');
+      const chartContainer = screen
+        .getByTestId('stock-chart')
+        .closest('.flex-1');
       expect(chartContainer).toBeInTheDocument();
     });
 
@@ -295,9 +326,7 @@ describe('StockDetailPage 컴포넌트', () => {
         </TestWrapper>,
       );
 
-      const orderSection = screen.getByTestId(
-        'stock-detail-section-order',
-      );
+      const orderSection = screen.getByTestId('stock-detail-section-order');
       expect(orderSection).toBeInTheDocument();
       expect(orderSection).toHaveAttribute('data-padding', 'true');
     });
@@ -306,7 +335,7 @@ describe('StockDetailPage 컴포넌트', () => {
   describe('컴포넌트 렌더링 테스트', () => {
     beforeEach(() => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
-      
+
       // 로딩 완료 상태로 설정
       mockUseStockMetadata.mockReturnValue({
         data: {
@@ -358,7 +387,7 @@ describe('StockDetailPage 컴포넌트', () => {
   describe('Suspense 테스트', () => {
     beforeEach(() => {
       mockUseParams.mockReturnValue({ stockCode: '005930' });
-      
+
       // 로딩 완료 상태로 설정
       mockUseStockMetadata.mockReturnValue({
         data: {

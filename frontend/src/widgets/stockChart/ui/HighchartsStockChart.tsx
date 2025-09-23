@@ -1,17 +1,26 @@
 import React from 'react';
 import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
-import { Heart } from 'lucide-react';
 import StockChartSkeleton from './Skeleton';
+import { ChartHeader } from './ChartHeader';
+import { TimeframeSelector } from './TimeframeSelector';
+import { ChartOverlay } from './ChartOverlay';
+import { ChartError } from './ChartError';
 import { useStockChart } from '../lib/useStockChart';
+import { useOverlay } from '../lib/useOverlay';
+import { TIMEFRAME_OPTIONS, CHART_CONSTANTS } from '../lib/constants';
 
 interface HighchartsStockChartProps {
   stockCode: string;
+  className?: string;
 }
 
 const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
   stockCode,
+  className = '',
 }) => {
+  const { isVisible: isOverlayVisible, hide: hideOverlay } = useOverlay();
+
   const {
     chartData,
     isLoading,
@@ -31,6 +40,11 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
     },
   });
 
+  const handleInterestClick = () => {
+    // TODO: 관심 종목 추가/제거 로직 구현
+    console.log('관심 종목 클릭:', stockCode);
+  };
+
   // 로딩 상태일 때 스켈레톤 표시
   if (isLoading) {
     return <StockChartSkeleton />;
@@ -38,62 +52,25 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
 
   // 에러 상태일 때 에러 메시지 표시
   if (error) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-gray-900">
-            차트 로딩 오류
-          </h3>
-          <p className="mt-2 text-sm text-gray-600">{error.message}</p>
-        </div>
-      </div>
-    );
+    return <ChartError error={error} className={className} />;
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3">
-          <h3 className="text-[15px] font-semibold text-gray-900">차트</h3>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-200">
-            <Heart className="h-4 w-4" />
-            관심
-          </button>
-        </div>
-      </div>
+    <div
+      className={`relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm ${className}`}
+    >
+      <ChartHeader
+        title={CHART_CONSTANTS.DEFAULT_TITLE}
+        onInterestClick={handleInterestClick}
+      />
 
-      {/* 커스텀 타임프레임 선택 버튼 */}
-      <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-2">
-        {[
-          { key: '1min', label: '1분' },
-          { key: '5min', label: '5분' },
-          { key: '15min', label: '15분' },
-          { key: '30min', label: '30분' },
-          { key: '60min', label: '60분' },
-          { key: 'day', label: '1일' },
-          { key: 'week', label: '1주' },
-          { key: 'month', label: '1달' },
-        ].map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => {
-              console.log('버튼 클릭:', { key, label, currentInterval });
-              setCurrentInterval(key);
-            }}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              currentInterval === key
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <TimeframeSelector
+        options={TIMEFRAME_OPTIONS}
+        selectedInterval={currentInterval}
+        onIntervalChange={setCurrentInterval}
+      />
 
-      <div className="flex-1">
+      <div className="relative flex-1">
         <HighchartsReact
           ref={chartRef}
           highcharts={Highcharts}
@@ -103,6 +80,8 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
           allowChartUpdate={false}
           aria-label="주식 차트"
         />
+
+        <ChartOverlay isVisible={isOverlayVisible} onClose={hideOverlay} />
       </div>
     </div>
   );
