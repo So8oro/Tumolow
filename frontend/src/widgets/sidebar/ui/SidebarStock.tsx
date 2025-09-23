@@ -27,7 +27,7 @@ function SidebarStock({
   return (
     <div
       className={clsx(
-        'hover:bg-accent/50 flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
+        'hover:bg-accent/50 flex w-full min-w-0 items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
         className,
       )}
     >
