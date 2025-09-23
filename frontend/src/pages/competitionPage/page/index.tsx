@@ -16,7 +16,6 @@ function CompetitionPageContent() {
     useState<Competition | null>(null);
   const { data } = useCompetition();
   const navigate = useNavigate();
-  console.log(data?.Out);
 
   const filteredCompetitions = useMemo(() => {
     if (!data?.Out) return [];

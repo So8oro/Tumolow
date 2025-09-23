@@ -12,6 +12,7 @@ import { chatHandlers } from '@/mocks/chatHandlers';
 import { competitionHandlers } from '@/mocks/competitionHandlers';
 import { competitionDetailHandlers } from '@/mocks/competitionDetailHandlers';
 import { rankingHandlers } from '@/mocks/rankingHandlers';
+import { executionHandlers } from '@/mocks/executionHandlers';
 
 export const handlers = [
   ...userHandlers,
@@ -28,4 +29,5 @@ export const handlers = [
   ...competitionHandlers,
   ...competitionDetailHandlers,
   ...rankingHandlers,
+  ...executionHandlers,
 ];
