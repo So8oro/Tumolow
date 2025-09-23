@@ -352,6 +352,7 @@ public class CandleDataServiceTest {
     @Test
     @DisplayName("일봉 스케줄러가 정상적으로 동작해야 한다")
     void should_update_latest_daily_candles_successfully() {
+        
         // Given
         List<DbRestDailyCandleResponse.DailyCandleItem> dailyItems = createSampleDailyItems();
         List<DbRestDailyCandleResponse.DailyCandleItem> emptyItems = new ArrayList<>();
