@@ -7,7 +7,7 @@ import { RecentStockData } from '@/entities/recentStock/model/response';
 import { useRemoveRecentStock } from '@/features/removeRecentStock/hooks';
 import RemoveRecentStockButton from '@/entities/recentStock/ui/RemoveRecentStockButton';
 
-function InterestSidebarContent() {
+function RecentSidebarContent() {
   const { data } = useRecentStock();
   const recentStockData: SidebarStockData[] = data.Out.map(
     (stock: RecentStockData) => {
@@ -54,21 +54,47 @@ function InterestSidebarContent() {
       </div>
 
       <div aria-label="최근 본 주식 리스트">
-        {recentStockData.map((stock: SidebarStockData) => (
-          <div
-            key={stock.stockCode}
-            className="flex items-center justify-between gap-3"
-          >
-            <SidebarStock sidebarStockData={stock} />
-            <RemoveRecentStockButton
-              stockName={getCompanyName(stock.stockCode)}
-              onClick={() => removeRecentStock(stock.stockCode)}
-            />
+        {recentStockData.length > 0 ? (
+          recentStockData.map((stock: SidebarStockData) => (
+            <div
+              key={stock.stockCode}
+              className="flex items-center justify-between gap-3"
+            >
+              <SidebarStock sidebarStockData={stock} />
+              <RemoveRecentStockButton
+                stockName={getCompanyName(stock.stockCode)}
+                onClick={() => removeRecentStock(stock.stockCode)}
+              />
+            </div>
+          ))
+        ) : (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+              <svg
+                className="h-8 w-8 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+            <h3 className="mb-2 text-lg font-medium text-gray-700">
+              최근 본 주식이 없습니다
+            </h3>
+            <p className="text-sm text-gray-500">
+              주식을 검색하면 최근 본 주식에 추가됩니다
+            </p>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );
 }
 
-export default InterestSidebarContent;
+export default RecentSidebarContent;

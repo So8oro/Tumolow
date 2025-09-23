@@ -1,5 +1,7 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import Cookies from 'js-cookie';
+import { useQueryClient } from '@tanstack/react-query';
 import HighchartsStockChart from '@/widgets/stockChart/ui/HighchartsStockChart';
 import RealtimeStockChart from '@/widgets/stockChart/ui/RealtimeStockChart';
 import StockMetadata from '@/widgets/stockMetadata/ui';
@@ -9,6 +11,7 @@ import OrderBookWidget from '@/widgets/orderBook';
 import { TradeExecutionContainer } from '@/widgets/tradeExecution';
 import { OrderContainer } from '@/widgets/order';
 import { useStockMetadata } from '@/entities/stock/model/hooks';
+import { RECENT_STOCK_LIST_KEY } from '@/entities/recentStock/model/constants';
 import StockDetailLayout from '../ui/StockDetailLayout';
 import StockDetailHeader from '../ui/StockDetailHeader';
 import StockDetailContent from '../ui/StockDetailContent';
@@ -18,6 +21,24 @@ export default function StockDetailPage() {
   const params = useParams();
   const stockCode = params.stockCode as string;
   const { data: stock, isLoading } = useStockMetadata(stockCode);
+  const queryClient = useQueryClient();
+
+  // 페이지 진입 시 쿠키에 종목 코드 저장
+  useEffect(() => {
+    if (stockCode) {
+      const currentStocks = JSON.parse(
+        Cookies.get(RECENT_STOCK_LIST_KEY) || '[]',
+      );
+      const filteredStocks = currentStocks.filter(
+        (code: string) => code !== stockCode,
+      );
+      const newStocks = [stockCode, ...filteredStocks].slice(0, 10); // 최대 10개
+      Cookies.set(RECENT_STOCK_LIST_KEY, JSON.stringify(newStocks), {
+        expires: 7,
+      });
+      queryClient.invalidateQueries({ queryKey: ['recentStock'] });
+    }
+  }, [stockCode, queryClient]);
 
   const handleOrderSuccess = (order: any) => {
     // 여기에 주문 성공 후 처리 로직 추가 (예: 토스트 메시지, 주문 내역 업데이트 등)

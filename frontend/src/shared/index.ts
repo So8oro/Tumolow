@@ -9,7 +9,10 @@ export { default as InfiniteScrollTrigger } from './ui/InfiniteScrollTrigger';
 export { default as DataGroup } from './ui/DataGroup';
 
 // Hooks
-export { useInfiniteScroll, useScrollInfiniteScroll } from './hooks/useInfiniteScroll';
+export {
+  useInfiniteScroll,
+  useScrollInfiniteScroll,
+} from './hooks/useInfiniteScroll';
 
 // Utils
 export * from './lib/dateUtils';
