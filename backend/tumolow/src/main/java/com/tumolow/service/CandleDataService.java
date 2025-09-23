@@ -12,17 +12,11 @@ import com.tumolow.entity.MinuteCandle;
 import com.tumolow.entity.MonthlyCandle;
 import com.tumolow.entity.WeeklyCandle;
 import com.tumolow.infrastructure.DbRestClient;
-import com.tumolow.repository.DailyCandleRepository;
-import com.tumolow.repository.MinuteCandleRepository;
-import com.tumolow.repository.MonthlyCandleRepository;
-import com.tumolow.repository.WeeklyCandleRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.tumolow.repository.timescale.DailyCandleRepository;
+import com.tumolow.repository.timescale.MinuteCandleRepository;
+import com.tumolow.repository.timescale.MonthlyCandleRepository;
+import com.tumolow.repository.timescale.WeeklyCandleRepository;
 import jakarta.annotation.PostConstruct;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,6 +25,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -64,13 +63,13 @@ public class CandleDataService {
             log.info("Repository validation successful - existsByTimeAndStockCode method working");
         } catch (Exception e) {
             log.error("Repository validation failed - existsByTimeAndStockCode method error: {}", e.getMessage());
-            throw new RuntimeException("CandleDataService initialization failed due to repository method validation error", e);
+            throw new RuntimeException(
+                    "CandleDataService initialization failed due to repository method validation error", e);
         }
     }
 
     /**
-     * 모든 주식 그룹과 종목에 대해 캔들 데이터를 초기화합니다.
-     * 각 그룹의 모든 종목에 대해 분봉, 일봉, 주봉, 월봉 데이터를 수집하여 저장합니다.
+     * 모든 주식 그룹과 종목에 대해 캔들 데이터를 초기화합니다. 각 그룹의 모든 종목에 대해 분봉, 일봉, 주봉, 월봉 데이터를 수집하여 저장합니다.
      */
     @Transactional
     public void initializeAllCandleData() {
@@ -94,10 +93,9 @@ public class CandleDataService {
     }
 
     /**
-     * 특정 종목에 대한 캔들 데이터를 초기화합니다.
-     * 1주일치 분봉 데이터와 1년치 일봉, 주봉, 월봉 데이터를 수집합니다.
+     * 특정 종목에 대한 캔들 데이터를 초기화합니다. 1주일치 분봉 데이터와 1년치 일봉, 주봉, 월봉 데이터를 수집합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
      */
     private void initializeCandleDataForStock(int groupId, String stockCode) {
@@ -116,8 +114,7 @@ public class CandleDataService {
     }
 
     /**
-     * 1분마다 이전 1분 전의 MinuteCandles을 호출해 저장합니다.
-     * 모든 주식 그룹과 종목에 대해 최신 분봉 데이터를 수집합니다.
+     * 1분마다 이전 1분 전의 MinuteCandles을 호출해 저장합니다. 모든 주식 그룹과 종목에 대해 최신 분봉 데이터를 수집합니다.
      */
     @Scheduled(fixedRate = 60000) // 1분마다 실행
     public void updateLatestMinuteCandles() {
@@ -134,7 +131,7 @@ public class CandleDataService {
                     updateLatestMinuteCandleForStock(groupId, stockCode, todayStr);
                 } catch (Exception e) {
                     log.error("Error updating latest minute candle for stock {} in group {}: {}",
-                             stockCode, groupId, e.getMessage(), e);
+                            stockCode, groupId, e.getMessage(), e);
                 }
             }
         }
@@ -144,14 +141,14 @@ public class CandleDataService {
     /**
      * 특정 종목의 최신 분봉 데이터를 업데이트합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
-     * @param date 데이터 조회 날짜 (yyyyMMdd 형식)
+     * @param date      데이터 조회 날짜 (yyyyMMdd 형식)
      */
     private void updateLatestMinuteCandleForStock(int groupId, String stockCode, String date) {
         try {
             List<DbRestMinuteCandleResponse.MinuteCandleItem> minuteData =
-                dbRestClient.getMinuteCandleData(groupId, stockCode, date);
+                    dbRestClient.getMinuteCandleData(groupId, stockCode, date);
 
             if (minuteData.isEmpty()) {
                 return;
@@ -169,7 +166,8 @@ public class CandleDataService {
                     minuteCandleRepository.save(candle);
                     log.debug("Saved new minute candle for stock: {} at time: {}", stockCode, candle.getTime());
                 } else {
-                    log.debug("Minute candle already exists for stock: {} at time: {} - skipping", stockCode, candle.getTime());
+                    log.debug("Minute candle already exists for stock: {} at time: {} - skipping", stockCode,
+                            candle.getTime());
                 }
             }
         } catch (Exception e) {
@@ -181,14 +179,14 @@ public class CandleDataService {
     /**
      * 외부 API에서 분봉 데이터를 조회하여 데이터베이스에 저장합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
      * @param startDate 데이터 조회 시작일 (yyyyMMdd 형식)
      */
     private void saveMinuteCandles(int groupId, String stockCode, String startDate) {
         try {
             List<DbRestMinuteCandleResponse.MinuteCandleItem> minuteData =
-                dbRestClient.getMinuteCandleData(groupId, stockCode, startDate);
+                    dbRestClient.getMinuteCandleData(groupId, stockCode, startDate);
 
             List<MinuteCandle> candles = new ArrayList<>();
             for (DbRestMinuteCandleResponse.MinuteCandleItem item : minuteData) {
@@ -210,15 +208,15 @@ public class CandleDataService {
     /**
      * 외부 API에서 일봉 데이터를 조회하여 데이터베이스에 저장합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
      * @param startDate 데이터 조회 시작일 (yyyyMMdd 형식)
-     * @param endDate 데이터 조회 종료일 (yyyyMMdd 형식)
+     * @param endDate   데이터 조회 종료일 (yyyyMMdd 형식)
      */
     private void saveDailyCandles(int groupId, String stockCode, String startDate, String endDate) {
         try {
             List<DbRestDailyCandleResponse.DailyCandleItem> dailyData =
-                dbRestClient.getDailyCandleData(groupId, stockCode, startDate, endDate);
+                    dbRestClient.getDailyCandleData(groupId, stockCode, startDate, endDate);
 
             List<DailyCandle> candles = new ArrayList<>();
             for (DbRestDailyCandleResponse.DailyCandleItem item : dailyData) {
@@ -240,15 +238,15 @@ public class CandleDataService {
     /**
      * 외부 API에서 주봉 데이터를 조회하여 데이터베이스에 저장합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
      * @param startDate 데이터 조회 시작일 (yyyyMMdd 형식)
-     * @param endDate 데이터 조회 종료일 (yyyyMMdd 형식)
+     * @param endDate   데이터 조회 종료일 (yyyyMMdd 형식)
      */
     private void saveWeeklyCandles(int groupId, String stockCode, String startDate, String endDate) {
         try {
             List<DbRestWeeklyCandleResponse.WeeklyCandleItem> weeklyData =
-                dbRestClient.getWeeklyCandleData(groupId, stockCode, startDate, endDate);
+                    dbRestClient.getWeeklyCandleData(groupId, stockCode, startDate, endDate);
 
             List<WeeklyCandle> candles = new ArrayList<>();
             for (DbRestWeeklyCandleResponse.WeeklyCandleItem item : weeklyData) {
@@ -270,15 +268,15 @@ public class CandleDataService {
     /**
      * 외부 API에서 월봉 데이터를 조회하여 데이터베이스에 저장합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
      * @param startDate 데이터 조회 시작일 (yyyyMMdd 형식)
-     * @param endDate 데이터 조회 종료일 (yyyyMMdd 형식)
+     * @param endDate   데이터 조회 종료일 (yyyyMMdd 형식)
      */
     private void saveMonthlyCandles(int groupId, String stockCode, String startDate, String endDate) {
         try {
             List<DbRestMonthlyCandleResponse.MonthlyCandleItem> monthlyData =
-                dbRestClient.getMonthlyCandleData(groupId, stockCode, startDate, endDate);
+                    dbRestClient.getMonthlyCandleData(groupId, stockCode, startDate, endDate);
 
             List<MonthlyCandle> candles = new ArrayList<>();
             for (DbRestMonthlyCandleResponse.MonthlyCandleItem item : monthlyData) {
@@ -301,7 +299,7 @@ public class CandleDataService {
      * 외부 API 응답 데이터를 MinuteCandle 엔티티로 변환합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param item 외부 API에서 받은 분봉 데이터 항목
+     * @param item      외부 API에서 받은 분봉 데이터 항목
      * @return 변환된 MinuteCandle 엔티티, 변환 실패 시 null
      */
     private MinuteCandle convertToMinuteCandle(String stockCode, DbRestMinuteCandleResponse.MinuteCandleItem item) {
@@ -313,8 +311,8 @@ public class CandleDataService {
             String dateTimeStr = item.getDate() + item.getHour();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
             ZonedDateTime time = ZonedDateTime.of(
-                java.time.LocalDateTime.parse(dateTimeStr, formatter),
-                SEOUL_ZONE
+                    java.time.LocalDateTime.parse(dateTimeStr, formatter),
+                    SEOUL_ZONE
             );
 
             return MinuteCandle.builder()
@@ -336,7 +334,7 @@ public class CandleDataService {
      * 외부 API 응답 데이터를 DailyCandle 엔티티로 변환합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param item 외부 API에서 받은 일봉 데이터 항목
+     * @param item      외부 API에서 받은 일봉 데이터 항목
      * @return 변환된 DailyCandle 엔티티, 변환 실패 시 null
      */
     private DailyCandle convertToDailyCandle(String stockCode, DbRestDailyCandleResponse.DailyCandleItem item) {
@@ -366,7 +364,7 @@ public class CandleDataService {
      * 외부 API 응답 데이터를 WeeklyCandle 엔티티로 변환합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param item 외부 API에서 받은 주봉 데이터 항목
+     * @param item      외부 API에서 받은 주봉 데이터 항목
      * @return 변환된 WeeklyCandle 엔티티, 변환 실패 시 null
      */
     private WeeklyCandle convertToWeeklyCandle(String stockCode, DbRestWeeklyCandleResponse.WeeklyCandleItem item) {
@@ -396,7 +394,7 @@ public class CandleDataService {
      * 외부 API 응답 데이터를 MonthlyCandle 엔티티로 변환합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param item 외부 API에서 받은 월봉 데이터 항목
+     * @param item      외부 API에서 받은 월봉 데이터 항목
      * @return 변환된 MonthlyCandle 엔티티, 변환 실패 시 null
      */
     private MonthlyCandle convertToMonthlyCandle(String stockCode, DbRestMonthlyCandleResponse.MonthlyCandleItem item) {
@@ -443,9 +441,9 @@ public class CandleDataService {
      * 주어진 조건에 따라 캔들 데이터를 조회합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param interval 캔들 간격 (1min, day, week, month)
-     * @param fromTs 조회 시작 시점 (Unix timestamp, null인 경우 기본값 적용)
-     * @param toTs 조회 종료 시점 (Unix timestamp, null인 경우 현재 시각)
+     * @param interval  캔들 간격 (1min, day, week, month)
+     * @param fromTs    조회 시작 시점 (Unix timestamp, null인 경우 기본값 적용)
+     * @param toTs      조회 종료 시점 (Unix timestamp, null인 경우 현재 시각)
      * @return 캔들 데이터 응답 객체
      */
     public CandleApiResponse getCandleData(String stockCode, String interval, Long fromTs, Long toTs) {
@@ -479,8 +477,8 @@ public class CandleDataService {
      * 분봉 캔들 데이터를 조회합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param fromTs 조회 시작 시점 (Unix timestamp)
-     * @param toTs 조회 종료 시점 (Unix timestamp)
+     * @param fromTs    조회 시작 시점 (Unix timestamp)
+     * @param toTs      조회 종료 시점 (Unix timestamp)
      * @return 분봉 캔들 데이터 응답 리스트
      */
     private List<CandleDataResponse> getMinuteCandleData(String stockCode, Long fromTs, Long toTs) {
@@ -503,8 +501,8 @@ public class CandleDataService {
      * 일봉 캔들 데이터를 조회합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param fromTs 조회 시작 시점 (Unix timestamp)
-     * @param toTs 조회 종료 시점 (Unix timestamp)
+     * @param fromTs    조회 시작 시점 (Unix timestamp)
+     * @param toTs      조회 종료 시점 (Unix timestamp)
      * @return 일봉 캔들 데이터 응답 리스트
      */
     private List<CandleDataResponse> getDailyCandleData(String stockCode, Long fromTs, Long toTs) {
@@ -527,8 +525,8 @@ public class CandleDataService {
      * 주봉 캔들 데이터를 조회합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param fromTs 조회 시작 시점 (Unix timestamp)
-     * @param toTs 조회 종료 시점 (Unix timestamp)
+     * @param fromTs    조회 시작 시점 (Unix timestamp)
+     * @param toTs      조회 종료 시점 (Unix timestamp)
      * @return 주봉 캔들 데이터 응답 리스트
      */
     private List<CandleDataResponse> getWeeklyCandleData(String stockCode, Long fromTs, Long toTs) {
@@ -551,8 +549,8 @@ public class CandleDataService {
      * 월봉 캔들 데이터를 조회합니다.
      *
      * @param stockCode 주식 종목 코드
-     * @param fromTs 조회 시작 시점 (Unix timestamp)
-     * @param toTs 조회 종료 시점 (Unix timestamp)
+     * @param fromTs    조회 시작 시점 (Unix timestamp)
+     * @param toTs      조회 종료 시점 (Unix timestamp)
      * @return 월봉 캔들 데이터 응답 리스트
      */
     private List<CandleDataResponse> getMonthlyCandleData(String stockCode, Long fromTs, Long toTs) {
@@ -574,7 +572,7 @@ public class CandleDataService {
     /**
      * 시작 시간의 기본값을 계산합니다.
      *
-     * @param fromTs 사용자가 지정한 시작 시점 (Unix timestamp)
+     * @param fromTs      사용자가 지정한 시작 시점 (Unix timestamp)
      * @param defaultDays fromTs가 null인 경우 사용할 기본 일수
      * @return 계산된 시작 시간 (ZonedDateTime)
      */
@@ -601,7 +599,7 @@ public class CandleDataService {
     /**
      * 시작 날짜의 기본값을 계산합니다.
      *
-     * @param fromTs 사용자가 지정한 시작 시점 (Unix timestamp)
+     * @param fromTs      사용자가 지정한 시작 시점 (Unix timestamp)
      * @param defaultDays fromTs가 null인 경우 사용할 기본 일수
      * @return 계산된 시작 날짜 (LocalDate)
      */
