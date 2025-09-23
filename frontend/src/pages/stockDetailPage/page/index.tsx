@@ -7,7 +7,7 @@ import StockMetadataSkeleton from '@/widgets/stockMetadata/ui/Skeleton';
 import StockChartSkeleton from '@/widgets/stockChart/ui/Skeleton';
 import OrderBookWidget from '@/widgets/orderBook';
 import { TradeExecutionContainer } from '@/widgets/tradeExecution';
-import { OrderForm } from '@/widgets/order';
+import { OrderContainer } from '@/widgets/order';
 import { useStockMetadata } from '@/entities/stock/model/hooks';
 import StockDetailLayout from '../ui/StockDetailLayout';
 import StockDetailHeader from '../ui/StockDetailHeader';
@@ -75,7 +75,7 @@ export default function StockDetailPage() {
             padding={true}
             testId="stock-detail-section-order"
           >
-            <OrderForm
+            <OrderContainer
               stockCode={stockCode}
               currentPrice={stock?.price || 0}
               onOrderSuccess={handleOrderSuccess}
