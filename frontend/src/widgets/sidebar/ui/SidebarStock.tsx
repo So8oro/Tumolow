@@ -23,6 +23,15 @@ function SidebarStock({
       ? new Intl.NumberFormat('ko-KR').format(stockPrice)
       : stockPrice;
 
+  const logos = import.meta.glob(`/src/assets/companyLogos/*.png`, {
+    eager: true,
+  });
+
+  function getLogo(stockCode: string) {
+    const key = `/src/assets/companyLogos/${stockCode}.png`;
+    return (logos[key] as { default: string })?.default ?? '';
+  }
+
   return (
     <div
       className={clsx(
@@ -32,7 +41,7 @@ function SidebarStock({
     >
       <div className="flex items-center justify-between gap-3">
         <img
-          src={`/src/assets/companyLogos/${stockCode}.png`}
+          src={getLogo(stockCode)}
           alt={stockName}
           className="h-8 w-8 rounded-full"
         />
