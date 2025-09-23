@@ -33,7 +33,7 @@ function Header() {
         </div>
       </header>
 
-      <Suspense fallback={<div>검색 로딩 중...</div>}>
+      <Suspense fallback={null}>
         <StockSearchModal
           isOpen={isSearchModalOpen}
           onClose={closeSearchModal}

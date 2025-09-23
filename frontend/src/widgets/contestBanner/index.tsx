@@ -4,8 +4,7 @@ function ContestBanner() {
   const navigate = useNavigate();
 
   const handleBannerClick = () => {
-    // 모의투자대회 페이지로 이동 (추후 구현)
-    console.log('모의투자대회 배너 클릭');
+    navigate('/competition');
   };
 
   return (

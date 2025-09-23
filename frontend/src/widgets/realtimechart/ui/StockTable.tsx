@@ -1,6 +1,6 @@
-import { Heart } from 'lucide-react';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
+import InterestHeart from '@/entities/interestStock/ui/InterestHeart';
 
 interface StockTableProps {
   stocks: StockDetail[];
@@ -9,6 +9,7 @@ interface StockTableProps {
   itemsPerPage: number;
   onStockClick: (stock: StockDetail) => void;
   onFavoriteClick?: (stock: StockDetail) => void;
+  interestStockCodes?: string[];
 }
 
 export function StockTable({ 
@@ -17,7 +18,8 @@ export function StockTable({
   currentPage,
   itemsPerPage,
   onStockClick, 
-  onFavoriteClick 
+  onFavoriteClick,
+  interestStockCodes = []
 }: StockTableProps) {
   const isThreeColumns = selectedTab === '거래대금' || selectedTab === '거래량';
   
@@ -71,15 +73,14 @@ export function StockTable({
             <td className="py-4 px-3">
               <div className="flex items-center space-x-2">
                 {/* 종목 즐겨찾기 버튼 */}
-                <button 
-                  className="text-gray-300 hover:text-red-500 transition-colors"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onFavoriteClick?.(stock);
-                  }}
-                >
-                  <Heart className="w-3.5 h-3.5" />
-                </button>
+                <div onClick={(e) => e.stopPropagation()}>
+                  <InterestHeart
+                    stockName={getCompanyName(stock.stockCode) || stock.name || stock.stockCode}
+                    isInterestStock={interestStockCodes.includes(stock.stockCode)}
+                    onClick={() => onFavoriteClick?.(stock)}
+                    className="w-3.5 h-3.5"
+                  />
+                </div>
                 {/* 순위 */}
                 <span className="text-gray-500 text-xs font-medium w-5 text-center">
                   {(currentPage - 1) * itemsPerPage + index + 1}

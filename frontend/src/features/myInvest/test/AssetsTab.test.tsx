@@ -261,6 +261,49 @@ describe('AssetsTab', () => {
 
       expect(screen.getByTestId('empty-state')).toBeInTheDocument();
     });
+
+    test('데이터가 없을 때 0원으로 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: null,
+        holdings: null
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      expect(assetCards[0]).toHaveAttribute('data-value', '0원'); // 보유주식 0원
+      expect(assetCards[1]).toHaveAttribute('data-value', '0원'); // 예수금 0원
+    });
+
+    test('cashBalance가 없을 때 예수금이 0원으로 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: null,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      const cashCard = assetCards.find(card => 
+        card.getAttribute('data-title') === '예수금'
+      );
+      expect(cashCard).toHaveAttribute('data-value', '0원');
+    });
+
+    test('holdings가 없을 때 보유주식이 0원으로 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: null
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      const stockCard = assetCards.find(card => 
+        card.getAttribute('data-title') === '보유주식'
+      );
+      expect(stockCard).toHaveAttribute('data-value', '0원');
+    });
   });
 
   describe('데이터 계산 테스트', () => {

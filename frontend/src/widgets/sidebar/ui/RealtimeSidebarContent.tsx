@@ -8,10 +8,19 @@ import { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
 import { REALTIME_TABS } from '@/widgets/realtimechart/model/constant';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import { useQueryClient } from '@tanstack/react-query';
+import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
 function RealtimeSidebarContent() {
+  const sidebarState = useSidebarStore(s => s.sidebarState);
+  const isSidebarOpen = sidebarState !== 'closed';
+  const isRealtimeTabOpen = sidebarState === SidebarContentLabel.realtime;
+  
   const { data } = useRealtimeChart(
     useRealtimeCategoryStore.getState()
       .realtimeCategoryState as RealtimeCategoryLabel,
+    {
+      refetchInterval: (isSidebarOpen && isRealtimeTabOpen) ? 5000 : 0, // 사이드바가 열려있고 실시간 탭일 때만 폴링
+      refetchIntervalInBackground: false,
+    }
   );
   const queryClient = useQueryClient();
 

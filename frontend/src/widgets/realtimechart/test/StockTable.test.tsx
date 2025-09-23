@@ -3,6 +3,23 @@ import { StockTable } from '../ui/StockTable';
 import { masterFile } from '@/entities/stock/model/masterFile';
 import type { StockDetail } from '../model/realtimechartTypes';
 
+// InterestHeart 컴포넌트 모킹
+jest.mock('@/entities/interestStock/ui/InterestHeart', () => {
+  return function MockInterestHeart({ stockName, isInterestStock, onClick, className }: any) {
+    return (
+      <button 
+        data-testid="interest-heart" 
+        data-stock-name={stockName}
+        data-is-interest={isInterestStock}
+        onClick={onClick}
+        className={className}
+      >
+        {isInterestStock ? '❤️' : '🤍'}
+      </button>
+    );
+  };
+});
+
 // 마스터파일 기반 테스트 데이터 생성
 const generateTestStockData = (count: number = 5): StockDetail[] => {
   return masterFile.slice(0, count).map((stock, index) => {
@@ -32,6 +49,7 @@ const generateTestStockData = (count: number = 5): StockDetail[] => {
 const mockStocks = generateTestStockData(3);
 const mockOnStockClick = jest.fn();
 const mockOnFavoriteClick = jest.fn();
+const mockInterestStockCodes = [mockStocks[0].stockCode]; // 첫 번째 종목만 관심종목으로 설정
 
 describe('StockTable', () => {
   beforeEach(() => {
@@ -48,6 +66,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -63,6 +82,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -81,6 +101,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -117,6 +138,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -131,6 +153,7 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래량"
+          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
@@ -149,6 +172,7 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="급상승"
+          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
@@ -166,6 +190,7 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="급하락"
+          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
@@ -189,6 +214,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -198,7 +224,7 @@ describe('StockTable', () => {
       expect(mockOnStockClick).toHaveBeenCalledWith(mockStocks[0]);
     });
 
-    test('즐겨찾기 버튼 클릭 시 onFavoriteClick이 호출된다', () => {
+    test('InterestHeart 컴포넌트가 올바르게 렌더링된다', () => {
       render(
         <StockTable
           stocks={mockStocks}
@@ -207,18 +233,46 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
-      const favoriteButtons = screen.getAllByRole('button');
-      const firstFavoriteButton = favoriteButtons[0]; // 첫 번째 즐겨찾기 버튼
+      const interestHearts = screen.getAllByTestId('interest-heart');
+      expect(interestHearts).toHaveLength(3);
+
+      // 첫 번째 종목은 관심종목으로 설정되어 있음
+      expect(interestHearts[0]).toHaveAttribute('data-is-interest', 'true');
+      expect(interestHearts[0]).toHaveTextContent('❤️');
+
+      // 나머지 종목들은 관심종목이 아님
+      expect(interestHearts[1]).toHaveAttribute('data-is-interest', 'false');
+      expect(interestHearts[1]).toHaveTextContent('🤍');
+      expect(interestHearts[2]).toHaveAttribute('data-is-interest', 'false');
+      expect(interestHearts[2]).toHaveTextContent('🤍');
+    });
+
+    test('InterestHeart 클릭 시 onFavoriteClick이 호출된다', () => {
+      render(
+        <StockTable
+          stocks={mockStocks}
+          selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
+          onStockClick={mockOnStockClick}
+          onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
+        />
+      );
+
+      const interestHearts = screen.getAllByTestId('interest-heart');
+      const firstInterestHeart = interestHearts[0];
       
-      fireEvent.click(firstFavoriteButton);
+      fireEvent.click(firstInterestHeart);
 
       expect(mockOnFavoriteClick).toHaveBeenCalledWith(mockStocks[0]);
     });
 
-    test('즐겨찾기 버튼 클릭 시 이벤트 전파가 중단된다', () => {
+    test('InterestHeart 클릭 시 이벤트 전파가 중단된다', () => {
       render(
         <StockTable
           stocks={mockStocks}
@@ -227,13 +281,14 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
-      const favoriteButtons = screen.getAllByRole('button');
-      const firstFavoriteButton = favoriteButtons[0];
+      const interestHearts = screen.getAllByTestId('interest-heart');
+      const firstInterestHeart = interestHearts[0];
       
-      fireEvent.click(firstFavoriteButton);
+      fireEvent.click(firstInterestHeart);
 
       // onStockClick이 호출되지 않아야 함 (이벤트 전파 중단)
       expect(mockOnStockClick).not.toHaveBeenCalled();
@@ -251,6 +306,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -268,6 +324,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -285,6 +342,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={mockInterestStockCodes}
         />
       );
 
@@ -298,6 +356,7 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래량"
+          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
@@ -321,6 +380,7 @@ describe('StockTable', () => {
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
+          interestStockCodes={[]}
         />
       );
 
