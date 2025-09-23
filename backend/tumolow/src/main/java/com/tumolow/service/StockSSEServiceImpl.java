@@ -2,8 +2,10 @@ package com.tumolow.service;
 
 import com.tumolow.dto.ExecEvent;
 import com.tumolow.dto.QuoteEvent;
+import com.tumolow.dto.TradeEvent;
 import com.tumolow.enums.StockDataType;
 import com.tumolow.repository.EmitterRepositoryImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -11,10 +13,12 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
+@Slf4j
 @Service
 public class StockSSEServiceImpl implements StockSSEService {
 
@@ -29,8 +33,32 @@ public class StockSSEServiceImpl implements StockSSEService {
     }
 
     @Override
-    public SseEmitter subscribe(Long userId, String stockCode, StockDataType type) {
+    public SseEmitter subscribeStockInfo(Long userId, String stockCode, StockDataType type) {
         String topic = generateTopic(stockCode, type);
+        String emitterId = generateEmitterId(topic, userId);
+
+        SseEmitter sseEmitter = new SseEmitter(TIMEOUT);
+        sseEmitter.onCompletion(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
+        sseEmitter.onTimeout(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
+
+        if (emitterRepository.findByTopicAndEmitterId(topic, emitterId).isPresent()) {
+            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
+        }
+
+        emitterRepository.addSseEmitter(topic, emitterId, sseEmitter);
+
+        try {
+            sendSseEmitterData(sseEmitter, "Connected: " + emitterId);
+        } catch (IOException e) {
+            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
+        }
+
+        return sseEmitter;
+    }
+
+    @Override
+    public SseEmitter subscribeTrade(Long userId) {
+        String topic = "trade";
         String emitterId = generateEmitterId(topic, userId);
 
         SseEmitter sseEmitter = new SseEmitter(TIMEOUT);
@@ -84,6 +112,27 @@ public class StockSSEServiceImpl implements StockSSEService {
                 }
             }, sseExecutor);
         });
+    }
+
+    @Override
+    public void handleTradeEvent(TradeEvent tradeEvent) {
+        Long userId = tradeEvent.getOrderDto().getUserId();
+        String topic = "trade";
+        String emitterId = generateEmitterId(topic, userId);
+
+        Optional<SseEmitter> byTopicAndEmitterId = emitterRepository.findByTopicAndEmitterId(topic, emitterId);
+        if (byTopicAndEmitterId.isEmpty()) {
+            log.debug("topic이 없거나 emitterId가 없습니다.");
+            return;
+        }
+
+        SseEmitter sseEmitter = byTopicAndEmitterId.get();
+        try {
+            sendSseEmitterData(sseEmitter, tradeEvent);
+        } catch (IOException e) {
+            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
+            log.error("체결 통보가 정상적으로 전송되지 않았습니다. userID:{}, {}", userId, e.getMessage());
+        }
     }
 
     @Override
