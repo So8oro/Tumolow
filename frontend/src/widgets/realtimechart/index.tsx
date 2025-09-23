@@ -28,8 +28,6 @@ function RealtimeChart({ className = '' }: RealtimeChartProps) {
       {/* 콘텐츠: 위젯 크기에 맞게 */}
       <div className="relative w-full flex-1 overflow-hidden px-4 pb-4">
         <RealtimeChartContentWithSuspense selectedTab={selectedTab} />
-
-        <ChartOverlay isVisible={isOverlayVisible} onClose={hideOverlay} />
       </div>
     </div>
   );
