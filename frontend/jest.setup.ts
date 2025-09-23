@@ -106,3 +106,8 @@ class MockXMLHttpRequest {
 }
 
 (global as any).XMLHttpRequest = MockXMLHttpRequest;
+
+jest.mock('@/shared/lib/logoLoader', () => {
+  const getLogo = jest.fn((code: string) => `/mock/${code}.png`);
+  return { getLogo };
+});

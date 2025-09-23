@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { SidebarStockData } from '@/widgets/sidebar/model/constants';
 import Sign from '@/shared/ui/Sign';
+import { getLogo } from '@/shared/lib/logoLoader';
 
 function SidebarStock({
   sidebarStockData,
@@ -22,15 +23,6 @@ function SidebarStock({
     typeof stockPrice === 'number'
       ? new Intl.NumberFormat('ko-KR').format(stockPrice)
       : stockPrice;
-
-  const logos = import.meta.glob(`/src/assets/companyLogos/*.png`, {
-    eager: true,
-  });
-
-  function getLogo(stockCode: string) {
-    const key = `/src/assets/companyLogos/${stockCode}.png`;
-    return (logos[key] as { default: string })?.default ?? '';
-  }
 
   return (
     <div
