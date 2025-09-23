@@ -8,6 +8,9 @@ import { getCompanyName } from '@/entities/stock/model/masterFile';
 // 훅들 모킹
 jest.mock('@/entities/order/model/hooks');
 jest.mock('@/entities/stock/model/masterFile');
+jest.mock('@/shared/lib/logoLoader', () => ({
+  getLogo: jest.fn((stockCode: string) => `/mock/${stockCode}.png`),
+}));
 jest.mock('sonner', () => ({
   toast: {
     success: jest.fn(),

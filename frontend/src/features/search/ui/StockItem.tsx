@@ -1,5 +1,6 @@
 import type { StockItemProps } from '../model/types';
 import { formatPrice, formatChangeRate, getChangeRateColorClass } from '../lib/searchUtils';
+import { getLogo } from '@/shared/lib/logoLoader';
 
 const StockItem = ({ stock, isSelected, onClick, showPrice = true }: StockItemProps) => {
   return (
@@ -12,7 +13,7 @@ const StockItem = ({ stock, isSelected, onClick, showPrice = true }: StockItemPr
       <div className="flex items-center gap-4">
         <div className="relative">
           <img
-            src={`/src/assets/companyLogos/${stock.stockCode}.png`}
+            src={getLogo(stock.stockCode)}
             alt={stock.companyName}
             className="w-10 h-10 rounded-lg object-cover border border-gray-100"
             onError={(e) => {

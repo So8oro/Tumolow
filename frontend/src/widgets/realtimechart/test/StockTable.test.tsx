@@ -20,6 +20,11 @@ jest.mock('@/entities/interestStock/ui/InterestHeart', () => {
   };
 });
 
+// getLogo 함수 모킹
+jest.mock('@/shared/lib/logoLoader', () => ({
+  getLogo: jest.fn((stockCode: string) => `/mock/${stockCode}.png`),
+}));
+
 // 마스터파일 기반 테스트 데이터 생성
 const generateTestStockData = (count: number = 5): StockDetail[] => {
   return masterFile.slice(0, count).map((stock, index) => {
