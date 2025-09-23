@@ -52,9 +52,9 @@ jest.mock('@/entities/asset', () => ({
       {stockCode}: {price}원 ({qty}주)
     </div>
   ),
-  AccountInfo: ({ accountNumber, totalAssets, isLoading }: any) => (
+  AccountInfo: ({ totalAssets, isLoading }: any) => (
     <div data-testid="account-info" data-loading={isLoading}>
-      계좌: {accountNumber}, 총자산: {totalAssets}원
+      총자산: {totalAssets}원
     </div>
   )
 }));
@@ -180,7 +180,6 @@ describe('AssetsTab', () => {
       renderWithQueryClient(<AssetsTab />);
 
       expect(screen.getByTestId('account-info')).toBeInTheDocument();
-      expect(screen.getByText(/계좌:/)).toBeInTheDocument();
       expect(screen.getByText(/총자산:/)).toBeInTheDocument();
     });
 
@@ -260,6 +259,49 @@ describe('AssetsTab', () => {
       renderWithQueryClient(<AssetsTab />);
 
       expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    });
+
+    test('데이터가 없을 때 0원으로 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: null,
+        holdings: null
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      expect(assetCards[0]).toHaveAttribute('data-value', '0원'); // 보유주식 0원
+      expect(assetCards[1]).toHaveAttribute('data-value', '0원'); // 예수금 0원
+    });
+
+    test('cashBalance가 없을 때 예수금이 0원으로 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: null,
+        holdings: mockHoldings
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      const cashCard = assetCards.find(card => 
+        card.getAttribute('data-title') === '예수금'
+      );
+      expect(cashCard).toHaveAttribute('data-value', '0원');
+    });
+
+    test('holdings가 없을 때 보유주식이 0원으로 표시된다', () => {
+      mockUseAssetsData.mockReturnValue({
+        cashBalance: mockCashBalance,
+        holdings: null
+      });
+
+      renderWithQueryClient(<AssetsTab />);
+
+      const assetCards = screen.getAllByTestId('asset-card');
+      const stockCard = assetCards.find(card => 
+        card.getAttribute('data-title') === '보유주식'
+      );
+      expect(stockCard).toHaveAttribute('data-value', '0원');
     });
   });
 

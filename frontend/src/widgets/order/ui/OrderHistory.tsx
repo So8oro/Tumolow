@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useOrderHistory, useCancelOrder } from '@/entities/order/model/hooks';
 import { OrderHistoryItem } from '@/entities/order/model/types';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
+import { getLogo } from '@/shared/lib/logoLoader';
 import {
   getStatusText,
   getStatusColor,
@@ -90,7 +91,7 @@ const OrderHistory: React.FC<OrderHistoryProps> = ({
                     {/* 기업 로고 */}
                     <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
                       <img
-                        src={`/src/assets/companyLogos/${order.stockCode}.png`}
+                        src={getLogo(order.stockCode)}
                         alt={`${companyName} 로고`}
                         className="h-full w-full object-cover"
                         onError={e => {

@@ -1,5 +1,3 @@
-import { Copy } from "lucide-react";
-
 interface AccountInfoProps {
   accountNumber: string;
   totalAssets: number;
@@ -22,12 +20,6 @@ function AccountInfo({
 
   return (
     <div className={`mb-6 ${className}`}>
-      <div className="flex items-center space-x-2 text-gray-600 mb-2">
-        <span className="text-sm">투모로우 {accountNumber}</span>
-        <button className="p-1 hover:bg-gray-100 rounded">
-          <Copy className="w-4 h-4" />
-        </button>
-      </div>
       <div className="text-5xl font-bold text-gray-900 mb-4">
         {isLoading ? (
           <div className="h-16 w-64 animate-pulse rounded bg-gray-200" />

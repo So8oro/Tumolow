@@ -102,6 +102,11 @@ jest.mock('@/entities/stock/model/masterFile', () => ({
   }),
 }));
 
+// getLogo 함수 모킹
+jest.mock('@/shared/lib/logoLoader', () => ({
+  getLogo: jest.fn((stockCode: string) => `/mock/${stockCode}.png`),
+}));
+
 describe('TransactionDetail', () => {
   describe('렌더링 테스트', () => {
     test('TransactionDetail이 정상적으로 렌더링된다', () => {

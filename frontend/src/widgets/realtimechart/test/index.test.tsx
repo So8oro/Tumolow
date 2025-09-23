@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import RealtimeChart from '../index';
 
 // useRealtimeChart 훅을 모킹 - Suspense 모드
@@ -25,13 +26,29 @@ jest.mock('@/features/realtimechart/api/realtimechart', () => ({
   })
 }));
 
+// QueryClient 생성
+const createTestQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
+});
+
+const renderWithProviders = (component: React.ReactElement) => {
+  const queryClient = createTestQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        {component}
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+};
+
 describe('RealtimeChart', () => {
     beforeEach(() => {
-        render(
-          <MemoryRouter>
-            <RealtimeChart />
-          </MemoryRouter>
-        );
+        renderWithProviders(<RealtimeChart />);
     });
 
     test('RealtimeChart 컴포넌트가 렌더링 된다.', () => {
