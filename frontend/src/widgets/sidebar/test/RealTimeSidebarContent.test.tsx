@@ -2,6 +2,7 @@ jest.mock('@/features/realtimechart/api/realtimechart');
 import { act, render, screen, waitFor } from '@testing-library/react';
 import RealtimeSidebarContent from '@/widgets/sidebar/ui/RealtimeSidebarContent';
 import { QueryProvider } from '@/app/providers/QueryProvider';
+import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
 import { RealtimeChartResponseMock } from '@/widgets/sidebar/model/mocks';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import useRealtimeCategoryStore, {
@@ -31,11 +32,7 @@ describe('RealtimeSidebarContent', () => {
         ),
       },
     });
-    render(
-      <QueryProvider>
-        <RealtimeSidebarContent />
-      </QueryProvider>,
-    );
+    render(<MemoryRouterWrapped component={<RealtimeSidebarContent />} />);
     await waitFor(() => {
       expect(screen.getByLabelText('실시간 주식')).toBeInTheDocument();
     });
@@ -59,11 +56,7 @@ describe('RealtimeSidebarContent', () => {
             },
           });
         });
-        render(
-          <QueryProvider>
-            <RealtimeSidebarContent />
-          </QueryProvider>,
-        );
+        render(<MemoryRouterWrapped component={<RealtimeSidebarContent />} />);
       });
 
       test(`사이드바 상태가 "${item}" 일 때 RealtimeSidebarContent 컴포넌트가 렌더링 된다.`, async () => {

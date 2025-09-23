@@ -19,7 +19,7 @@ spring:
 
     # TimescaleDB 연결 정보 (캔들 데이터 전용)
     timescale:
-      url: jdbc:postgresql://localhost:${DB_PORT:5432}/${DB_NAME:tumolow}
+      url: jdbc:postgresql://tumolow.store:${DB_PORT:5432}/${DB_NAME:tumolow}
       username: ${DB_USERNAME}
       password: ${DB_PASSWORD}
       driver-class-name: org.postgresql.Driver

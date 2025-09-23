@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { SidebarStockData } from '@/widgets/sidebar/model/constants';
 import Sign from '@/shared/ui/Sign';
 import { getLogo } from '@/shared/lib/logoLoader';
+import { useNavigate } from 'react-router-dom';
 
 function SidebarStock({
   sidebarStockData,
@@ -10,6 +11,7 @@ function SidebarStock({
   sidebarStockData: SidebarStockData;
   className?: string;
 }) {
+  const navigate = useNavigate();
   const {
     stockName,
     stockPrice,
@@ -24,12 +26,25 @@ function SidebarStock({
       ? new Intl.NumberFormat('ko-KR').format(stockPrice)
       : stockPrice;
 
+  const handleClick = () => {
+    navigate(`/stockDetail/${stockCode}`);
+  };
+
   return (
     <div
       className={clsx(
-        'hover:bg-accent/50 flex w-full min-w-0 items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
+        'hover:bg-accent/50 flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors',
         className,
       )}
+      onClick={handleClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
     >
       <div className="flex items-center justify-between gap-3">
         <img
