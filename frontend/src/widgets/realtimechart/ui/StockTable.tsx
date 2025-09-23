@@ -12,13 +12,13 @@ interface StockTableProps {
   onFavoriteClick?: (stock: StockDetail) => void;
 }
 
-export function StockTable({ 
-  stocks, 
-  selectedTab, 
+export function StockTable({
+  stocks,
+  selectedTab,
   currentPage,
   itemsPerPage,
-  onStockClick, 
-  onFavoriteClick 
+  onStockClick,
+  onFavoriteClick,
 }: StockTableProps) {
   const isThreeColumns = selectedTab === '거래대금' || selectedTab === '거래량';
 
@@ -79,9 +79,9 @@ export function StockTable({
       </thead>
       <tbody>
         {stocks.map((stock: StockDetail, index: number) => (
-          <tr 
+          <tr
             key={stock.stockCode}
-            className="hover:bg-gray-50 transition-colors cursor-pointer border-b border-gray-50"
+            className="cursor-pointer border-b border-gray-50 transition-colors hover:bg-gray-50"
             onClick={() => onStockClick(stock)}
           >
             {/* 종목명 */}
@@ -98,7 +98,7 @@ export function StockTable({
                   <Heart className="h-3.5 w-3.5" />
                 </button>
                 {/* 순위 */}
-                <span className="text-gray-500 text-xs font-medium w-5 text-center">
+                <span className="w-5 text-center text-xs font-medium text-gray-500">
                   {(currentPage - 1) * itemsPerPage + index + 1}
                 </span>
                 {/* 종목 아이콘 */}
@@ -110,15 +110,18 @@ export function StockTable({
                     onError={e => {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
-                      const companyName = getCompanyName(stock.stockCode) || stock.name || '?';
+                      const companyName =
+                        getCompanyName(stock.stockCode) || stock.name || '?';
                       const firstChar = companyName.charAt(0);
                       target.parentElement!.innerHTML = `<span class="text-gray-500 text-xs font-bold">${firstChar}</span>`;
                     }}
                   />
                 </div>
                 {/* 종목명 */}
-                <span className="font-semibold text-gray-900 text-sm">
-                  {getCompanyName(stock.stockCode) || stock.name || stock.stockCode}
+                <span className="text-sm font-semibold text-gray-900">
+                  {getCompanyName(stock.stockCode) ||
+                    stock.name ||
+                    stock.stockCode}
                 </span>
               </div>
             </td>
