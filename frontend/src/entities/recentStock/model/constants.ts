@@ -1,6 +1,6 @@
 import { RecentStockResponse } from '@/entities/recentStock/model/response';
 
-export const RECENT_STOCK_LIST_KEY = 'recentStockList';
+export const RECENT_STOCK_LIST_KEY = 'recentStock';
 
 export const recentStockMock: RecentStockResponse = {
   Out: [

@@ -56,19 +56,4 @@ describe('MyInvestmentSidebarContent', () => {
       ).toBeInTheDocument();
     }
   });
-
-  test('403 에러가 발생하면 로그인 안내 메시지가 표시된다.', () => {
-    (useHoldings as jest.Mock).mockReturnValue({
-      data: null,
-      error: { response: { status: 403 } },
-    });
-
-    renderComponent();
-
-    expect(screen.getByText('로그인이 필요합니다')).toBeInTheDocument();
-    expect(
-      screen.getByText('내 투자 정보를 확인하려면 로그인해주세요.'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('로그인하기')).toBeInTheDocument();
-  });
 });

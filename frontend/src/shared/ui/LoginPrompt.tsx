@@ -1,14 +1,21 @@
 import { Link } from 'react-router-dom';
 import { User } from 'lucide-react';
+import clsx from 'clsx';
 
 interface LoginPromptProps {
   title: string;
+  className?: string;
   description: string;
 }
 
-function LoginPrompt({ title, description }: LoginPromptProps) {
+function LoginPrompt({ title, className, description }: LoginPromptProps) {
   return (
-    <div className="flex h-full flex-col items-center space-y-6 p-4 text-center">
+    <div
+      className={clsx(
+        'flex h-full flex-col items-center justify-center space-y-6 p-4 text-center',
+        className,
+      )}
+    >
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
         <User className="h-8 w-8 text-gray-400" />
       </div>
