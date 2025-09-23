@@ -1,6 +1,5 @@
 package com.tumolow.service;
 
-import com.tumolow.constants.StockSymbols;
 import com.tumolow.dto.CandleApiResponse;
 import com.tumolow.dto.CandleDataResponse;
 import com.tumolow.dto.external.DbRestDailyCandleResponse;
@@ -32,9 +31,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.AdditionalMatchers.not;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
