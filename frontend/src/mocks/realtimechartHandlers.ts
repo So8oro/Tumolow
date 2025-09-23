@@ -10,7 +10,7 @@ export const realtimechartHandlers = [
 		await new Promise(resolve => setTimeout(resolve, 1000));
 		
 		const url = new URL(request.url);
-		const sortBy = url.searchParams.get('sortBy') || '거래대금';
+		const sortBy = url.searchParams.get('sortBy') || 'amount';
 
 		// 마스터파일을 기반으로 실시간 데이터 시뮬레이션 - 실시간 변동 포함
 		const generateRealtimeData = (): StockDetail[] => {
@@ -32,7 +32,7 @@ export const realtimechartHandlers = [
 				
 				return {
 					stockCode: stock.stockCode,
-					name: stock.companyName,
+					// name 필드 제거 - API에서 제공하지 않음
 					price: price,
 					high: price + Math.floor(Math.abs(totalVariation) * 1000),
 					low: Math.max(1000, price - Math.floor(Math.abs(totalVariation) * 1000)),
@@ -53,23 +53,23 @@ export const realtimechartHandlers = [
 
 		// 더미이므로 정렬
 		const sortedData = [...dynamicData].sort((a, b) => {
-			if (sortBy === '거래대금') {
+			if (sortBy === 'amount') {
 				return b.amount - a.amount;
-			} else if (sortBy === '거래량') {
+			} else if (sortBy === 'volume') {
 				return b.volume - a.volume;
-			} else if (sortBy === '급상승') {
+			} else if (sortBy === 'gainers') {
 				return b.changeRate - a.changeRate;
-			} else if (sortBy === '급하락') {
+			} else if (sortBy === 'losers') {
 				return a.changeRate - b.changeRate;
 			}
 			return 0;
 		});
 		
 		const sortMap = {
-			거래대금: 'amount',
-			거래량: 'volume',
-			급상승: 'gainers',
-			급하락: 'losers',
+			amount: 'amount',
+			volume: 'volume',
+			gainers: 'gainers',
+			losers: 'losers',
 		};
 
 		return HttpResponse.json<RealtimeChartResponse>({

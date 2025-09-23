@@ -5,19 +5,20 @@ function RealtimeSidebarContentSkeleton() {
     <div
       role="region"
       aria-label="실시간 주식 Top 10 로딩 중"
-      className="space-y-1 p-4"
+      className="h-full space-y-1 bg-[#F6F7F9] p-4"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <div className="h-6 w-32 animate-pulse rounded bg-gray-200" />
+      <div className="mb-6 flex items-center gap-3 border-b border-gray-200 pb-4">
+        <div className="h-10 w-10 animate-pulse rounded-full bg-gradient-to-r from-orange-200 to-red-200" />
+        <div className="flex-1">
+          <div className="h-6 w-16 animate-pulse rounded bg-gray-200" />
+          <div className="mt-1 h-4 w-32 animate-pulse rounded bg-gray-200" />
+        </div>
       </div>
 
       <div className="mb-4 flex">
-        <SkeletonLine w="w-64" />
-      </div>
-
-      <div className="mb-4">
         <div className="h-10 w-full animate-pulse rounded-md bg-gray-200" />
       </div>
+
       <div aria-label="실시간 주식 리스트 로딩 중">
         {Array.from({ length: 10 }).map((_, index) => (
           <div

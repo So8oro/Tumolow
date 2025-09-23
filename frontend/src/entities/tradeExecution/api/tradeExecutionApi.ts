@@ -24,6 +24,11 @@ export const createTradeExecutionStream = (
 
   eventSource.onmessage = event => {
     try {
+      // "Connected:" 같은 연결 메시지는 무시
+      if (event.data.startsWith('Connected:') || event.data.trim() === '') {
+        return;
+      }
+
       const execution: TradeExecution = JSON.parse(event.data);
       console.log('체결 정보 SSE 데이터 수신:', execution);
       onData(execution);

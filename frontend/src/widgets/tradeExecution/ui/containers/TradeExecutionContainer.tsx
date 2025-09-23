@@ -11,6 +11,14 @@ const TradeExecutionContainer: React.FC<TradeExecutionContainerProps> = ({
 }) => {
   const { data: executions, isLoading, error } = useTradeExecution(stockCode);
 
+  console.log('체결 정보 컨테이너 렌더링:', {
+    stockCode,
+    isLoading,
+    error: error?.message,
+    executionsCount: executions?.length || 0,
+    sampleExecutions: executions?.slice(0, 2),
+  });
+
   if (error) {
     return (
       <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm">

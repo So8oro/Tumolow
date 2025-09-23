@@ -44,6 +44,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -57,6 +59,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -73,6 +77,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -82,6 +88,23 @@ describe('StockTable', () => {
       expect(screen.getByText('2')).toBeInTheDocument();
       expect(screen.getByText('3')).toBeInTheDocument();
     });
+
+    test('2페이지에서 순위가 올바르게 표시된다', () => {
+      render(
+        <StockTable
+          stocks={mockStocks}
+          selectedTab="거래대금"
+          currentPage={2}
+          itemsPerPage={10}
+          onStockClick={mockOnStockClick}
+          onFavoriteClick={mockOnFavoriteClick}
+        />
+      );
+
+      expect(screen.getByText('11')).toBeInTheDocument();
+      expect(screen.getByText('12')).toBeInTheDocument();
+      expect(screen.getByText('13')).toBeInTheDocument();
+    });
   });
 
   describe('탭별 헤더 테스트', () => {
@@ -90,6 +113,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -106,6 +131,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래량"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -122,6 +149,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="급상승"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -137,6 +166,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="급하락"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -154,6 +185,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -170,6 +203,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -188,6 +223,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -210,6 +247,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -225,6 +264,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -240,6 +281,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -255,6 +298,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래량"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />
@@ -272,6 +317,8 @@ describe('StockTable', () => {
         <StockTable
           stocks={[]}
           selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
           onStockClick={mockOnStockClick}
           onFavoriteClick={mockOnFavoriteClick}
         />

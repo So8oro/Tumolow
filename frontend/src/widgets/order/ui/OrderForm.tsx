@@ -9,6 +9,7 @@ import {
 import { useCreateOrder } from '@/entities/order/model/hooks';
 import { useMe } from '@/features/auth/api/me';
 import { useOrderStore } from '@/shared/store/orderStore';
+import { useCashBalance } from '@/entities/user/model/hooks';
 
 const OrderForm: React.FC<OrderFormProps> = ({
   stockCode,
@@ -24,6 +25,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
   // 훅
   const { createOrder, isLoading, error } = useCreateOrder();
   const { data: me, isLoading: isMeLoading } = useMe();
+  const { data: cashBalance, isLoading: isCashBalanceLoading } =
+    useCashBalance();
   const navigate = useNavigate();
 
   // 전역 상태
@@ -43,12 +46,52 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   }, [priceType, currentPrice, setOrderPrice]);
 
+  // 가격 변경 시 수량 재계산 (구매 가능 금액 대비)
+  useEffect(() => {
+    if (!cashBalance?.cashBalance) return;
+
+    const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
+    if (currentOrderPrice <= 0) return;
+
+    // 현재 수량으로 계산된 총 금액
+    const currentTotalAmount = orderQty * currentOrderPrice;
+
+    // 구매 가능 금액을 초과하는 경우 수량 조정
+    if (currentTotalAmount > cashBalance.cashBalance) {
+      const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
+      if (maxQty >= 1) {
+        setOrderQty(maxQty);
+      }
+    }
+  }, [orderPrice, currentPrice, priceType, cashBalance?.cashBalance]);
+
   // 수량 조절
-  const handleQtyChange = (value: number) => setOrderQty(Math.max(1, value));
+  const handleQtyChange = (value: number) => {
+    const newQty = Math.max(1, value);
+
+    // 구매 가능 금액 검증
+    if (cashBalance?.cashBalance) {
+      const currentOrderPrice =
+        priceType === 'LIMIT' ? orderPrice : currentPrice;
+      if (currentOrderPrice > 0) {
+        const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
+        setOrderQty(Math.min(newQty, maxQty));
+        return;
+      }
+    }
+
+    setOrderQty(newQty);
+  };
 
   const handleQtyPercentage = (percentage: number) => {
-    const maxAmount = 1_000_000; // 가정치
-    const maxQty = currentPrice > 0 ? Math.floor(maxAmount / currentPrice) : 1;
+    if (!cashBalance?.cashBalance) return;
+
+    // 현재 가격 (지정가면 orderPrice, 시장가면 currentPrice)
+    const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
+    if (currentOrderPrice <= 0) return;
+
+    // 구매 가능 금액 대비 수량 계산
+    const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
     const newQty = Math.floor((maxQty * percentage) / 100);
     setOrderQty(Math.max(1, newQty));
   };
@@ -59,8 +102,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
     // 로그인 상태 확인
     if (!me) {
-      // 로그인되지 않은 경우 로그인 페이지로 이동
-      navigate('/login');
+      // 로그인되지 않은 경우 로그인 페이지로 이동 (현재 경로를 state로 전달)
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          message: '주문을 위해 로그인이 필요합니다.',
+        },
+      });
       return;
     }
 
@@ -180,13 +228,36 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
         {/* 수량 (입력 + 스텝퍼 버튼) */}
         <div>
-          <label className="mb-1 block text-xs text-gray-500">수량</label>
+          <label className="mb-1 block text-xs text-gray-500">
+            수량
+            {cashBalance?.cashBalance && (
+              <span className="ml-2 text-gray-400">
+                (최대:{' '}
+                {(() => {
+                  const currentOrderPrice =
+                    priceType === 'LIMIT' ? orderPrice : currentPrice;
+                  return currentOrderPrice > 0
+                    ? Math.floor(cashBalance.cashBalance / currentOrderPrice)
+                    : 0;
+                })()}
+                주)
+              </span>
+            )}
+          </label>
           <div className="flex gap-1">
             <input
               type="number"
               value={orderQty}
-              onChange={e => setOrderQty(Number(e.target.value))}
+              onChange={e => handleQtyChange(Number(e.target.value))}
               min={1}
+              max={(() => {
+                if (!cashBalance?.cashBalance) return undefined;
+                const currentOrderPrice =
+                  priceType === 'LIMIT' ? orderPrice : currentPrice;
+                return currentOrderPrice > 0
+                  ? Math.floor(cashBalance.cashBalance / currentOrderPrice)
+                  : undefined;
+              })()}
               className="w-full border border-gray-300 px-3 py-2 text-center text-sm focus:outline-none"
             />
             <button
@@ -233,7 +304,13 @@ const OrderForm: React.FC<OrderFormProps> = ({
         <div className="rounded-md bg-gray-50 p-3 text-sm">
           <div className="flex justify-between">
             <span>구매가능 금액</span>
-            <span className="font-medium">0원</span>
+            <span className="font-medium">
+              {isCashBalanceLoading ? (
+                <span className="text-gray-400">로딩 중...</span>
+              ) : (
+                `${(cashBalance?.cashBalance || 0).toLocaleString()}원`
+              )}
+            </span>
           </div>
           <div className="mt-1 flex justify-between">
             <span>총 주문 금액</span>

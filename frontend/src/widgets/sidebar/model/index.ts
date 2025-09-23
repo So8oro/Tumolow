@@ -44,3 +44,21 @@ export function sortStocks(
 
   return arr;
 }
+
+import useChatStore from '@/widgets/sidebar/model/useChatStore';
+import { FormEvent } from 'react';
+import { postChat } from '@/features/postChat/requests';
+
+export const submitChatting = (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  const formData = new FormData(e.target as HTMLFormElement);
+  if (formData.get('text') === '') return;
+  e.currentTarget.reset();
+  const text = formData.get('text') as string;
+  useChatStore.getState().addChat({
+    content: text,
+    sender: 'user',
+    timestamp: new Date(),
+  });
+  postChat(text);
+};

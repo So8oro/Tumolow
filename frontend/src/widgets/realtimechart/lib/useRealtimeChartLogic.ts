@@ -5,20 +5,22 @@ import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTyp
 
 interface UseRealtimeChartLogicProps {
   stocks: StockDetail[];
+  selectedTab: string;
   itemsPerPage?: number;
 }
 
 export const useRealtimeChartLogic = ({ 
   stocks, 
+  selectedTab,
   itemsPerPage = 10 
 }: UseRealtimeChartLogicProps) => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
 
-  // stocks 데이터가 변경될 때마다 페이지를 1로 리셋
+  // 탭이 변경될 때 페이지를 1로 리셋
   useEffect(() => {
     setCurrentPage(1);
-  }, [stocks]);
+  }, [selectedTab]);
 
   const totalPages = calculateTotalPages(stocks.length, itemsPerPage);
   const currentItems = paginateData(stocks, currentPage, itemsPerPage);

@@ -86,4 +86,18 @@ public interface MinuteCandleRepository extends JpaRepository<MinuteCandle, Cand
             @Param("from") ZonedDateTime from,
             @Param("to") ZonedDateTime to,
             @Param("stockCodes") List<String> stockCodes);
+
+    /**
+     * 특정 시간과 종목 코드로 데이터 존재 여부 확인
+     * TimescaleDB 최적화: time 컬럼을 우선 조건으로 사용하여 파티션 프루닝 활용
+     */
+    @Query(value = """
+        SELECT EXISTS(
+            SELECT 1 FROM minute_candles
+            WHERE time = :time AND stock_code = :stockCode
+        )
+        """, nativeQuery = true)
+    boolean existsByTimeAndStockCode(
+            @Param("time") ZonedDateTime time,
+            @Param("stockCode") String stockCode);
 }

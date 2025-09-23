@@ -5,11 +5,16 @@ import { useMe } from '@/features/auth/api/me';
 import LoginButtonSkeleton from '@/widgets/header/ui/LoginButtonSkelton';
 import UserMenu from '@/widgets/header/ui/UserMenu';
 import { Suspense } from 'react';
-import { StockSearchModal, SearchTriggerButton, useSearchTrigger } from '@/features/search';
+import {
+  StockSearchModal,
+  SearchTriggerButton,
+  useSearchTrigger,
+} from '@/features/search';
 
 function Header() {
   const { data: me, isLoading } = useMe();
-  const { isSearchModalOpen, openSearchModal, closeSearchModal } = useSearchTrigger();
+  const { isSearchModalOpen, openSearchModal, closeSearchModal } =
+    useSearchTrigger();
 
   return (
     <>
@@ -27,9 +32,9 @@ function Header() {
           )}
         </div>
       </header>
-      
+
       <Suspense fallback={<div>검색 로딩 중...</div>}>
-        <StockSearchModal 
+        <StockSearchModal
           isOpen={isSearchModalOpen}
           onClose={closeSearchModal}
         />

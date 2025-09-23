@@ -15,7 +15,7 @@ import org.springframework.util.StopWatch;
 @Component
 public class LoggingAspect {
 
-    @Around("execution(* com.tumolow.service..*(..)) && !execution(* com.tumolow.service.StockSSEServiceImpl.*(..)) && !execution(* com.tumolow.service.StockInfoService.handleExecEvent(..))")
+    @Around("execution(* com.tumolow.service.KakaoOAuth2ServiceImpl.*(..))")
     public Object logServiceMethods(ProceedingJoinPoint joinPoint) throws Throwable {
         String className = joinPoint.getTarget().getClass().getSimpleName();
         String methodName = joinPoint.getSignature().getName();

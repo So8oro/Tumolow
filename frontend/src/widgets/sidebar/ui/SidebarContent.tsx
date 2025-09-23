@@ -10,6 +10,7 @@ import RecentSidebarContent from '@/widgets/sidebar/ui/RecentSidebarContent';
 import RecentSidebarContentSkeleton from '@/widgets/sidebar/ui/RecentSidebarContentSkeleton';
 import RealtimeSidebarContent from '@/widgets/sidebar/ui/RealtimeSidebarContent';
 import RealtimeSidebarContentSkeleton from '@/widgets/sidebar/ui/RealtimeSidebarContentSkeleton';
+import ChatBot from '@/widgets/sidebar/ui/ChatBot';
 
 function SidebarContent() {
   const sidebarState = useSidebarStore(s => s.sidebarState);
@@ -25,11 +26,7 @@ function SidebarContent() {
       case SidebarContentLabel.realtime:
         return <RealtimeSidebarContent />;
       case SidebarContentLabel.chatbot:
-        return (
-          <div role="region" aria-label={SidebarContentLabel.chatbot}>
-            ChatPage
-          </div>
-        );
+        return <ChatBot />;
       default:
         return null;
     }
@@ -56,7 +53,7 @@ function SidebarContent() {
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'fixed top-0 right-28 z-50 h-full overflow-hidden bg-[#F6F7F9] transition-all duration-300',
+        'top-0 right-28 z-50 h-full min-h-0 transition-all duration-300',
         isOpen ? 'w-80' : 'w-0',
       )}
     >

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import { calculateStockProfit, getProfitColorClass } from '../lib/assetUtils';
 import { formatCurrencyWithUnit, formatProfit } from '../lib/formatUtils';
+import { getLogo } from '@/shared/lib/logoLoader';
 
 interface StockItemProps {
   stockCode: string;
@@ -13,14 +14,14 @@ interface StockItemProps {
   className?: string;
 }
 
-function StockItem({ 
-  stockCode, 
-  price, 
-  avgPrice, 
-  qty, 
+function StockItem({
+  stockCode,
+  price,
+  avgPrice,
+  qty,
   changePercent,
   isLoading = false,
-  className = ""
+  className = '',
 }: StockItemProps) {
   const navigate = useNavigate();
   const companyName = getCompanyName(stockCode);
@@ -34,16 +35,18 @@ function StockItem({
 
   if (isLoading) {
     return (
-      <div className={`flex items-center justify-between p-3 bg-gray-50 rounded-lg ${className}`}>
+      <div
+        className={`flex items-center justify-between rounded-lg bg-gray-50 p-3 ${className}`}
+      >
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-lg bg-gray-200 animate-pulse" />
+          <div className="h-10 w-10 animate-pulse rounded-lg bg-gray-200" />
           <div>
-            <div className="h-4 w-20 mb-2 animate-pulse rounded bg-gray-200" />
+            <div className="mb-2 h-4 w-20 animate-pulse rounded bg-gray-200" />
             <div className="h-3 w-12 animate-pulse rounded bg-gray-200" />
           </div>
         </div>
         <div className="text-right">
-          <div className="h-4 w-16 mb-2 animate-pulse rounded bg-gray-200" />
+          <div className="mb-2 h-4 w-16 animate-pulse rounded bg-gray-200" />
           <div className="h-3 w-20 animate-pulse rounded bg-gray-200" />
         </div>
       </div>
@@ -52,16 +55,16 @@ function StockItem({
 
   return (
     <div
-      className={`flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors ${className}`}
+      className={`flex cursor-pointer items-center justify-between rounded-lg bg-gray-50 p-3 transition-colors hover:bg-gray-100 ${className}`}
       onClick={handleClick}
     >
       <div className="flex items-center space-x-3">
-        <div className="w-10 h-10 rounded-lg overflow-hidden bg-white border border-gray-200 flex items-center justify-center">
+        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
           <img
-            src={`/src/assets/companyLogos/${stockCode}.png`}
+            src={getLogo(stockCode)}
             alt={`${companyName} 로고`}
-            className="w-full h-full object-cover"
-            onError={(e) => {
+            className="h-full w-full object-cover"
+            onError={e => {
               const target = e.target as HTMLImageElement;
               target.style.display = 'none';
               target.parentElement!.innerHTML = `<span class="text-xs text-gray-500 font-medium">${stockCode}</span>`;
@@ -74,7 +77,9 @@ function StockItem({
         </div>
       </div>
       <div className="text-right">
-        <div className="font-medium text-gray-900">{formatCurrencyWithUnit(price)}</div>
+        <div className="font-medium text-gray-900">
+          {formatCurrencyWithUnit(price)}
+        </div>
         <div className={`text-sm ${profitColorClass}`}>
           {formatProfit(profit, changePercent, 1)}
         </div>
