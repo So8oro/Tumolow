@@ -20,20 +20,20 @@ export const useCashBalance = () => {
 
 // 보유종목 조회 훅
 export const useHoldings = () => {
-  const { data } = useSuspenseQuery({
+  const { data, error } = useSuspenseQuery({
     queryKey: ['holdings'],
     queryFn: getHoldings,
     staleTime: TEN_SECONDS_IN_MS,
   });
 
-  return { data };
+  return { data, error };
 };
 
 // 자산 데이터를 함께 조회하는 훅
 export const useAssetsData = () => {
   const cashBalanceQuery = useCashBalance();
   const holdingsQuery = useHoldings();
-  
+
   return {
     cashBalance: cashBalanceQuery.data,
     holdings: holdingsQuery.data,
