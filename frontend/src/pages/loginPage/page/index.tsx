@@ -21,8 +21,6 @@ function LoginPage() {
               onClick={() => redirectToSocialLogin(path)}
             />
           ))}
-
-          <GuestLoginButton />
         </div>
       </AuthTitleCard>
     </main>
