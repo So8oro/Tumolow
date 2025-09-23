@@ -1,7 +1,17 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
-import { createOrder, modifyOrder, cancelOrder } from '../api/orderApi';
-import { OrderRequest, OrderResponse, OrderModifyRequest } from './types';
+import {
+  createOrder,
+  modifyOrder,
+  cancelOrder,
+  getOrderHistory,
+} from '../api/orderApi';
+import {
+  OrderRequest,
+  OrderResponse,
+  OrderModifyRequest,
+  OrderHistoryItem,
+} from './types';
 
 /**
  * 주문 생성 훅
@@ -104,10 +114,24 @@ export const useCancelOrder = () => {
 
     try {
       const result = await cancelOrder(orderId);
+
+      // 성공 toast 표시
+      toast.success('주문이 취소되었습니다', {
+        description: `주문번호: ${orderId}`,
+        duration: 3000,
+      });
+
       return result;
     } catch (err) {
       const error = err as Error;
       setError(error);
+
+      // 에러 toast 표시
+      toast.error('주문 취소 실패', {
+        description: error.message || '주문 취소 중 오류가 발생했습니다.',
+        duration: 3000,
+      });
+
       return null;
     } finally {
       setIsLoading(false);
@@ -118,5 +142,37 @@ export const useCancelOrder = () => {
     cancelOrder: cancelOrderMutation,
     isLoading,
     error,
+  };
+};
+
+/**
+ * 주문 내역 조회 훅
+ */
+export const useOrderHistory = (stockCode?: string) => {
+  const [data, setData] = useState<OrderHistoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  const fetchOrderHistory = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await getOrderHistory(stockCode);
+      setData(result.Out);
+    } catch (err) {
+      const error = err as Error;
+      setError(error);
+      setData([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [stockCode]);
+
+  return {
+    data,
+    isLoading,
+    error,
+    refetch: fetchOrderHistory,
   };
 };

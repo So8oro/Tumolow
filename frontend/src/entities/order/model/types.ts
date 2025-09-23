@@ -35,6 +35,32 @@ export interface OrderResponse {
 }
 
 /**
+ * 주문 내역 조회 응답 데이터
+ */
+export interface OrderHistoryItem {
+  orderId: number;
+  side: OrderSide;
+  orderType: OrderType;
+  priceType: PriceType;
+  orderPrice: number;
+  orderQty: number;
+  stockCode: string;
+  status: OrderStatus;
+  execPrice?: number;
+  execQty?: number;
+  execTotPrice?: number;
+  orderTime: number;
+  execTime?: number;
+}
+
+/**
+ * 주문 내역 조회 응답
+ */
+export interface OrderHistoryResponse {
+  Out: OrderHistoryItem[];
+}
+
+/**
  * 주문 수정 요청 데이터
  */
 export interface OrderModifyRequest {
