@@ -108,7 +108,24 @@ pipeline {
                 dir("${FRONTEND_DIR}") {
                     withCredentials([file(credentialsId: 'frontend-env-file', variable: 'ENV_FILE')]) {
                         sh '''
-                            cp $ENV_FILE .env
+                            # 안전 가드: 기존 .env 제거 및 작업 디렉토리 쓰기 가능 확인
+                            rm -f .env || true
+                            test -w . || { echo "❌ workspace not writable"; ls -ld .; exit 1; }
+
+                            # 보안 권한으로 안전하게 .env 생성 (install 우선, 없으면 원자적 대안)
+                            umask 077
+                            if command -v install >/dev/null 2>&1; then
+                              install -m 600 "$ENV_FILE" .env
+                            else
+                              TMP_ENV="$(mktemp)"
+                              cp "$ENV_FILE" "$TMP_ENV"
+                              chmod 600 "$TMP_ENV"
+                              mv -f "$TMP_ENV" .env
+                            fi
+
+                            # 생성 확인
+                            ls -la .env
+
                             npm ci
                             npm run build
                             echo "Frontend build artifacts:"
