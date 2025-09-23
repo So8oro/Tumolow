@@ -29,17 +29,27 @@ function MyInvestmentSidebarContent() {
 
   const MyInvestmentStockData: SidebarStockData[] = data.Out.map(
     (stock: HoldingItem) => {
-      return {
+      const baseData = {
         stockCode: stock.stockCode,
         stockName: getCompanyName(stock.stockCode),
         stockPrice: isShowPrice
           ? Math.abs(stock.price)
           : Math.abs(stock.avgPrice),
-        stockChange: Math.abs(stock.price - stock.avgPrice),
-        stockChangeRate: (
-          Math.abs(stock.price - stock.avgPrice) / stock.avgPrice
-        ).toFixed(1),
-        isDown: stock.price < stock.avgPrice,
+      };
+
+      // 평단가 모드일 때는 변동정보를 포함하지 않음
+      if (!isShowPrice) {
+        return baseData;
+      }
+
+      const change = stock.price - stock.avgPrice;
+      const changeRate = (change / stock.avgPrice) * 100;
+
+      return {
+        ...baseData,
+        stockChange: Math.abs(change),
+        stockChangeRate: Math.abs(changeRate).toFixed(1),
+        isDown: change < 0,
       };
     },
   );
