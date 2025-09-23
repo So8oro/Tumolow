@@ -138,14 +138,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
   };
 
   return (
-    <div
-      className={`flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}
-    >
-      {/* 헤더 */}
-      <div className="border-b border-gray-100 px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-900">주문하기</h3>
-      </div>
-
+    <div className={`flex flex-col ${className}`}>
       {/* 본문 */}
       <form onSubmit={handleSubmit} className="flex-1 space-y-4 p-4">
         {error && (
