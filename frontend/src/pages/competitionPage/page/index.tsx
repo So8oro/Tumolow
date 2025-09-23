@@ -5,12 +5,17 @@ import CompetitionFilter from '@/pages/competitionPage/ui/CompetitionFilter';
 import CompetitionList from '@/pages/competitionPage/ui/CompetitionList';
 import { useCompetition } from '@/entities/competition/model/hooks';
 import CompetitionPageSkeleton from '@/pages/competitionPage/ui/CompetitionPageSkeleton';
+import NotStartedModal from '@/pages/competitionDetailPage/ui/NotStartedModal';
+import { useNavigate } from 'react-router-dom';
 
 type FilterType = 'all' | 'ongoing' | 'upcoming' | 'ended';
 
 function CompetitionPageContent() {
   const [filter, setFilter] = useState<FilterType>('all');
+  const [selectedCompetition, setSelectedCompetition] =
+    useState<Competition | null>(null);
   const { data } = useCompetition();
+  const navigate = useNavigate();
   console.log(data?.Out);
 
   const filteredCompetitions = useMemo(() => {
@@ -36,8 +41,18 @@ function CompetitionPageContent() {
   }, [filter, data]);
 
   const handleCompetitionClick = (competition: Competition) => {
-    console.log('대회 클릭:', competition);
-    // TODO: 대회 상세 페이지로 이동
+    const now = Date.now();
+    if (now < competition.startTime) {
+      setSelectedCompetition(competition);
+      return;
+    }
+
+    if (!competition.endTime || now <= competition.endTime) {
+      navigate('/ranking');
+      return;
+    }
+
+    navigate(`/competition/${competition.competitionId}`);
   };
 
   return (
@@ -49,9 +64,16 @@ function CompetitionPageContent() {
 
         <CompetitionList
           competitions={filteredCompetitions || []}
-          onCompetitionClick={handleCompetitionClick}
+          onClick={handleCompetitionClick}
         />
       </div>
+
+      {selectedCompetition && (
+        <NotStartedModal
+          competition={selectedCompetition}
+          onClose={() => setSelectedCompetition(null)}
+        />
+      )}
     </main>
   );
 }

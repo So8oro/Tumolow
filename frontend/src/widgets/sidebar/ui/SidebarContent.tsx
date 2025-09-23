@@ -53,7 +53,7 @@ function SidebarContent() {
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'overflow-hiddentransition-all fixed top-0 right-28 z-50 h-full duration-300',
+        'top-0 right-28 z-50 h-full min-h-0 transition-all duration-300',
         isOpen ? 'w-80' : 'w-0',
       )}
     >

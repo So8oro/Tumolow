@@ -9,6 +9,6 @@ export const getCashBalance = async () => {
 
 // 보유종목 조회
 export const getHoldings = async () => {
-  const response = await api.get('/api/my/holdings/');
+  const response = await api.get('/api/my/holdings');
   return response.data as HoldingsResponse;
 };

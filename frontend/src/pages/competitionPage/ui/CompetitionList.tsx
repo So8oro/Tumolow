@@ -3,13 +3,10 @@ import CompetitionCard from './CompetitionCard';
 
 interface CompetitionListProps {
   competitions: Competition[];
-  onCompetitionClick?: (competition: Competition) => void;
+  onClick: (competition: Competition) => void;
 }
 
-function CompetitionList({
-  competitions,
-  onCompetitionClick,
-}: CompetitionListProps) {
+function CompetitionList({ competitions, onClick }: CompetitionListProps) {
   if (competitions.length === 0) {
     return (
       <div
@@ -50,7 +47,7 @@ function CompetitionList({
         <CompetitionCard
           key={competition.competitionId}
           competition={competition}
-          onClick={() => onCompetitionClick?.(competition)}
+          onClick={() => onClick(competition)}
         />
       ))}
     </div>

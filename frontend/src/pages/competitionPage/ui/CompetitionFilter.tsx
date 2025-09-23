@@ -10,9 +10,9 @@ function CompetitionFilter({ onFilterChange }: CompetitionFilterProps) {
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
 
   const filters = [
-    { key: 'all', label: '전체', count: 0, color: 'bg-blue-500' },
+    { key: 'all', label: '전체', count: 0, color: 'bg-indigo-500' },
     { key: 'ongoing', label: '진행 중', count: 0, color: 'bg-green-500' },
-    { key: 'upcoming', label: '시작 전', count: 0, color: 'bg-yellow-500' },
+    { key: 'upcoming', label: '시작 전', count: 0, color: 'bg-blue-500' },
     { key: 'ended', label: '종료', count: 0, color: 'bg-gray-500' },
   ] as const;
 
