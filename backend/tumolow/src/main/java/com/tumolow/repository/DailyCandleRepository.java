@@ -86,4 +86,9 @@ public interface DailyCandleRepository extends JpaRepository<DailyCandle, DailyC
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             @Param("stockCodes") List<String> stockCodes);
+
+    /**
+     * 특정 시간과 종목 코드로 데이터 존재 여부 확인
+     */
+    boolean existsByTimeAndStockCode(LocalDate time, String stockCode);
 }

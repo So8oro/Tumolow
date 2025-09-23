@@ -349,6 +349,83 @@ public class CandleDataServiceTest {
         verify(minuteCandleRepository, times(2)).existsByTimeAndStockCode(any(ZonedDateTime.class), eq("005930"));
     }
 
+    @Test
+    @DisplayName("일봉 스케줄러가 정상적으로 동작해야 한다")
+    void should_update_latest_daily_candles_successfully() {
+        // Given
+        List<DbRestDailyCandleResponse.DailyCandleItem> dailyItems = createSampleDailyItems();
+        List<DbRestDailyCandleResponse.DailyCandleItem> emptyItems = new ArrayList<>();
+
+        // 첫 번째 종목에 대해서만 데이터 반환, 나머지는 빈 리스트
+        given(dbRestClient.getDailyCandleData(eq(0), eq("005930"), anyString(), anyString()))
+                .willReturn(dailyItems);
+        given(dbRestClient.getDailyCandleData(anyInt(), not(eq("005930")), anyString(), anyString()))
+                .willReturn(emptyItems);
+
+        // 중복 체크 - 첫 번째는 없고, 두 번째는 있음
+        given(dailyCandleRepository.existsByTimeAndStockCode(any(LocalDate.class), eq("005930")))
+                .willReturn(false);
+
+        // When
+        candleDataService.updateLatestDailyCandles();
+
+        // Then
+        verify(dailyCandleRepository, times(1)).save(any(DailyCandle.class));
+        verify(dailyCandleRepository, times(1)).existsByTimeAndStockCode(any(LocalDate.class), eq("005930"));
+    }
+
+    @Test
+    @DisplayName("일봉 스케줄러에서 중복 데이터 체크가 정상적으로 동작해야 한다")
+    void should_skip_duplicate_daily_candles() {
+        // Given
+        List<DbRestDailyCandleResponse.DailyCandleItem> dailyItems = createSampleDailyItems();
+
+        given(dbRestClient.getDailyCandleData(eq(0), eq("005930"), anyString(), anyString()))
+                .willReturn(dailyItems);
+
+        // 이미 데이터가 존재하는 경우
+        given(dailyCandleRepository.existsByTimeAndStockCode(any(LocalDate.class), eq("005930")))
+                .willReturn(true);
+
+        // When
+        candleDataService.updateLatestDailyCandles();
+
+        // Then
+        verify(dailyCandleRepository, never()).save(any(DailyCandle.class));
+        verify(dailyCandleRepository, times(1)).existsByTimeAndStockCode(any(LocalDate.class), eq("005930"));
+    }
+
+    @Test
+    @DisplayName("일봉 스케줄러에서 빈 데이터 처리가 정상적으로 동작해야 한다")
+    void should_handle_empty_daily_data() {
+        // Given
+        List<DbRestDailyCandleResponse.DailyCandleItem> emptyItems = new ArrayList<>();
+
+        given(dbRestClient.getDailyCandleData(anyInt(), anyString(), anyString(), anyString()))
+                .willReturn(emptyItems);
+
+        // When
+        candleDataService.updateLatestDailyCandles();
+
+        // Then
+        verify(dailyCandleRepository, never()).save(any(DailyCandle.class));
+        verify(dailyCandleRepository, never()).existsByTimeAndStockCode(any(LocalDate.class), anyString());
+    }
+
+    @Test
+    @DisplayName("일봉 스케줄러에서 API 호출 실패 시 예외 처리가 정상적으로 동작해야 한다")
+    void should_handle_daily_api_failure() {
+        // Given
+        given(dbRestClient.getDailyCandleData(anyInt(), anyString(), anyString(), anyString()))
+                .willThrow(new RuntimeException("API 호출 실패"));
+
+        // When & Then
+        assertDoesNotThrow(() -> candleDataService.updateLatestDailyCandles());
+
+        // 실패한 종목 이후에도 다른 종목들은 계속 처리되어야 함
+        verify(dbRestClient, atLeast(1)).getDailyCandleData(anyInt(), anyString(), anyString(), anyString());
+    }
+
     private List<DbRestMinuteCandleResponse.MinuteCandleItem> createSampleMinuteItems() {
         DbRestMinuteCandleResponse.MinuteCandleItem item = DbRestMinuteCandleResponse.MinuteCandleItem.builder()
                 .date("20240101")
