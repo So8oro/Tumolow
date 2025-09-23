@@ -44,20 +44,42 @@ public class CandleDataController {
         }
     }
 
-    @GetMapping("/candle/init-candles/sync")
-    public ResponseEntity<String> initializeCandleDataSync() {
-        log.info("Received request to initialize candle data synchronously");
+    @GetMapping("/candle/init-candles-minute")
+    public ResponseEntity<String> initializeMinuteCandleData() {
+        log.info("Received request to initialize minute candle data");
 
         try {
-            candleDataService.initializeAllCandleData();
-            return ResponseEntity.ok("Candle data initialization completed successfully.");
+            CompletableFuture.runAsync(() -> {
+                try {
+                    candleDataService.initializeMinuteCandleData();
+                } catch (Exception e) {
+                    log.error("Error during candle data initialization: {}", e.getMessage(), e);
+                }
+            });
+
+            return ResponseEntity.ok("Candle data initialization started successfully. Check logs for progress.");
 
         } catch (Exception e) {
-            log.error("Failed to initialize candle data: {}", e.getMessage(), e);
+            log.error("Failed to start candle data initialization: {}", e.getMessage(), e);
             return ResponseEntity.internalServerError()
-                    .body("Failed to initialize candle data: " + e.getMessage());
+                    .body("Failed to start candle data initialization: " + e.getMessage());
         }
     }
+
+//    @GetMapping("/candle/init-candles/sync")
+//    public ResponseEntity<String> initializeCandleDataSync() {
+//        log.info("Received request to initialize candle data synchronously");
+//
+//        try {
+//            candleDataService.initializeAllCandleData();
+//            return ResponseEntity.ok("Candle data initialization completed successfully.");
+//
+//        } catch (Exception e) {
+//            log.error("Failed to initialize candle data: {}", e.getMessage(), e);
+//            return ResponseEntity.internalServerError()
+//                    .body("Failed to initialize candle data: " + e.getMessage());
+//        }
+//    }
 
     @GetMapping("/stocks/{stockCode}/candle")
     public ResponseEntity<CandleApiResponse> getCandleData(
