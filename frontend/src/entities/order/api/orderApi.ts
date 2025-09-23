@@ -3,6 +3,7 @@ import {
   OrderRequest,
   OrderResponse,
   OrderModifyRequest,
+  OrderHistoryResponse,
 } from '../model/types';
 
 const BASE_URL = '/api/orders';
@@ -36,5 +37,16 @@ export const modifyOrder = async (
  */
 export const cancelOrder = async (orderId: number): Promise<OrderResponse> => {
   const response = await api.delete<OrderResponse>(`${BASE_URL}/${orderId}`);
+  return response.data;
+};
+
+/**
+ * 주문 내역 조회 API
+ */
+export const getOrderHistory = async (
+  stockCode?: string,
+): Promise<OrderHistoryResponse> => {
+  const params = stockCode ? { stockCode } : {};
+  const response = await api.get<OrderHistoryResponse>(BASE_URL, { params });
   return response.data;
 };
