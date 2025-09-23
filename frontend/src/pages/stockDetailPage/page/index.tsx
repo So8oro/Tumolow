@@ -47,8 +47,8 @@ export default function StockDetailPage() {
       <StockDetailContent>
         {/* 차트 섹션 */}
         <div className="flex-1">
-          {/* <HighchartsStockChart stockCode={stockCode} /> */}
-          <RealtimeStockChart stockCode={stockCode} />
+          <HighchartsStockChart stockCode={stockCode} />
+          {/* <RealtimeStockChart stockCode={stockCode} /> */}
         </div>
 
         {/* 호가/체결정보/주문 섹션 */}
