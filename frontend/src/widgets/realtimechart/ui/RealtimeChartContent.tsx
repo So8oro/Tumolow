@@ -13,14 +13,14 @@ type RealtimeChartContentProps = {
 function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
-  
+
   // API 데이터 가져오기 - Suspense 모드에서는 data가 항상 존재함
   const { data: realtimeChartData } = useRealtimeChart(selectedTab, {
     refetchInterval: 5000, // 5초마다 폴링
     refetchIntervalInBackground: false, // 백그라운드에서는 폴링하지 않음
     enabled: isHomePage, // 홈페이지에 있을 때만 활성화
   });
-  const stocks = realtimeChartData.Out;
+  const stocks = realtimeChartData?.Out || [];
 
   const {
     currentPage,
@@ -33,9 +33,12 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
   } = useRealtimeChartLogic({ stocks, selectedTab });
 
   return (
-    <article aria-label="실시간차트콘텐츠" className="w-full h-full flex flex-col">
+    <article
+      aria-label="실시간차트콘텐츠"
+      className="flex h-full w-full flex-col"
+    >
       {/* 테이블 */}
-      <div className="flex-1 block overflow-x-auto">
+      <div className="block flex-1 overflow-x-auto">
         <StockTable
           stocks={currentItems}
           selectedTab={selectedTab}
@@ -58,11 +61,12 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
 }
 
 // Suspense로 감싸진 컴포넌트
-export default function RealtimeChartContentWithSuspense(props: RealtimeChartContentProps) {
+export default function RealtimeChartContentWithSuspense(
+  props: RealtimeChartContentProps,
+) {
   return (
     <Suspense fallback={<RealtimeChartSkeleton />}>
       <RealtimeChartContent {...props} />
     </Suspense>
   );
 }
-

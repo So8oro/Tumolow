@@ -2,17 +2,18 @@
  * 자산 관련 커스텀 훅들
  */
 
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getCashBalance, getHoldings } from './api';
 
 const TEN_SECONDS_IN_MS = 1000 * 10;
 
 // 예수금 조회 훅
 export const useCashBalance = () => {
-  const { data } = useSuspenseQuery({
+  const { data } = useQuery({
     queryKey: ['cashBalance'],
     queryFn: getCashBalance,
     staleTime: TEN_SECONDS_IN_MS,
+    retry: false,
   });
 
   return { data };
@@ -20,10 +21,11 @@ export const useCashBalance = () => {
 
 // 보유종목 조회 훅
 export const useHoldings = () => {
-  const { data, error } = useSuspenseQuery({
+  const { data, error } = useQuery({
     queryKey: ['holdings'],
     queryFn: getHoldings,
     staleTime: TEN_SECONDS_IN_MS,
+    retry: false,
   });
 
   return { data, error };

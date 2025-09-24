@@ -12,7 +12,7 @@ export const useStockSearch = (isModalOpen?: boolean) => {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
   const shouldPoll = isHomePage || isModalOpen; // 홈페이지이거나 검색 모달이 열려있을 때 폴링
-  
+
   // 실시간 차트 데이터 가져오기
   const { data: realtimeChartData } = useRealtimeChart('거래대금', {
     refetchInterval: SEARCH_CONFIG.POLLING_INTERVAL,
@@ -21,12 +21,15 @@ export const useStockSearch = (isModalOpen?: boolean) => {
   });
 
   const searchResults = useMemo(() => {
-    return searchStocks(searchQuery, realtimeChartData.Out);
-  }, [searchQuery, realtimeChartData.Out]);
+    return searchStocks(searchQuery, realtimeChartData?.Out ?? []);
+  }, [searchQuery, realtimeChartData?.Out]);
 
   const recommendedStocks = useMemo(() => {
-    return getRecommendedStocks(SEARCH_CONFIG.MAX_RECOMMENDED_STOCKS, realtimeChartData.Out);
-  }, [realtimeChartData.Out]);
+    return getRecommendedStocks(
+      SEARCH_CONFIG.MAX_RECOMMENDED_STOCKS,
+      realtimeChartData?.Out ?? [],
+    );
+  }, [realtimeChartData?.Out]);
 
   const clearSearch = () => {
     setSearchQuery('');

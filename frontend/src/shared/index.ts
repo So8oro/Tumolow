@@ -16,3 +16,4 @@ export {
 
 // Utils
 export * from './lib/dateUtils';
+export * from './lib/errorHandler';

@@ -1,7 +1,13 @@
 import { api } from '@/shared/api/api';
+import { handleFetchError } from '@/shared';
 import { CashBalanceResponse } from '../model/types';
 
-export const getCashBalance = async (): Promise<CashBalanceResponse> => {
-  const response = await api.get<CashBalanceResponse>('/api/cash-balance');
-  return response.data;
+export const getCashBalance = async (): Promise<CashBalanceResponse | null> => {
+  try {
+    const response = await api.get<CashBalanceResponse>('/api/cashBalance');
+    return response.data;
+  } catch (error) {
+    handleFetchError(error, '현금 잔고를 불러올 수 없습니다');
+    return null;
+  }
 };

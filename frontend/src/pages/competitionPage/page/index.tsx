@@ -6,6 +6,7 @@ import CompetitionList from '@/pages/competitionPage/ui/CompetitionList';
 import { useCompetition } from '@/entities/competition/model/hooks';
 import CompetitionPageSkeleton from '@/pages/competitionPage/ui/CompetitionPageSkeleton';
 import NotStartedModal from '@/pages/competitionDetailPage/ui/NotStartedModal';
+import EndedModal from '@/pages/competitionDetailPage/ui/EndedModal';
 import { useNavigate } from 'react-router-dom';
 
 type FilterType = 'all' | 'ongoing' | 'upcoming' | 'ended';
@@ -14,9 +15,10 @@ function CompetitionPageContent() {
   const [filter, setFilter] = useState<FilterType>('all');
   const [selectedCompetition, setSelectedCompetition] =
     useState<Competition | null>(null);
+  const [selectedEndedCompetition, setSelectedEndedCompetition] =
+    useState<Competition | null>(null);
   const { data } = useCompetition();
   const navigate = useNavigate();
-  console.log(data?.Out);
 
   const filteredCompetitions = useMemo(() => {
     if (!data?.Out) return [];
@@ -52,7 +54,8 @@ function CompetitionPageContent() {
       return;
     }
 
-    navigate(`/competition/${competition.competitionId}`);
+    // 종료된 대회인 경우 모달 표시
+    setSelectedEndedCompetition(competition);
   };
 
   return (
@@ -72,6 +75,13 @@ function CompetitionPageContent() {
         <NotStartedModal
           competition={selectedCompetition}
           onClose={() => setSelectedCompetition(null)}
+        />
+      )}
+
+      {selectedEndedCompetition && (
+        <EndedModal
+          competition={selectedEndedCompetition}
+          onClose={() => setSelectedEndedCompetition(null)}
         />
       )}
     </main>

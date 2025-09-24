@@ -30,12 +30,12 @@ function RankingList({ rankings, myRanking, baseTime }: RankingListProps) {
       </div>
 
       <div className="space-y-3">
-        {rankings.map(user => (
+        {rankings?.map(user => (
           <RankingCard key={user.userId} user={user} />
         ))}
       </div>
 
-      {myRanking.rank > 10 && (
+      {myRanking?.rank > 10 && (
         <div className="mt-8">
           <div className="mb-4 flex items-center gap-2">
             <div className="h-px flex-1 bg-gray-300" />
@@ -44,11 +44,11 @@ function RankingList({ rankings, myRanking, baseTime }: RankingListProps) {
           </div>
           <RankingCard
             user={{
-              rank: myRanking.rank,
+              rank: myRanking?.rank,
               userId: 0, // 현재 사용자 ID는 별도로 관리
               nickname: '나',
-              totalAssets: myRanking.totalAssets,
-              returnRate: myRanking.returnRate,
+              totalAssets: myRanking?.totalAssets,
+              returnRate: myRanking?.returnRate,
             }}
             isCurrentUser={true}
           />

@@ -7,9 +7,9 @@ import {
   PriceType,
 } from '@/entities/order/model/types';
 import { useCreateOrder } from '@/entities/order/model/hooks';
-import { useMe } from '@/features/auth/api/me';
 import { useOrderStore } from '@/shared/store/orderStore';
 import { useCashBalance } from '@/entities/user/model/hooks';
+import useUserStore from '@/entities/user/model/useUserStore';
 
 const OrderForm: React.FC<OrderFormProps> = ({
   stockCode,
@@ -24,7 +24,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // 훅
   const { createOrder, isLoading, error } = useCreateOrder();
-  const { data: me, isLoading: isMeLoading } = useMe();
+  const { nickname } = useUserStore();
   const { data: cashBalance, isLoading: isCashBalanceLoading } =
     useCashBalance();
   const navigate = useNavigate();
@@ -101,7 +101,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     e.preventDefault();
 
     // 로그인 상태 확인
-    if (!me) {
+    if (!nickname) {
       // 로그인되지 않은 경우 로그인 페이지로 이동 (현재 경로를 state로 전달)
       navigate('/login', {
         state: {
@@ -132,8 +132,8 @@ const OrderForm: React.FC<OrderFormProps> = ({
 
   // 로그인 상태에 따른 버튼 텍스트 결정
   const getButtonText = () => {
-    if (isMeLoading) return '확인 중...';
-    if (!me) return '로그인하고 구매 예약하기';
+    if (isLoading) return '확인 중...';
+    if (!nickname) return '로그인하고 구매 예약하기';
     return isLoading ? '주문 처리 중...' : '구매 예약하기';
   };
 
@@ -318,7 +318,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
         {/* 하단 CTA 버튼 */}
         <button
           type="submit"
-          disabled={isLoading || orderQty <= 0 || isMeLoading}
+          disabled={isLoading || orderQty <= 0}
           className="w-full rounded-md bg-[#F04452] px-4 py-3 text-sm font-medium text-white hover:bg-[#E03A47] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {getButtonText()}

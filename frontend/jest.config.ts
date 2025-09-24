@@ -1,6 +1,8 @@
 export default {
   testEnvironment: 'jest-fixed-jsdom',
   preset: 'ts-jest',
+  collectCoverage: true,
+  coverageReporters: ['text', 'lcov', 'json', 'text-summary'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
     '^.+\\.svg$': 'jest-svg-transformer',

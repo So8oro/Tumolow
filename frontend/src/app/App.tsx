@@ -4,6 +4,7 @@ import AppRouter from '@/app/routes/AppRouter';
 import { QueryProvider } from '@/app/providers/QueryProvider';
 import MeBootstrap from '@/app/bootstrap/MeBootstrap';
 import ChatBootstrap from '@/app/bootstrap/ChatBootstrap';
+import ExecutionNotificationBootstrap from '@/app/bootstrap/ExecutionNotificationBootstrap';
 import { Toaster } from 'sonner';
 import GlobalErrorBoundary from '@/shared/ui/GlobalErrorBoundary';
 
@@ -21,6 +22,7 @@ function App() {
           />
           <MeBootstrap />
           <ChatBootstrap />
+          <ExecutionNotificationBootstrap />
           <AppRouter />
         </Router>
       </QueryProvider>

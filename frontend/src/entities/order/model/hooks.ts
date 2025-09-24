@@ -159,7 +159,11 @@ export const useOrderHistory = (stockCode?: string) => {
 
     try {
       const result = await getOrderHistory(stockCode);
-      setData(result.Out);
+      if (result) {
+        setData(result.Out);
+      } else {
+        setData([]);
+      }
     } catch (err) {
       const error = err as Error;
       setError(error);

@@ -25,11 +25,12 @@ describe('withdrawApi', () => {
     expect(result).toEqual(mockResponse.data);
   });
 
-  it('deleteUser가 API 에러를 올바르게 전파해야 한다', async () => {
+  it('deleteUser가 API 에러 발생 시 null을 반환해야 한다', async () => {
     const mockError = new Error('API Error');
     mockApi.delete.mockRejectedValue(mockError);
 
-    await expect(deleteUser()).rejects.toThrow('API Error');
+    const result = await deleteUser();
+    expect(result).toBeNull();
     expect(mockApi.delete).toHaveBeenCalledWith('/oauth2/authorization/kakao/users/withdraw');
   });
 });
