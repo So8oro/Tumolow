@@ -106,10 +106,10 @@ public class Order {
                 .stockCode(this.stockCode)
                 .status(this.status)
                 .filledQty(this.filledQty)
-                .createdAt(this.createdAt != null ? this.createdAt.toEpochSecond() : null)
-                .updatedAt(this.updatedAt != null ? this.updatedAt.toEpochSecond() : null)
+                .createdAt(this.createdAt != null ? this.createdAt.toInstant().toEpochMilli() : null)
+                .updatedAt(this.updatedAt != null ? this.updatedAt.toInstant().toEpochMilli() : null)
                 .competitionId(this.competitionId)
-                .orderTime(this.createdAt != null ? this.createdAt.toEpochSecond() : null)
+                .orderTime(this.createdAt != null ? this.createdAt.toInstant().toEpochMilli() : null)
                 .build();
     }
 }

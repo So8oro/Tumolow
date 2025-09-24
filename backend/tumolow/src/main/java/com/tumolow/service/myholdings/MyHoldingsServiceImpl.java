@@ -151,6 +151,80 @@ public class MyHoldingsServiceImpl implements MyHoldingsService {
         holdingItemRepository.deleteByUserIdAndStockCode(userId, stockCode);
     }
 
+    @Override
+    @Transactional
+    public void updateHoldingFromExecution(Long userId, String stockCode, long executedQty, long executedPrice, boolean isBuy) {
+        validateParams(userId, stockCode);
+        if (executedQty <= 0) throw new IllegalArgumentException("executedQty must be positive");
+        if (executedPrice <= 0) throw new IllegalArgumentException("executedPrice must be positive");
+
+        Optional<HoldingItem> existing = holdingItemRepository.findByUserIdAndStockCode(userId, stockCode);
+
+        if (!existing.isPresent()) {
+            // 기존 보유 없음
+            if (isBuy) {
+                // 매수: 새로운 보유 생성
+                holdingItemRepository.save(HoldingItem.builder()
+                        .userId(userId)
+                        .stockCode(stockCode)
+                        .qty(executedQty)
+                        .avgPrice(executedPrice)
+                        .build());
+            } else {
+                // 매도: 공매도는 허용하지 않음
+                throw new IllegalStateException("Cannot sell stock not owned");
+            }
+        } else {
+            // 기존 보유 있음
+            HoldingItem hi = existing.get();
+            long currentQty = hi.getQty();
+            long currentAvgPrice = hi.getAvgPrice();
+
+            if (isBuy) {
+                // 매수: 수량 증가 및 평균단가 재계산
+                long newQty = currentQty + executedQty;
+                long newAvgPrice = ((currentQty * currentAvgPrice) + (executedQty * executedPrice)) / newQty;
+
+                holdingItemRepository.save(HoldingItem.builder()
+                        .id(hi.getId())
+                        .userId(userId)
+                        .stockCode(stockCode)
+                        .qty(newQty)
+                        .avgPrice(newAvgPrice)
+                        .build());
+            } else {
+                // 매도: 수량 감소 (평균단가는 유지)
+                if (currentQty < executedQty) {
+                    throw new IllegalStateException("Cannot sell more than owned quantity");
+                }
+
+                long newQty = currentQty - executedQty;
+                if (newQty == 0) {
+                    // 전량 매도: 보유 삭제
+                    holdingItemRepository.deleteByUserIdAndStockCode(userId, stockCode);
+                } else {
+                    // 일부 매도: 수량만 감소
+                    holdingItemRepository.save(HoldingItem.builder()
+                            .id(hi.getId())
+                            .userId(userId)
+                            .stockCode(stockCode)
+                            .qty(newQty)
+                            .avgPrice(currentAvgPrice) // 평균단가 유지
+                            .build());
+                }
+            }
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getHoldingQuantity(Long userId, String stockCode) {
+        validateParams(userId, stockCode);
+
+        Optional<HoldingItem> holding = holdingItemRepository.findByUserIdAndStockCode(userId, stockCode);
+        return holding.map(HoldingItem::getQty).orElse(0L);
+    }
+
     private void validateParams(Long userId, String stockCode) {
         if (userId == null) throw new IllegalArgumentException("userId is required");
         if (stockCode == null || stockCode.isBlank()) throw new IllegalArgumentException("stockCode is required");

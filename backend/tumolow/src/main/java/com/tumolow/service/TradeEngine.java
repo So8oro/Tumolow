@@ -12,6 +12,10 @@ import com.tumolow.enums.PriceType;
 import com.tumolow.enums.Side;
 import com.tumolow.repository.OrderRepository;
 import com.tumolow.service.cashbalance.CashBalanceService;
+import com.tumolow.service.myholdings.MyHoldingsService;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -32,12 +36,27 @@ public class TradeEngine {
     private final ApplicationEventPublisher eventPublisher;
     private final CashBalanceService cashBalanceService;
     private final ExecutionService executionService;
+    private final MyHoldingsService myHoldingsService;
+
+    private boolean isWithinTradingHours() {
+        ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
+        LocalTime currentTime = seoulTime.toLocalTime();
+        LocalTime tradingStart = LocalTime.of(9, 0);
+        LocalTime tradingEnd = LocalTime.of(15, 0);
+
+        return !currentTime.isBefore(tradingStart) && currentTime.isBefore(tradingEnd);
+    }
 
     // 실시간 체결이 이루어졌을 떄
     @EventListener
     @Async("tradeExecutor")
     @Transactional
     public void handleExecEvent(ExecEvent event) {
+        if (!isWithinTradingHours()) {
+            log.debug("ExecEvent ignored - outside trading hours (09:00-15:00 KST)");
+            return;
+        }
+
         String stockCode = event.getStockCode();
         Long currentPrice = event.getExecInfo().getPrice();
 
@@ -66,6 +85,11 @@ public class TradeEngine {
     @Async("tradeExecutor")
     @Transactional
     public void handleQuoteEvent(QuoteEvent event) {
+        if (!isWithinTradingHours()) {
+            log.debug("QuoteEvent ignored - outside trading hours (09:00-15:00 KST)");
+            return;
+        }
+
         String stockCode = event.getStockCode();
         QuoteInfo quoteInfo = event.getQuoteInfo();
 
@@ -135,25 +159,27 @@ public class TradeEngine {
         Long bestSellPrice = getBestSellPriceFromQuote(quoteInfo);
 
         if (bestSellPrice != null) {
-            // 매수 지정가가 최저 매도호가보다 높으면 최저 매도호가로 체결
-            List<Order> buyLimitOrders = orderBookService.findMatchingOrdersForMarketPrice(
-                    stockCode, bestSellPrice, true);
+            // 매수 지정가가 최저 매도호가 이상인 모든 주문 체결 (더 유리한 조건 포함)
+            List<Order> buyLimitOrders = orderBookService.findBuyOrdersAbovePrice(stockCode, bestSellPrice);
 
             for (Order order : buyLimitOrders) {
-                if (order.getPriceType() == PriceType.LIMIT && order.getOrderPrice() >= bestSellPrice) {
+                if (order.getPriceType() == PriceType.LIMIT) {
                     executeOrder(order, bestSellPrice, PriceType.LIMIT);
+                    log.info("BUY limit order executed: {} shares at {} (order price: {})",
+                            order.getOrderQty(), bestSellPrice, order.getOrderPrice());
                 }
             }
         }
 
         if (bestBuyPrice != null) {
-            // 매도 지정가가 최고 매수호가보다 낮으면 최고 매수호가로 체결
-            List<Order> sellLimitOrders = orderBookService.findMatchingOrdersForMarketPrice(
-                    stockCode, bestBuyPrice, false);
+            // 매도 지정가가 최고 매수호가 이하인 모든 주문 체결 (더 유리한 조건 포함)
+            List<Order> sellLimitOrders = orderBookService.findSellOrdersBelowPrice(stockCode, bestBuyPrice);
 
             for (Order order : sellLimitOrders) {
-                if (order.getPriceType() == PriceType.LIMIT && order.getOrderPrice() <= bestBuyPrice) {
+                if (order.getPriceType() == PriceType.LIMIT) {
                     executeOrder(order, bestBuyPrice, PriceType.LIMIT);
+                    log.info("SELL limit order executed: {} shares at {} (order price: {})",
+                            order.getOrderQty(), bestBuyPrice, order.getOrderPrice());
                 }
             }
         }
@@ -188,6 +214,16 @@ public class TradeEngine {
 
             // 체결 내역 DB 저장
             Execution savedExecution = executionService.saveExecution(order, execPrice, priceType);
+
+            // 보유 종목 업데이트
+            boolean isBuy = (order.getSide() == Side.BUY);
+            myHoldingsService.updateHoldingFromExecution(
+                    order.getUser().getUserId(),
+                    order.getStockCode(),
+                    order.getOrderQty(),
+                    execPrice,
+                    isBuy
+            );
 
             // 체결 이벤트 발행 (확장된 정보 포함)
             TradeEvent tradeEvent = new TradeEvent(

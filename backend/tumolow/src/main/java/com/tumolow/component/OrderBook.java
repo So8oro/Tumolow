@@ -209,6 +209,83 @@ public class OrderBook {
         }
     }
 
+    /**
+     * 특정 가격 이상의 매수 주문들 조회 및 제거
+     */
+    public List<Order> findAndRemoveBuyOrdersAbovePrice(Long minPrice) {
+        lock.writeLock().lock();
+        try {
+            List<Order> matchingOrders = new ArrayList<>();
+
+            Iterator<Map.Entry<Long, Queue<Order>>> iterator = buyOrders.entrySet().iterator();
+
+            while (iterator.hasNext()) {
+                Map.Entry<Long, Queue<Order>> entry = iterator.next();
+                Long orderPrice = entry.getKey();
+
+                // 시장가는 제외 (Long.MAX_VALUE)
+                if (orderPrice.equals(Long.MAX_VALUE)) {
+                    continue;
+                }
+
+                // 매수 주문 가격이 최저 매도 호가 이상인 경우 매칭
+                if (orderPrice >= minPrice) {
+                    Queue<Order> priceQueue = entry.getValue();
+                    while (!priceQueue.isEmpty()) {
+                        Order matchedOrder = priceQueue.poll();
+                        orderIndex.remove(matchedOrder.getOrderId());
+                        matchingOrders.add(matchedOrder);
+                    }
+                    iterator.remove();
+                }
+            }
+
+            return matchingOrders;
+        } finally {
+            lock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * 특정 가격 이하의 매도 주문들 조회 및 제거
+     */
+    public List<Order> findAndRemoveSellOrdersBelowPrice(Long maxPrice) {
+        lock.writeLock().lock();
+        try {
+            List<Order> matchingOrders = new ArrayList<>();
+
+            Iterator<Map.Entry<Long, Queue<Order>>> iterator = sellOrders.entrySet().iterator();
+
+            while (iterator.hasNext()) {
+                Map.Entry<Long, Queue<Order>> entry = iterator.next();
+                Long orderPrice = entry.getKey();
+
+                // 시장가는 제외 (0L)
+                if (orderPrice.equals(0L)) {
+                    continue;
+                }
+
+                // 매도 주문 가격이 최고 매수 호가 이하인 경우 매칭
+                if (orderPrice <= maxPrice) {
+                    Queue<Order> priceQueue = entry.getValue();
+                    while (!priceQueue.isEmpty()) {
+                        Order matchedOrder = priceQueue.poll();
+                        orderIndex.remove(matchedOrder.getOrderId());
+                        matchingOrders.add(matchedOrder);
+                    }
+                    iterator.remove();
+                } else {
+                    // TreeMap이 오름차순 정렬되어 있으므로, 현재 가격이 maxPrice보다 크면 더 이상 체크할 필요 없음
+                    break;
+                }
+            }
+
+            return matchingOrders;
+        } finally {
+            lock.writeLock().unlock();
+        }
+    }
+
     public String getStockCode() {
         return stockCode;
     }
