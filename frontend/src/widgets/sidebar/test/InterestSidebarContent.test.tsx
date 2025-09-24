@@ -1,5 +1,6 @@
 jest.mock('@/entities/interestStock/model/hooks');
 jest.mock('@/features/deleteInterestStock/api/hooks');
+jest.mock('@/entities/user/model/useUserStore');
 import { render, screen } from '@testing-library/react';
 import InterestSidebarContent from '@/widgets/sidebar/ui/InterestSidebarContent';
 import { useInterestStock } from '@/entities/interestStock/model/hooks';
@@ -8,7 +9,13 @@ import { getCompanyName } from '@/entities/stock/model/masterFile';
 import userEvent from '@testing-library/user-event';
 import { useDeleteInterestStock } from '@/features/deleteInterestStock/api/hooks';
 import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
+import useUserStore from '@/entities/user/model/useUserStore';
 
+const mockUseUserStore = useUserStore as unknown as jest.Mock;
+mockUseUserStore.mockReturnValue({
+  nickname: '',
+  userId: 1,
+});
 const onClick = jest.fn();
 
 describe('InterestSidebarContent', () => {

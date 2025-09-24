@@ -2,7 +2,7 @@
  * 거래내역 필터링을 위한 커스텀 훅
  */
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Transaction, FilterType } from './types';
 
 interface UseTransactionFilterOptions {
@@ -21,6 +21,7 @@ interface UseTransactionFilterReturn {
     buy: number;
     sell: number;
   };
+  monthOptions: Array<{ value: string; label: string }>;
 }
 
 /**
@@ -34,10 +35,33 @@ const getMonthFromTimestamp = (timestamp: number): string => {
 };
 
 /**
+ * 거래내역에서 실제 거래가 발생한 월들을 추출하여 월별 옵션 생성
+ */
+const generateMonthOptionsFromTransactions = (transactions: Transaction[]) => {
+  const monthSet = new Set<string>();
+  
+  transactions.forEach(transaction => {
+    const month = getMonthFromTimestamp(transaction.orderTime);
+    monthSet.add(month);
+  });
+  
+  // 월을 최신순으로 정렬
+  return Array.from(monthSet)
+    .sort((a, b) => {
+      const [yearA, monthA] = a.split('년 ').map(s => parseInt(s.replace('월', '')));
+      const [yearB, monthB] = b.split('년 ').map(s => parseInt(s.replace('월', '')));
+      
+      if (yearA !== yearB) return yearB - yearA;
+      return monthB - monthA;
+    })
+    .map(month => ({ value: month, label: month }));
+};
+
+/**
  * 거래내역 필터링을 위한 커스텀 훅
  * @param transactions - 필터링할 거래내역 배열
  * @param options - 초기 필터링 옵션
- * @returns 필터링된 데이터, 필터 상태 및 설정 함수, 통계
+ * @returns 필터링된 데이터, 필터 상태 및 설정 함수, 통계, 월별 옵션
  */
 export const useTransactionFilter = (
   transactions: Transaction[],
@@ -45,6 +69,18 @@ export const useTransactionFilter = (
 ): UseTransactionFilterReturn => {
   const [activeFilter, setActiveFilter] = useState<FilterType>(options?.initialFilter || 'ALL');
   const [selectedMonth, setSelectedMonth] = useState(options?.initialMonth || '');
+
+  // 거래내역 데이터를 바탕으로 동적 월별 옵션 생성
+  const monthOptions = useMemo(() => {
+    return generateMonthOptionsFromTransactions(transactions);
+  }, [transactions]);
+
+  // 기본 선택 월 설정 (가장 최근 월)
+  useEffect(() => {
+    if (!selectedMonth && monthOptions.length > 0) {
+      setSelectedMonth(monthOptions[0].value);
+    }
+  }, [selectedMonth, monthOptions]);
 
   const filteredData = useMemo(() => {
     return transactions.filter((transaction) => {
@@ -76,5 +112,6 @@ export const useTransactionFilter = (
     setActiveFilter,
     setSelectedMonth,
     filterStats,
+    monthOptions,
   };
 };

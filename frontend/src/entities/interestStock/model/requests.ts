@@ -8,6 +8,6 @@ export const getInterestStock = async () => {
     return response.data as InterestStockResponse;
   } catch (error) {
     handleFetchError(error, '관심 종목을 불러올 수 없습니다');
-    return null;
+    return { Out: [] };
   }
 };

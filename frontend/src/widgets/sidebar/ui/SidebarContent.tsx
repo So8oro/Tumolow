@@ -12,9 +12,6 @@ import RealtimeSidebarContent from '@/widgets/sidebar/ui/RealtimeSidebarContent'
 import RealtimeSidebarContentSkeleton from '@/widgets/sidebar/ui/RealtimeSidebarContentSkeleton';
 import ChatBot from '@/widgets/sidebar/ui/ChatBot';
 
-import LoginPrompt from '@/shared/ui/LoginPrompt';
-import ErrorBoundary from '@/shared/ui/ErrorBoundary';
-
 function SidebarContent() {
   const sidebarState = useSidebarStore(s => s.sidebarState);
 
@@ -56,24 +53,11 @@ function SidebarContent() {
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'top-0 right-28 z-50 h-full min-h-0 transition-all duration-300',
-        isOpen ? 'w-80' : 'w-0',
+        'top-0 right-32 z-50 h-full min-h-0 transition-all duration-300',
+        isOpen ? 'w-96' : 'w-0',
       )}
     >
-      <Suspense fallback={currentSkeleton()}>
-        <ErrorBoundary
-          fallbackRender={() => (
-            <LoginPrompt
-              title="로그인이 필요합니다"
-              className="h-full bg-[#F6F7F9]"
-              description="내 투자 정보를 확인하려면 로그인해주세요."
-            />
-          )}
-          resetKeys={[sidebarState]}
-        >
-          {currentContents()}
-        </ErrorBoundary>
-      </Suspense>
+      <Suspense fallback={currentSkeleton()}>{currentContents()} </Suspense>
     </div>
   );
 }

@@ -6,12 +6,24 @@ import { getCompanyName } from '@/entities/stock/model/masterFile';
 import InterestHeart from '@/entities/interestStock/ui/InterestHeart';
 import { useDeleteInterestStock } from '@/features/deleteInterestStock/api/hooks';
 import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
+import useUserStore from '@/entities/user/model/useUserStore';
+import LoginPrompt from '@/shared/ui/LoginPrompt';
 
 function InterestSidebarContent() {
+  const nickname = useUserStore(state => state.nickname);
+  if (nickname === '') {
+    return (
+      <LoginPrompt
+        title="로그인이 필요합니다"
+        description="관심 종목을 확인하려면 로그인해주세요."
+        className="h-full bg-[#F6F7F9]"
+      />
+    );
+  }
   const { data } = useInterestStock();
 
-  const interestStockData: SidebarStockData[] = data?.Out?.map(
-    (stock: InterestStockData) => {
+  const interestStockData: SidebarStockData[] =
+    data?.Out?.map((stock: InterestStockData) => {
       return {
         stockCode: stock.stockCode,
         stockName: getCompanyName(stock.stockCode),
@@ -20,8 +32,7 @@ function InterestSidebarContent() {
         stockChangeRate: Math.abs(stock.changeRate).toFixed(1),
         isDown: stock.change < 0,
       };
-    },
-  ) || [];
+    }) || [];
   const { mutate: deleteInterestStock } = useDeleteInterestStock();
 
   return (
