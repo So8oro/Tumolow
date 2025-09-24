@@ -15,15 +15,13 @@ describe('assetUtils', () => {
       stockCode: 'AAPL',
       price: 150,
       avgPrice: 140,
-      qty: 10,
-      changePercent: 7.14
+      qty: 10
     },
     {
       stockCode: 'GOOGL',
       price: 2800,
       avgPrice: 2900,
-      qty: 5,
-      changePercent: -3.45
+      qty: 5
     }
   ];
 
@@ -95,8 +93,7 @@ describe('assetUtils', () => {
           stockCode: 'TEST',
           price: 100,
           avgPrice: 99,
-          qty: 1,
-          changePercent: 1.01
+          qty: 1
         }
       ];
 
@@ -113,8 +110,7 @@ describe('assetUtils', () => {
           stockCode: 'TEST',
           price: 100,
           avgPrice: 0,
-          qty: 1,
-          changePercent: 0
+          qty: 1
         }
       ];
 

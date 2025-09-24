@@ -17,7 +17,6 @@ export interface HoldingItem {
   price: number;
   avgPrice: number;
   qty: number;
-  changePercent: number;
 }
 
 // 자산 계산 결과 타입은 lib/assetUtils.ts에서 정의됩니다.
