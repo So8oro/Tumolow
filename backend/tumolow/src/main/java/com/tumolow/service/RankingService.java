@@ -57,7 +57,7 @@ public class RankingService {
     @Scheduled(fixedDelay = 500) // 500ms 마다 실행
     public void updateRankingSnapshot() {
         try {
-            log.info("Scheduling ranking snapshot");
+            log.debug("Scheduling ranking snapshot");
             // 1. Repository에서 원본 데이터 조회
             List<StockInfo> allStocks = stockInfoRepository.findAll();
 
