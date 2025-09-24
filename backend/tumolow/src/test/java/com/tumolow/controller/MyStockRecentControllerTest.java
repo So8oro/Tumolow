@@ -62,11 +62,11 @@ class MyStockRecentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.Out[0].stockCode").value("005930"))
-                .andExpect(jsonPath("$.Out[0].presentPrice").value(60100))
+                .andExpect(jsonPath("$.Out[0].price").value(60100))
                 .andExpect(jsonPath("$.Out[0].change").value(-900))
                 .andExpect(jsonPath("$.Out[0].changeRate").value(-1.48))
                 .andExpect(jsonPath("$.Out[1].stockCode").value("096530"))
-                .andExpect(jsonPath("$.Out[1].presentPrice").value(2850))
+                .andExpect(jsonPath("$.Out[1].price").value(2850))
                 .andExpect(jsonPath("$.Out[1].change").value(50))
                 .andExpect(jsonPath("$.Out[1].changeRate").value(1.78));
     }
