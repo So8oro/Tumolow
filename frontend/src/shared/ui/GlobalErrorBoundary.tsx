@@ -48,11 +48,6 @@ export default class GlobalErrorBoundary extends Component<Props, State> {
         duration: 3000,
       });
     }
-
-    // 에러 상태를 리셋하여 컴포넌트가 다시 렌더링되도록 함
-    setTimeout(() => {
-      this.setState({ hasError: false });
-    }, 100);
   }
 
   render() {
