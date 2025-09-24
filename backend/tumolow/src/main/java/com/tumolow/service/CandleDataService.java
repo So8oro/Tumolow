@@ -173,6 +173,34 @@ public class CandleDataService {
     }
 
     /**
+     * 매일 오후 8시에 하루 전의 DailyCandles을 호출해 저장합니다.
+     * 모든 주식 그룹과 종목에 대해 전일 일봉 데이터를 수집합니다.
+     */
+    @Scheduled(cron = "0 0 20 * * ?", zone = "Asia/Seoul") // 매일 오후 8시 실행
+    public void updateLatestDailyCandles() {
+        log.info("Starting scheduled update of latest daily candles");
+
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+        String yesterdayStr = yesterday.format(DATE_FORMATTER);
+
+        for (int groupId = 0; groupId < StockSymbols.ALL_GROUPS.size(); groupId++) {
+            List<String> symbols = StockSymbols.ALL_GROUPS.get(groupId);
+
+            for (String stockCode : symbols) {
+                try {
+                    updateLatestDailyCandleForStock(groupId, stockCode, yesterdayStr);
+                } catch (Exception e) {
+                    log.error("Error updating latest daily candle for stock {} in group {}: {}",
+                             stockCode, groupId, e.getMessage(), e);
+                }
+            }
+        }
+        log.info("Completed scheduled update of latest daily candles");
+    }
+
+
+
+    /**
      * 특정 종목의 최신 분봉 데이터를 업데이트합니다.
      *
      * @param groupId   종목이 속한 그룹 ID
@@ -206,6 +234,42 @@ public class CandleDataService {
             }
         } catch (Exception e) {
             log.error("Error updating latest minute candle for stock {}: {}", stockCode, e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 특정 종목의 최신 일봉 데이터를 업데이트합니다.
+     *
+     * @param groupId 종목이 속한 그룹 ID
+     * @param stockCode 주식 종목 코드
+     * @param date 데이터 조회 날짜 (yyyyMMdd 형식)
+     */
+    private void updateLatestDailyCandleForStock(int groupId, String stockCode, String date) {
+        try {
+            List<DbRestDailyCandleResponse.DailyCandleItem> dailyData =
+                dbRestClient.getDailyCandleData(groupId, stockCode, date, date);
+
+            if (dailyData.isEmpty()) {
+                return;
+            }
+
+            // 해당 날짜의 일봉 데이터 처리
+            DbRestDailyCandleResponse.DailyCandleItem item = dailyData.get(0);
+            DailyCandle candle = convertToDailyCandle(stockCode, item);
+
+            if (candle != null) {
+                // 중복 체크: 같은 날짜의 데이터가 이미 존재하는지 확인
+                boolean exists = dailyCandleRepository.existsByTimeAndStockCode(candle.getTime(), stockCode);
+
+                if (!exists) {
+                    dailyCandleRepository.save(candle);
+                    log.debug("Saved new daily candle for stock: {} at date: {}", stockCode, candle.getTime());
+                } else {
+                    log.debug("Daily candle already exists for stock: {} at date: {} - skipping", stockCode, candle.getTime());
+                }
+            }
+        } catch (Exception e) {
+            log.error("Error updating latest daily candle for stock {}: {}", stockCode, e.getMessage(), e);
         }
     }
 
