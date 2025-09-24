@@ -47,6 +47,9 @@ dependencies {
     // RestDocs
     asciidoctorExt 'org.springframework.restdocs:spring-restdocs-asciidoctor'
     testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
+
+    //monitoring
+    implementation 'io.micrometer:micrometer-registry-prometheus'
 }
 
 ext {
