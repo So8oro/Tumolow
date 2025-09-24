@@ -8,8 +8,7 @@ import { toast } from 'sonner';
 function ProtectedLayout() {
   const navigate = useNavigate();
   const [countdown, setCountdown] = useState(3);
-  // MeBootstrap에서 이미 useMe를 호출하므로 여기서는 데이터만 가져옴
-  const { data: me, isLoading, error } = useMe({ suspense: false });
+  const { data: me, isLoading, error } = useMe();
 
   useEffect(() => {
     // 로딩이 완료되고 사용자 데이터가 없으면 3초 후 리다이렉트

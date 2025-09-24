@@ -20,7 +20,6 @@ function App() {
             expand
             style={{ zIndex: 9999, top: '50px' }}
           />
-          <MeBootstrap />
           <ChatBootstrap />
           <ExecutionNotificationBootstrap />
           <AppRouter />
