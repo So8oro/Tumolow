@@ -139,6 +139,37 @@ public class DbRestClient {
         return response != null ? response.getOut() : new ArrayList<>();
     }
 
+    public List<DbRestMinuteCandleResponse.MinuteCandleItem> getLast3MinuteCandleData(int groupId, String stockCode,
+                                                                                 String startDate) {
+        waitForRateLimit(groupId);
+
+        Map<String, Object> in = new HashMap<>();
+        in.put("InputCondMrktDivCode", "J");
+        in.put("InputIscd1", stockCode);
+        in.put("InputDate1", startDate);
+        in.put("InputDivXtick", "60");
+        in.put("InputOrgAdjPrc", "1");
+        in.put("dataCnt", "3");
+
+        Map<String, Object> body = Map.of("In", in);
+
+        WebClient client = WebClient.builder()
+                .baseUrl(DB_BASE_URL)
+                .build();
+
+        DbRestMinuteCandleResponse response = client.post()
+                .uri(DB_MINUTE_CHART_URI)
+                .header("Content-Type", CONTENT_TYPE_HEADER_VALUE)
+                .header("authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId))
+                .header("cont_yn", "N")
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(DbRestMinuteCandleResponse.class)
+                .block();
+
+        return response != null ? response.getOut() : new ArrayList<>();
+    }
+
     public List<DbRestDailyCandleResponse.DailyCandleItem> getDailyCandleData(int groupId, String stockCode,
                                                                               String startDate, String endDate) {
         waitForRateLimit(groupId);
