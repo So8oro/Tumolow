@@ -55,12 +55,12 @@ class MyWatchlistServiceImplTest {
 
         assertThat(out.Out()).hasSize(2);
         assertThat(out.Out().get(0).stockCode()).isEqualTo("005930");
-        assertThat(out.Out().get(0).presentPrice()).isEqualTo(60100L);
+        assertThat(out.Out().get(0).price()).isEqualTo(60100L);
         assertThat(out.Out().get(0).change()).isEqualTo(-900L);
         assertThat(out.Out().get(0).changeRate()).isEqualTo(-1.48);
 
         assertThat(out.Out().get(1).stockCode()).isEqualTo("096530");
-        assertThat(out.Out().get(1).presentPrice()).isEqualTo(2850L);
+        assertThat(out.Out().get(1).price()).isEqualTo(2850L);
         assertThat(out.Out().get(1).change()).isEqualTo(50L);
         assertThat(out.Out().get(1).changeRate()).isEqualTo(1.78);
     }
