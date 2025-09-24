@@ -12,6 +12,9 @@ import com.tumolow.enums.PriceType;
 import com.tumolow.enums.Side;
 import com.tumolow.repository.OrderRepository;
 import com.tumolow.service.cashbalance.CashBalanceService;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -33,11 +36,25 @@ public class TradeEngine {
     private final CashBalanceService cashBalanceService;
     private final ExecutionService executionService;
 
+    private boolean isWithinTradingHours() {
+        ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
+        LocalTime currentTime = seoulTime.toLocalTime();
+        LocalTime tradingStart = LocalTime.of(9, 0);
+        LocalTime tradingEnd = LocalTime.of(15, 0);
+
+        return !currentTime.isBefore(tradingStart) && currentTime.isBefore(tradingEnd);
+    }
+
     // 실시간 체결이 이루어졌을 떄
     @EventListener
     @Async("tradeExecutor")
     @Transactional
     public void handleExecEvent(ExecEvent event) {
+        if (!isWithinTradingHours()) {
+            log.debug("ExecEvent ignored - outside trading hours (09:00-15:00 KST)");
+            return;
+        }
+
         String stockCode = event.getStockCode();
         Long currentPrice = event.getExecInfo().getPrice();
 
@@ -66,6 +83,11 @@ public class TradeEngine {
     @Async("tradeExecutor")
     @Transactional
     public void handleQuoteEvent(QuoteEvent event) {
+        if (!isWithinTradingHours()) {
+            log.debug("QuoteEvent ignored - outside trading hours (09:00-15:00 KST)");
+            return;
+        }
+
         String stockCode = event.getStockCode();
         QuoteInfo quoteInfo = event.getQuoteInfo();
 
