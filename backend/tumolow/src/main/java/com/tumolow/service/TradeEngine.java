@@ -12,6 +12,7 @@ import com.tumolow.enums.PriceType;
 import com.tumolow.enums.Side;
 import com.tumolow.repository.OrderRepository;
 import com.tumolow.service.cashbalance.CashBalanceService;
+import com.tumolow.service.myholdings.MyHoldingsService;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -35,6 +36,7 @@ public class TradeEngine {
     private final ApplicationEventPublisher eventPublisher;
     private final CashBalanceService cashBalanceService;
     private final ExecutionService executionService;
+    private final MyHoldingsService myHoldingsService;
 
     private boolean isWithinTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -212,6 +214,16 @@ public class TradeEngine {
 
             // 체결 내역 DB 저장
             Execution savedExecution = executionService.saveExecution(order, execPrice, priceType);
+
+            // 보유 종목 업데이트
+            boolean isBuy = (order.getSide() == Side.BUY);
+            myHoldingsService.updateHoldingFromExecution(
+                    order.getUser().getUserId(),
+                    order.getStockCode(),
+                    order.getOrderQty(),
+                    execPrice,
+                    isBuy
+            );
 
             // 체결 이벤트 발행 (확장된 정보 포함)
             TradeEvent tradeEvent = new TradeEvent(

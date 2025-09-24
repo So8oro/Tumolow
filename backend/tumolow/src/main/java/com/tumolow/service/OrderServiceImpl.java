@@ -10,6 +10,7 @@ import com.tumolow.enums.PriceType;
 import com.tumolow.enums.Side;
 import com.tumolow.repository.OrderRepository;
 import com.tumolow.service.cashbalance.CashBalanceService;
+import com.tumolow.service.myholdings.MyHoldingsService;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -29,6 +30,7 @@ public class OrderServiceImpl implements OrderService {
     private final UserService userService;
     private final CashBalanceService cashBalanceService;
     private final OrderBookService orderBookService;
+    private final MyHoldingsService myHoldingsService;
 
     private void validateTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -54,6 +56,14 @@ public class OrderServiceImpl implements OrderService {
                 || (newOrder.getPriceType() == PriceType.LIMIT && newOrderPrice <= 0)
                 || newOrderQty <= 0) {
             throw new IllegalArgumentException("Invalid Order");
+        }
+
+        // 매도 주문인 경우 보유 수량 확인
+        if (newOrder.getSide() == Side.SELL) {
+            long currentHolding = myHoldingsService.getHoldingQuantity(userId, newStockCode);
+            if (currentHolding < newOrderQty) {
+                throw new IllegalArgumentException("Invalid Order");
+            }
         }
 
         // 지정가 매수 주문인 경우에만 예수금 확인 및 차감
