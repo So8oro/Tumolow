@@ -27,6 +27,18 @@ public class DbWebSocketManager {
         for (int i = 0; i < StockSymbols.ALL_GROUPS.size(); i++) {
             List<String> symbols = StockSymbols.ALL_GROUPS.get(i);
             if (!symbols.isEmpty()) {
+                if (i > 0) {
+                    try {
+                        log.info("Waiting 1 minute before starting WebSocket-Group-{}", i);
+                        Thread.sleep(60000); // 1분 대기
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        log.error("Interrupted while waiting to start WebSocket-Group-{}", i, e);
+                        return;
+                    }
+                }
+
+                log.info("Starting WebSocket-Group-{}", i);
                 DbWebSocketClient client = new DbWebSocketClient(
                         i, symbols,
                         dbAuthenticationManager,
@@ -40,6 +52,7 @@ public class DbWebSocketManager {
                 clientThread.start();
             }
         }
+        log.info("All WebSocket client threads started");
     }
 
     @PreDestroy
