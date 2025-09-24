@@ -2,10 +2,10 @@ jest.mock('@/entities/interestStock/model/hooks');
 jest.mock('@/entities/recentStock/model/hooks');
 jest.mock('@/features/removeRecentStock/hooks');
 jest.mock('@/features/realtimechart/api/realtimechart');
+jest.mock('@/entities/user/model/useUserStore');
 import { act, render, screen, waitFor } from '@testing-library/react';
 import SidebarContent from '@/widgets/sidebar/ui/SidebarContent';
 import useSidebarStore from '@/widgets/sidebar/model/useSidebarStore';
-import { QueryProvider } from '@/app/providers/QueryProvider';
 import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
 import { useInterestStock } from '@/entities/interestStock/model/hooks';
 import { interestStockMock as mockInterestStock } from '@/widgets/sidebar/model/mocks';
@@ -15,7 +15,13 @@ import { useRecentStock } from '@/entities/recentStock/model/hooks';
 import { recentStockMock } from '@/entities/recentStock/model/constants';
 import { useRealtimeChart } from '@/features/realtimechart/api/realtimechart';
 import { RealtimeChartResponseMock } from '@/widgets/sidebar/model/mocks';
+import useUserStore from '@/entities/user/model/useUserStore';
 
+const mockUseUserStore = useUserStore as unknown as jest.Mock;
+mockUseUserStore.mockReturnValue({
+  nickname: '',
+  userId: 1,
+});
 const onClick = jest.fn();
 
 describe('SidebarContent', () => {
@@ -39,6 +45,10 @@ describe('SidebarContent', () => {
         count: 100,
         Out: RealtimeChartResponseMock.Out,
       },
+    });
+    mockUseUserStore.mockReturnValue({
+      nickname: 'John',
+      userId: 1,
     });
   });
 
