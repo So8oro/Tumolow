@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
-@RequestMapping("/sse/stocks")
+@RequestMapping("/sse")
 public class StockSSEController {
 
     private final StockSSEService stockSSEService;
@@ -16,7 +16,7 @@ public class StockSSEController {
         this.stockSSEService = stockSSEServiceImpl;
     }
 
-    @GetMapping(value = "/{stockCode}/executions", produces = "text/event-stream")
+    @GetMapping(value = "/stocks/{stockCode}/executions", produces = "text/event-stream")
     public SseEmitter subscribeExecutions(
             @LoginUser Long userId,
             @PathVariable String stockCode
@@ -24,7 +24,7 @@ public class StockSSEController {
         return stockSSEService.subscribeStockInfo(userId, stockCode, StockDataType.EXECUTIONS);
     }
 
-    @GetMapping(value = "/{stockCode}/quotes", produces = "text/event-stream")
+    @GetMapping(value = "/stocks/{stockCode}/quotes", produces = "text/event-stream")
     public SseEmitter subscribeQuotes(
             @LoginUser Long userId,
             @PathVariable String stockCode
