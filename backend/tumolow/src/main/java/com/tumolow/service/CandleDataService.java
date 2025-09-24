@@ -158,15 +158,11 @@ public class CandleDataService {
         LocalDate today = LocalDate.now();
         String todayStr = today.format(DATE_FORMATTER);
 
-        log.info("Processing {} groups for date: {}", StockSymbols.ALL_GROUPS.size(), todayStr);
-
         for (int groupId = 0; groupId < StockSymbols.ALL_GROUPS.size(); groupId++) {
             List<String> symbols = StockSymbols.ALL_GROUPS.get(groupId);
-            log.info("Processing group {} with {} symbols", groupId, symbols.size());
 
             for (String stockCode : symbols) {
                 try {
-                    log.debug("Processing stock: {} in group: {}", stockCode, groupId);
                     updateLatestMinuteCandleForStock(groupId, stockCode, todayStr);
                 } catch (Exception e) {
                     log.error("Error updating latest minute candle for stock {} in group {}: {}",
@@ -214,38 +210,28 @@ public class CandleDataService {
      */
     private void updateLatestMinuteCandleForStock(int groupId, String stockCode, String date) {
         try {
-            log.debug("Fetching minute data for stock: {} in group: {} for date: {}", stockCode, groupId, date);
             List<DbRestMinuteCandleResponse.MinuteCandleItem> minuteData =
                     dbRestClient.getMinuteCandleData(groupId, stockCode, date);
 
-            log.debug("Retrieved {} items for stock: {}", minuteData.size(), stockCode);
-
             if (minuteData.isEmpty()) {
-                log.debug("No minute data found for stock: {} on date: {}", stockCode, date);
                 return;
             }
 
             // 최신 데이터만 처리 (가장 최근의 분봉 데이터)
             DbRestMinuteCandleResponse.MinuteCandleItem latestItem = minuteData.get(minuteData.size() - 1);
-            log.debug("Latest item for stock {}: date={}, hour={}", stockCode, latestItem.getDate(), latestItem.getHour());
-
             MinuteCandle candle = convertToMinuteCandle(stockCode, latestItem);
 
             if (candle != null) {
-                log.debug("Converted candle for stock {}: time={}", stockCode, candle.getTime());
-
                 // 중복 체크: 같은 시간의 데이터가 이미 존재하는지 확인
                 boolean exists = minuteCandleRepository.existsByTimeAndStockCode(candle.getTime(), stockCode);
 
                 if (!exists) {
                     minuteCandleRepository.save(candle);
-                    log.info("Saved new minute candle for stock: {} at time: {}", stockCode, candle.getTime());
+                    log.debug("Saved new minute candle for stock: {} at time: {}", stockCode, candle.getTime());
                 } else {
                     log.debug("Minute candle already exists for stock: {} at time: {} - skipping", stockCode,
                             candle.getTime());
                 }
-            } else {
-                log.warn("Failed to convert minute candle for stock: {}", stockCode);
             }
         } catch (Exception e) {
             log.error("Error updating latest minute candle for stock {}: {}", stockCode, e.getMessage(), e);
