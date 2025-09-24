@@ -15,6 +15,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -23,6 +24,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CurrentCompetitionRankController.class)
 @ActiveProfiles("test")
+@Import({com.tumolow.config.TestSecurityConfig.class,
+        com.tumolow.config.WebConfig.class,
+        com.tumolow.config.resolver.LoginUserArgumentResolver.class})
 class CurrentCompetitionRankControllerTest {
 
     @Autowired
@@ -51,6 +55,24 @@ class CurrentCompetitionRankControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.Out[0].rank").value(1))
                 .andExpect(jsonPath("$.my.rank").value(15))
+                .andExpect(jsonPath("$.baseTime").value(1649519654379L));
+    }
+
+    @Test
+    @DisplayName("GET /api/competitions/current/rank: 비로그인 시 my=null로 응답")
+    void getCurrentRank_Unauthenticated_ShouldReturnMyNull() throws Exception {
+        var out = new CurrentRankOutResponse(
+                List.of(new RankEntryResponse(1, 1001L, "u1", 15750000L, 25.75)),
+                null,
+                1649519654379L
+        );
+        org.mockito.BDDMockito.given(currentCompetitionRankService.getCurrentRank(null)).willReturn(out);
+
+        mockMvc.perform(get("/api/competitions/current/rank")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.Out[0].rank").value(1))
+                .andExpect(jsonPath("$.my").doesNotExist())
                 .andExpect(jsonPath("$.baseTime").value(1649519654379L));
     }
 }

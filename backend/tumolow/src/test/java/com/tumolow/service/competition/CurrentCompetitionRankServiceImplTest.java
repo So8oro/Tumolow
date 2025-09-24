@@ -54,6 +54,22 @@ class CurrentCompetitionRankServiceImplTest {
         assertThat(res.my()).isNull();
         assertThat(res.baseTime()).isEqualTo(0L);
     }
+
+    @Test
+    @DisplayName("userId가 null이면 my=null로 반환")
+    void getCurrentRank_NullUserId_ShouldReturnMyNull() {
+        long baseTime = 2000L;
+
+        given(repository.findLatestBaseTime()).willReturn(Optional.of(baseTime));
+        given(repository.findTop10ByBaseTimeOrderByRankAsc(baseTime)).willReturn(List.of(
+                CompetitionRankEntry.builder().baseTime(baseTime).rank(1).userId(1L).nickname("u1").totalAssets(10L).returnRate(1.0).build()
+        ));
+
+        var res = service.getCurrentRank(null);
+        assertThat(res.baseTime()).isEqualTo(baseTime);
+        assertThat(res.Out()).hasSize(1);
+        assertThat(res.my()).isNull();
+    }
 }
 
 
