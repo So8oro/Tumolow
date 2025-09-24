@@ -76,23 +76,10 @@ export const useStockChart = ({
     }
   }, [currentInterval]);
 
-  // 목업 데이터 생성 (실제 데이터가 없을 때 사용)
-  const mockData = useMemo(() => {
-    const mockResult = buildMockCandles({
-      stockCode,
-      interval: currentInterval as any,
-      count: 100,
-    });
-    return mockResult.Out;
-  }, [stockCode, currentInterval]);
-
-  // 실제 데이터가 있으면 사용하고, 없으면 목업 데이터 사용
-  const finalChartData = chartData.length > 0 ? chartData : mockData;
-
   // 실제 데이터의 시간 간격 확인
   let actualTimeDiff = 0;
-  if (finalChartData.length >= 2) {
-    actualTimeDiff = finalChartData[1].baseTime - finalChartData[0].baseTime;
+  if (chartData.length >= 2) {
+    actualTimeDiff = chartData[1].baseTime - chartData[0].baseTime;
   }
 
   // 과거 데이터 로딩 함수
@@ -148,7 +135,7 @@ export const useStockChart = ({
 
   // Highcharts 옵션
   const chartOptions = useMemo(() => {
-    const ohlcData = toOHLC(finalChartData);
+    const ohlcData = toOHLC(chartData);
 
     return {
       // 전역 시간대 설정
@@ -272,7 +259,7 @@ export const useStockChart = ({
       ],
     };
   }, [
-    finalChartData,
+    chartData,
     stock?.data?.stockCode,
     loadMoreHistoricalData,
     currentInterval,
@@ -280,18 +267,18 @@ export const useStockChart = ({
 
   // 초기 데이터 설정
   useEffect(() => {
-    if (finalChartData.length > 0 && allChartData.current.length === 0) {
-      allChartData.current = [...finalChartData];
+    if (chartData.length > 0 && allChartData.current.length === 0) {
+      allChartData.current = [...chartData];
       console.log('초기 데이터 설정:', {
-        dataLength: finalChartData.length,
+        dataLength: chartData.length,
         stockCode: stock?.data?.stockCode,
         isMockData: chartData.length === 0,
       });
 
       // 콜백 호출
-      onDataLoad?.(finalChartData);
+      onDataLoad?.(chartData);
     }
-  }, [finalChartData, chartData.length, stock?.data?.stockCode, onDataLoad]);
+  }, [chartData, chartData.length, stock?.data?.stockCode, onDataLoad]);
 
   // 데이터 업데이트 처리
   useEffect(() => {
@@ -319,7 +306,7 @@ export const useStockChart = ({
 
   return {
     // 상태
-    chartData: finalChartData,
+    chartData,
     isLoading,
     error,
     currentInterval,

@@ -68,25 +68,6 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
     }
   }, [currentInterval]);
 
-  // 목업 데이터 생성 (기존 차트와 동일한 방식)
-  const mockData = useMemo(() => {
-    const mockResult = buildMockCandles({
-      stockCode,
-      interval: currentInterval as any,
-      count: 100,
-    });
-    console.log('RealtimeStockChart 목업 데이터 생성:', {
-      currentInterval,
-      mockDataLength: mockResult.Out.length,
-      firstCandle: mockResult.Out[0],
-      lastCandle: mockResult.Out[mockResult.Out.length - 1],
-    });
-    return mockResult.Out;
-  }, [stockCode, currentInterval]);
-
-  // 실제 데이터가 있으면 사용하고, 없으면 목업 데이터 사용 (기존 차트와 동일)
-  const finalChartData = chartData.length > 0 ? chartData : mockData;
-
   // 과거 데이터 로딩 함수
   const loadMoreHistoricalData = useCallback(
     async (fromTime: number, toTime: number) => {
@@ -230,7 +211,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
   // Highcharts 옵션 (기존 차트와 동일)
   const chartOptions = useMemo(() => {
-    const ohlcData = toOHLC(finalChartData);
+    const ohlcData = toOHLC(chartData);
 
     return {
       // 전역 시간대 설정
@@ -295,62 +276,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
           }
           return extremes;
         },
-        events: {
-          afterSetExtremes: function (e: any) {
-            if (!isLoadingMore.current) {
-              const { min, max, dataMin, dataMax, trigger } = e;
-              const now = Date.now();
-
-              console.log('차트 범위 변경:', {
-                min: new Date(min),
-                max: new Date(max),
-                dataMin: new Date(dataMin),
-                dataMax: new Date(dataMax),
-                trigger,
-                range: Math.round((max - min) / (60 * 1000)) + '분',
-                now: new Date(now),
-              });
-
-              // 미래로 이동하려는 경우 방지
-              if (max > now) {
-                console.log('미래로 이동 방지:', {
-                  max: new Date(max),
-                  now: new Date(now),
-                  trigger,
-                });
-
-                // 차트를 현재 시간으로 되돌리기
-                (this as any).setExtremes(min, now, true, false);
-                return;
-              }
-
-              // 패닝/드래그/마우스휠로 왼쪽으로 이동했을 때 과거 데이터 로딩
-              if (
-                (trigger === 'pan' ||
-                  trigger === 'drag' ||
-                  trigger === 'mousewheel') &&
-                min <= dataMin
-              ) {
-                const maxHistoricalRange =
-                  getMaxHistoricalRange(currentInterval);
-                const fromTime = min - maxHistoricalRange;
-                const toTime = dataMin;
-
-                console.log('과거 데이터 요청 조건 만족:', {
-                  trigger,
-                  interval: currentInterval,
-                  min: new Date(min),
-                  dataMin: new Date(dataMin),
-                  fromTime: new Date(fromTime),
-                  toTime: new Date(toTime),
-                  requestedRange: `${Math.round(maxHistoricalRange / (60 * 1000))}분`,
-                });
-
-                loadMoreHistoricalData(fromTime, toTime);
-              }
-            }
-          },
-        },
+        events: {},
       },
 
       navigator: {
@@ -399,7 +325,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
       ],
     };
   }, [
-    finalChartData,
+    chartData,
     stock?.data?.stockCode,
     loadMoreHistoricalData,
     currentInterval,
@@ -408,15 +334,15 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
   // 초기 데이터 설정
   useEffect(() => {
-    if (finalChartData.length > 0 && allChartData.current.length === 0) {
-      allChartData.current = [...finalChartData];
+    if (chartData.length > 0 && allChartData.current.length === 0) {
+      allChartData.current = [...chartData];
       console.log('RealtimeStockChart 초기 데이터 설정:', {
-        dataLength: finalChartData.length,
+        dataLength: chartData.length,
         stockCode: stock?.data?.stockCode,
         isMockData: chartData.length === 0,
       });
     }
-  }, [finalChartData, chartData.length, stock?.data?.stockCode]);
+  }, [chartData, chartData.length, stock?.data?.stockCode]);
 
   // 데이터 업데이트 처리
   useEffect(() => {
@@ -488,10 +414,6 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
       <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-2">
         {[
           { key: '1min', label: '1분' },
-          { key: '5min', label: '5분' },
-          { key: '15min', label: '15분' },
-          { key: '30min', label: '30분' },
-          { key: '60min', label: '60분' },
           { key: 'day', label: '1일' },
           { key: 'week', label: '1주' },
           { key: 'month', label: '1달' },
