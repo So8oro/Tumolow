@@ -235,7 +235,9 @@ describe('StockDetailPage 컴포넌트', () => {
       );
 
       expect(screen.getByText('StockMetadata for 000080')).toBeInTheDocument();
-      expect(screen.getByText('StockChart for 000080')).toBeInTheDocument();
+      expect(
+        screen.getByText('RealtimeStockChart for 000080'),
+      ).toBeInTheDocument();
       expect(
         screen.getByText('OrderBookWidget for 000080'),
       ).toBeInTheDocument();
@@ -300,7 +302,7 @@ describe('StockDetailPage 컴포넌트', () => {
 
       // 차트가 포함된 div를 찾기
       const chartContainer = screen
-        .getByTestId('stock-chart')
+        .getByTestId('realtime-stock-chart')
         .closest('.flex-1');
       expect(chartContainer).toBeInTheDocument();
     });
@@ -366,8 +368,10 @@ describe('StockDetailPage 컴포넌트', () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByTestId('stock-chart')).toBeInTheDocument();
-      expect(screen.getByText('StockChart for 005930')).toBeInTheDocument();
+      expect(screen.getByTestId('realtime-stock-chart')).toBeInTheDocument();
+      expect(
+        screen.getByText('RealtimeStockChart for 005930'),
+      ).toBeInTheDocument();
     });
 
     it('OrderBookWidget이 렌더링된다', () => {
@@ -421,7 +425,7 @@ describe('StockDetailPage 컴포넌트', () => {
 
       // Suspense는 내부적으로 처리되므로 직접 테스트하기 어렵지만,
       // 컴포넌트가 정상적으로 렌더링되는지 확인
-      expect(screen.getByTestId('stock-chart')).toBeInTheDocument();
+      expect(screen.getByTestId('realtime-stock-chart')).toBeInTheDocument();
     });
   });
 
