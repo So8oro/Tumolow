@@ -22,7 +22,6 @@ import { useScrollInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
 import { useTransactionFilter } from '../model/useTransactionFilter';
 import { groupByDate } from '@/shared/lib/dateUtils';
 import {
-  MONTH_OPTIONS,
   FILTER_TAB_OPTIONS,
   LOADING_MESSAGES,
   EMPTY_STATE_MESSAGES
@@ -58,9 +57,8 @@ export default function InfiniteTransactionList({ onTransactionSelect }: Infinit
     selectedMonth,
     setActiveFilter,
     setSelectedMonth,
-  } = useTransactionFilter(allTransactions, {
-    initialMonth: '2025년 9월'
-  });
+    monthOptions,
+  } = useTransactionFilter(allTransactions);
 
   const handleTransactionClick = (transaction: Transaction) => {
     onTransactionSelect(transaction);
@@ -81,7 +79,7 @@ export default function InfiniteTransactionList({ onTransactionSelect }: Infinit
           <MonthSelector
             value={selectedMonth}
             onChange={setSelectedMonth}
-            options={MONTH_OPTIONS}
+            options={monthOptions}
           />
         </div>
       </div>

@@ -53,8 +53,8 @@ function SidebarContent() {
     <div
       aria-label="사이드바 콘텐츠"
       className={clsx(
-        'top-0 right-28 z-50 h-full min-h-0 transition-all duration-300',
-        isOpen ? 'w-80' : 'w-0',
+        'top-0 right-32 z-50 h-full min-h-0 transition-all duration-300',
+        isOpen ? 'w-96' : 'w-0',
       )}
     >
       <Suspense fallback={currentSkeleton()}>{currentContents()} </Suspense>

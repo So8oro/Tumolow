@@ -34,13 +34,17 @@ export const searchStocks = (
 };
 
 /**
- * 추천 검색어 생성 (상위 N개 종목)
+ * 추천 검색어 생성 (랜덤 N개 종목)
  */
 export const getRecommendedStocks = (
   count: number,
   realtimeData: typeof stockData.Out
 ): StockSearchResult[] => {
-  return masterFile.slice(0, count).map(stock => {
+  // masterFile에서 랜덤하게 count개만큼 선택
+  const shuffled = [...masterFile].sort(() => Math.random() - 0.5);
+  const randomStocks = shuffled.slice(0, count);
+  
+  return randomStocks.map(stock => {
     const realtimeStock = realtimeData.find(item => item.stockCode === stock.stockCode);
     
     return {
