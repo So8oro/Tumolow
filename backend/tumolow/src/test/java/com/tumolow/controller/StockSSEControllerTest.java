@@ -105,7 +105,7 @@ public class StockSSEControllerTest {
                 .thenReturn(mockEmitter);
 
         // When & Then
-        mockMvc.perform(MockMvcRequestBuilders.get("/sse/stocks/user/trades")
+        mockMvc.perform(MockMvcRequestBuilders.get("/sse/user/trades")
                         .accept(MediaType.TEXT_EVENT_STREAM))
                 .andExpect(status().isOk());
 
