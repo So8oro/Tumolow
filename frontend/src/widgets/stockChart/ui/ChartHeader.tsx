@@ -1,9 +1,9 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
 
 interface ChartHeaderProps {
   title?: string;
-  onInterestClick?: () => void;
+  stockCode: string;
   className?: string;
 }
 
@@ -12,7 +12,7 @@ interface ChartHeaderProps {
  */
 export const ChartHeader: React.FC<ChartHeaderProps> = ({
   title = '차트',
-  onInterestClick,
+  stockCode,
   className = '',
 }) => {
   return (
@@ -21,13 +21,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
         <h3 className="text-[15px] font-semibold text-gray-900">{title}</h3>
       </div>
       <div className="flex items-center gap-2">
-        <button
-          onClick={onInterestClick}
-          className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-200"
-        >
-          <Heart className="h-4 w-4" />
-          관심
-        </button>
+        <InterestStockButton stockCode={stockCode} />
       </div>
     </div>
   );

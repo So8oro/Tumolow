@@ -14,11 +14,16 @@ function InterestHeart({
   isInterestStock,
   onClick,
 }: InterestHeartProps) {
+  const handleClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    onClick();
+  };
+
   return (
     <button
       aria-pressed={isInterestStock}
       className={clsx('flex items-center justify-center gap-2', className)}
-      onClick={onClick}
+      onClick={handleClick}
     >
       <Heart
         aria-label={`${stockName} 관심 ${isInterestStock ? '취소' : '추가'}`}

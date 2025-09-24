@@ -61,7 +61,7 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
     >
       <ChartHeader
         title={CHART_CONSTANTS.DEFAULT_TITLE}
-        onInterestClick={handleInterestClick}
+        stockCode={stockCode}
       />
 
       <TimeframeSelector
