@@ -135,25 +135,27 @@ public class TradeEngine {
         Long bestSellPrice = getBestSellPriceFromQuote(quoteInfo);
 
         if (bestSellPrice != null) {
-            // 매수 지정가가 최저 매도호가보다 높으면 최저 매도호가로 체결
-            List<Order> buyLimitOrders = orderBookService.findMatchingOrdersForMarketPrice(
-                    stockCode, bestSellPrice, true);
+            // 매수 지정가가 최저 매도호가 이상인 모든 주문 체결 (더 유리한 조건 포함)
+            List<Order> buyLimitOrders = orderBookService.findBuyOrdersAbovePrice(stockCode, bestSellPrice);
 
             for (Order order : buyLimitOrders) {
-                if (order.getPriceType() == PriceType.LIMIT && order.getOrderPrice() >= bestSellPrice) {
+                if (order.getPriceType() == PriceType.LIMIT) {
                     executeOrder(order, bestSellPrice, PriceType.LIMIT);
+                    log.info("BUY limit order executed: {} shares at {} (order price: {})",
+                            order.getOrderQty(), bestSellPrice, order.getOrderPrice());
                 }
             }
         }
 
         if (bestBuyPrice != null) {
-            // 매도 지정가가 최고 매수호가보다 낮으면 최고 매수호가로 체결
-            List<Order> sellLimitOrders = orderBookService.findMatchingOrdersForMarketPrice(
-                    stockCode, bestBuyPrice, false);
+            // 매도 지정가가 최고 매수호가 이하인 모든 주문 체결 (더 유리한 조건 포함)
+            List<Order> sellLimitOrders = orderBookService.findSellOrdersBelowPrice(stockCode, bestBuyPrice);
 
             for (Order order : sellLimitOrders) {
-                if (order.getPriceType() == PriceType.LIMIT && order.getOrderPrice() <= bestBuyPrice) {
+                if (order.getPriceType() == PriceType.LIMIT) {
                     executeOrder(order, bestBuyPrice, PriceType.LIMIT);
+                    log.info("SELL limit order executed: {} shares at {} (order price: {})",
+                            order.getOrderQty(), bestBuyPrice, order.getOrderPrice());
                 }
             }
         }

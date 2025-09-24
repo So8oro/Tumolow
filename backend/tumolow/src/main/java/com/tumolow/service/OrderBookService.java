@@ -114,6 +114,40 @@ public class OrderBookService {
     }
 
     /**
+     * 특정 가격 이상의 매수 지정가 주문들 조회 및 제거
+     */
+    public List<Order> findBuyOrdersAbovePrice(String stockCode, Long minPrice) {
+        OrderBook orderBook = orderBooks.get(stockCode);
+        if (orderBook == null) {
+            return List.of();
+        }
+
+        List<Order> matchedOrders = orderBook.findAndRemoveBuyOrdersAbovePrice(minPrice);
+
+        log.debug("Found {} buy orders above price {} for {}",
+                matchedOrders.size(), minPrice, stockCode);
+
+        return matchedOrders;
+    }
+
+    /**
+     * 특정 가격 이하의 매도 지정가 주문들 조회 및 제거
+     */
+    public List<Order> findSellOrdersBelowPrice(String stockCode, Long maxPrice) {
+        OrderBook orderBook = orderBooks.get(stockCode);
+        if (orderBook == null) {
+            return List.of();
+        }
+
+        List<Order> matchedOrders = orderBook.findAndRemoveSellOrdersBelowPrice(maxPrice);
+
+        log.debug("Found {} sell orders below price {} for {}",
+                matchedOrders.size(), maxPrice, stockCode);
+
+        return matchedOrders;
+    }
+
+    /**
      * 주문 존재 여부 확인
      */
     public boolean hasOrder(String stockCode, Long orderId) {
