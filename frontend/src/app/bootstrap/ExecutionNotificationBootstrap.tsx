@@ -31,7 +31,7 @@ const ExecutionNotificationBootstrap = () => {
               className="w-60 cursor-pointer rounded-lg border border-gray-300 bg-white p-4 shadow-lg transition-shadow hover:shadow-xl"
               onClick={() => {
                 toast.dismiss(id);
-                navigate('/mypage');
+                navigate('/my');
               }}
             >
               <div className="flex items-center justify-between">

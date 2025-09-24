@@ -59,7 +59,7 @@ describe('useOrderBook 훅', () => {
 
     mockSubscribeOrderBook.mockImplementation((stockCode, onMessage) => {
       mockEventSource = new MockEventSource(
-        `http://localhost:5173/sse/stocks/${stockCode}/quotes`,
+        `http://localhost:8080/sse/stocks/${stockCode}/quotes`,
       );
 
       // onMessage 콜백을 저장

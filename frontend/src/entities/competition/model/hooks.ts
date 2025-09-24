@@ -1,4 +1,4 @@
-import { useSuspenseQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   getCompetition,
   getCompetitionDetail,
@@ -8,20 +8,22 @@ import { CompetitionStatus } from '@/entities/competition/model/response';
 const TEN_MINUTES_IN_MS = 1000 * 60 * 10;
 
 export const useCompetition = () => {
-  const { data } = useSuspenseQuery({
+  const { data } = useQuery({
     queryKey: ['competition'],
     queryFn: getCompetition,
     staleTime: TEN_MINUTES_IN_MS,
     refetchInterval: TEN_MINUTES_IN_MS,
+    retry: false,
   });
 
   return { data };
 };
 
 export const useCompetitionDetail = (competitionId: number) => {
-  const { data } = useSuspenseQuery({
+  const { data } = useQuery({
     queryKey: ['competitionDetail', competitionId],
     queryFn: () => getCompetitionDetail(competitionId),
+    retry: false,
   });
   return { data };
 };

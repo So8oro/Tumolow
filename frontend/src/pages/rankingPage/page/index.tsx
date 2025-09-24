@@ -14,9 +14,9 @@ function RankingPageContent() {
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <RankingHeader />
         <RankingList
-          rankings={data.Out}
-          myRanking={data.my}
-          baseTime={data.baseTime}
+          rankings={data?.Out}
+          myRanking={data?.my}
+          baseTime={data?.baseTime}
         />
       </div>
     </main>

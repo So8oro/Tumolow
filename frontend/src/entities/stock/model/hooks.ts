@@ -3,11 +3,7 @@ import {
   getStockInitialCandle,
   getStockCandle,
 } from '@/entities/stock/model/requests';
-import {
-  useSuspenseQuery,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, useEffect, useState } from 'react';
 
 const useStockMetadata = (stockCode: string) => {
@@ -19,11 +15,12 @@ const useStockMetadata = (stockCode: string) => {
 };
 
 const useStockInitialCandle = (stockCode: string, interval: string) => {
-  const { data } = useSuspenseQuery({
+  const { data } = useQuery({
     queryKey: ['stockInitialCandle', stockCode, interval],
     queryFn: () => getStockInitialCandle(stockCode, interval),
     staleTime: 0, // 데이터를 즉시 stale로 처리
     gcTime: 0, // 가비지 컬렉션 시간을 0으로 설정하여 캐시하지 않음
+    retry: false,
   });
   return { data };
 };
@@ -34,11 +31,12 @@ const useStockCandle = (
   from: number,
   to: number,
 ) => {
-  const { data } = useSuspenseQuery({
+  const { data } = useQuery({
     queryKey: ['stockCandle', stockCode, interval, from, to],
     queryFn: () => getStockCandle(stockCode, interval, from, to),
     staleTime: 0, // 데이터를 즉시 stale로 처리
     gcTime: 0, // 가비지 컬렉션 시간을 0으로 설정하여 캐시하지 않음
+    retry: false,
   });
   return { data };
 };

@@ -10,7 +10,7 @@ import { SidebarContentLabel } from '@/widgets/sidebar/model/useSidebarStore';
 function InterestSidebarContent() {
   const { data } = useInterestStock();
 
-  const interestStockData: SidebarStockData[] = data.Out.map(
+  const interestStockData: SidebarStockData[] = data?.Out?.map(
     (stock: InterestStockData) => {
       return {
         stockCode: stock.stockCode,
@@ -21,7 +21,7 @@ function InterestSidebarContent() {
         isDown: stock.change < 0,
       };
     },
-  );
+  ) || [];
   const { mutate: deleteInterestStock } = useDeleteInterestStock();
 
   return (

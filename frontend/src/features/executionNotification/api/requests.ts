@@ -22,7 +22,7 @@ export interface ExecutionNotification {
 export const subscribeExecutionNotification = (
   onMessage: (notification: ExecutionNotification) => void,
 ) => {
-  const baseUrl = process.env.BASE_URL || 'http://localhost:8080';
+  const baseUrl = process.env.BASE_URL;
   const url = `${baseUrl}/sse/user/trades`;
 
   const eventSource = new EventSource(url);

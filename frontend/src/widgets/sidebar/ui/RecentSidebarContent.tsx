@@ -9,7 +9,7 @@ import RemoveRecentStockButton from '@/entities/recentStock/ui/RemoveRecentStock
 
 function RecentSidebarContent() {
   const { data } = useRecentStock();
-  const recentStockData: SidebarStockData[] = data.Out.map(
+  const recentStockData: SidebarStockData[] = data?.Out?.map(
     (stock: RecentStockData) => {
       return {
         stockCode: stock.stockCode,
@@ -20,7 +20,7 @@ function RecentSidebarContent() {
         isDown: stock.change < 0,
       };
     },
-  );
+  ) || [];
   const { mutate: removeRecentStock } = useRemoveRecentStock();
 
   return (

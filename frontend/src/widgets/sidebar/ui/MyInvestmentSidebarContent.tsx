@@ -17,17 +17,16 @@ function MyInvestmentSidebarContent() {
     setIsShowPrice(prev => !prev);
   };
 
-  const totalEvaluationAmount = data.Out.reduce(
-    (acc, stock: HoldingItem) => acc + stock.price,
-    0,
-  );
-  const totalProfit = data.Out.reduce(
-    (acc, stock: HoldingItem) => acc + stock.price - stock.avgPrice,
-    0,
-  );
+  const totalEvaluationAmount =
+    data?.Out?.reduce((acc, stock: HoldingItem) => acc + stock.price, 0) || 0;
+  const totalProfit =
+    data?.Out?.reduce(
+      (acc, stock: HoldingItem) => acc + stock.price - stock.avgPrice,
+      0,
+    ) || 0;
   const totalProfitRate = (totalProfit / totalEvaluationAmount) * 100 || 0;
 
-  const MyInvestmentStockData: SidebarStockData[] = data.Out.map(
+  const MyInvestmentStockData: SidebarStockData[] = (data?.Out || []).map(
     (stock: HoldingItem) => {
       const baseData = {
         stockCode: stock.stockCode,
