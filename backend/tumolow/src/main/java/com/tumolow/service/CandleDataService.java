@@ -20,6 +20,7 @@ import jakarta.annotation.PostConstruct;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -622,9 +623,11 @@ public class CandleDataService {
      */
     private ZonedDateTime getDefaultFromTime(Long fromTs, int defaultDays) {
         if (fromTs != null) {
-            return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE);
+            //return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE);
+            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC);
         }
-        return ZonedDateTime.now(SEOUL_ZONE).minusDays(defaultDays);
+        //return ZonedDateTime.now(SEOUL_ZONE).minusDays(defaultDays);
+        return ZonedDateTime.now(ZoneOffset.UTC).minusDays(defaultDays);
     }
 
     /**
@@ -635,9 +638,11 @@ public class CandleDataService {
      */
     private ZonedDateTime getDefaultToTime(Long toTs) {
         if (toTs != null) {
-            return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE);
+            //return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE);
+            return Instant.ofEpochMilli(toTs).atZone(ZoneOffset.UTC);
         }
-        return ZonedDateTime.now(SEOUL_ZONE);
+        //return ZonedDateTime.now(SEOUL_ZONE);
+        return ZonedDateTime.now(ZoneOffset.UTC);
     }
 
     /**
@@ -649,9 +654,11 @@ public class CandleDataService {
      */
     private LocalDate getDefaultFromDate(Long fromTs, int defaultDays) {
         if (fromTs != null) {
-            return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE).toLocalDate();
+//            return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE).toLocalDate();
+            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC).toLocalDate();
         }
-        return LocalDate.now().minusDays(defaultDays);
+        //return LocalDate.now().minusDays(defaultDays);
+        return LocalDate.now(ZoneOffset.UTC).minusDays(defaultDays);
     }
 
     /**
@@ -662,9 +669,11 @@ public class CandleDataService {
      */
     private LocalDate getDefaultToDate(Long toTs) {
         if (toTs != null) {
-            return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE).toLocalDate();
+            //return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE).toLocalDate();
+            return Instant.ofEpochMilli(toTs).atZone(ZoneOffset.UTC).toLocalDate();
         }
-        return LocalDate.now();
+//        return LocalDate.now();
+        return LocalDate.now(ZoneOffset.UTC);
     }
 
     /**
@@ -692,7 +701,7 @@ public class CandleDataService {
      * @return CandleDataResponse 응답 객체
      */
     private CandleDataResponse convertDailyCandleToResponse(DailyCandle candle) {
-        ZonedDateTime zonedDateTime = candle.getTime().atStartOfDay(SEOUL_ZONE);
+        ZonedDateTime zonedDateTime = candle.getTime().atStartOfDay(ZoneOffset.UTC);
         return CandleDataResponse.builder()
                 .baseTime(zonedDateTime.toInstant().toEpochMilli())
                 .stockCode(candle.getStockCode())
@@ -711,7 +720,7 @@ public class CandleDataService {
      * @return CandleDataResponse 응답 객체
      */
     private CandleDataResponse convertWeeklyCandleToResponse(WeeklyCandle candle) {
-        ZonedDateTime zonedDateTime = candle.getTime().atStartOfDay(SEOUL_ZONE);
+        ZonedDateTime zonedDateTime = candle.getTime().atStartOfDay(ZoneOffset.UTC);
         return CandleDataResponse.builder()
                 .baseTime(zonedDateTime.toInstant().toEpochMilli())
                 .stockCode(candle.getStockCode())
@@ -730,7 +739,7 @@ public class CandleDataService {
      * @return CandleDataResponse 응답 객체
      */
     private CandleDataResponse convertMonthlyCandleToResponse(MonthlyCandle candle) {
-        ZonedDateTime zonedDateTime = candle.getTime().atStartOfDay(SEOUL_ZONE);
+        ZonedDateTime zonedDateTime = candle.getTime().atStartOfDay(ZoneOffset.UTC);
         return CandleDataResponse.builder()
                 .baseTime(zonedDateTime.toInstant().toEpochMilli())
                 .stockCode(candle.getStockCode())
