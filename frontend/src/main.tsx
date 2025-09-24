@@ -2,7 +2,8 @@ import { createRoot } from 'react-dom/client';
 import '@/index.css';
 import App from '@/app/App';
 
-if (process.env.NODE_ENV === 'development' || process.env.API_MOCK === 'true') {
+// Mock 서버 시작
+if (process.env.API_MOCK === 'true') {
   const { worker } = await import('./mocks/browser');
   await worker.start({
     serviceWorker: { url: '/mockServiceWorker.js' },
