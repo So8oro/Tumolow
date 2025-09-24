@@ -130,11 +130,16 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   };
 
-  // 로그인 상태에 따른 버튼 텍스트 결정
+  // 로그인 상태와 매수/매도에 따른 버튼 텍스트 결정
   const getButtonText = () => {
     if (isLoading) return '확인 중...';
-    if (!nickname) return '로그인하고 구매 예약하기';
-    return isLoading ? '주문 처리 중...' : '구매 예약하기';
+    if (!nickname) {
+      return side === 'BUY'
+        ? '로그인하고 구매 주문하기'
+        : '로그인하고 매도 주문하기';
+    }
+    if (isLoading) return '주문 처리 중...';
+    return side === 'BUY' ? '구매 주문하기' : '매도 주문하기';
   };
 
   return (
@@ -319,7 +324,11 @@ const OrderForm: React.FC<OrderFormProps> = ({
         <button
           type="submit"
           disabled={isLoading || orderQty <= 0}
-          className="w-full rounded-md bg-[#F04452] px-4 py-3 text-sm font-medium text-white hover:bg-[#E03A47] disabled:cursor-not-allowed disabled:opacity-50"
+          className={`w-full rounded-md px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${
+            side === 'BUY'
+              ? 'bg-[#F04452] hover:bg-[#E03A47]'
+              : 'bg-[#3182F6] hover:bg-[#2563EB]'
+          }`}
         >
           {getButtonText()}
         </button>
