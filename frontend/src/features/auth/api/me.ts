@@ -1,36 +1,14 @@
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-  useQuery,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { getMe, postGuestLogin } from '@/entities/user/model/requests';
 
 const FIVE_MINUTES_IN_MS = 1000 * 60 * 5;
 
-interface UseMeOptions {
-  enabled?: boolean;
-  suspense?: boolean;
-}
-
-export function useMe(options: UseMeOptions = {}) {
-  const { enabled = true, suspense = true } = options;
-
-  if (suspense && enabled) {
-    return useSuspenseQuery({
-      queryKey: ['me'],
-      queryFn: getMe,
-      staleTime: FIVE_MINUTES_IN_MS,
-      retry: false,
-    });
-  }
-
+export function useMe() {
   return useQuery({
     queryKey: ['me'],
     queryFn: getMe,
     staleTime: FIVE_MINUTES_IN_MS,
     retry: false,
-    enabled,
   });
 }
 

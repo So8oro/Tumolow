@@ -64,6 +64,10 @@ import { useDeleteInterestStock } from '@/features/deleteInterestStock/api/hooks
 import { usePostInterestStock } from '@/features/postInterestStock/api/hooks';
 
 const mockUseUserStore = useUserStore as unknown as jest.Mock;
+
+// helper: selector 스타일의 zustand store 모킹
+const withNickname = (nickname: any) => (selector: (s: any) => any) =>
+  selector({ nickname });
 const mockUseInterestStock = useInterestStock as jest.Mock;
 const mockUseDeleteInterestStock = useDeleteInterestStock as jest.Mock;
 const mockUsePostInterestStock = usePostInterestStock as jest.Mock;
@@ -83,8 +87,8 @@ describe('InterestStockButton', () => {
       },
     });
 
-    // 기본 모킹 설정
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    // 기본 모킹 설정 (selector 패턴)
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({ data: { Out: [] } });
     mockUseDeleteInterestStock.mockReturnValue({
       mutate: mockDeleteInterestStock,
@@ -101,7 +105,7 @@ describe('InterestStockButton', () => {
   };
 
   test('로그인하지 않은 사용자에게는 null을 반환한다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: '' });
+    mockUseUserStore.mockImplementation(withNickname(''));
 
     const { container } = renderWithQueryClient(
       <InterestStockButton stockCode="005930" />,
@@ -111,7 +115,7 @@ describe('InterestStockButton', () => {
   });
 
   test('닉네임이 공백인 경우 null을 반환한다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: '   ' });
+    mockUseUserStore.mockImplementation(withNickname('   '));
 
     const { container } = renderWithQueryClient(
       <InterestStockButton stockCode="005930" />,
@@ -121,7 +125,7 @@ describe('InterestStockButton', () => {
   });
 
   test('로그인한 사용자에게는 InterestHeart가 렌더링된다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({
       data: { Out: [{ stockCode: '005930' }] },
     });
@@ -134,7 +138,7 @@ describe('InterestStockButton', () => {
   });
 
   test('관심주식이 아닌 경우 관심 추가 함수가 호출된다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({
       data: { Out: [] }, // 관심주식 목록이 비어있음
     });
@@ -148,7 +152,7 @@ describe('InterestStockButton', () => {
   });
 
   test('관심주식인 경우 관심 삭제 함수가 호출된다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({
       data: { Out: [{ stockCode: '005930' }] }, // 관심주식 목록에 포함
     });
@@ -162,7 +166,7 @@ describe('InterestStockButton', () => {
   });
 
   test('stockName prop이 제공되면 해당 이름을 사용한다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({ data: { Out: [] } });
 
     renderWithQueryClient(
@@ -177,7 +181,7 @@ describe('InterestStockButton', () => {
   });
 
   test('stockName prop이 없으면 getCompanyName을 사용한다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({ data: { Out: [] } });
 
     renderWithQueryClient(<InterestStockButton stockCode="005930" />);
@@ -187,7 +191,7 @@ describe('InterestStockButton', () => {
   });
 
   test('className prop이 올바르게 전달된다', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'testuser' });
+    mockUseUserStore.mockImplementation(withNickname('testuser'));
     mockUseInterestStock.mockReturnValue({ data: { Out: [] } });
 
     renderWithQueryClient(

@@ -106,4 +106,15 @@ public class ExecutionService {
         return totalAmount != null ? totalAmount : 0L;
     }
 
+    /**
+     * 여러 주문의 체결 내역을 한 번에 조회 (성능 최적화)
+     */
+    @Transactional(readOnly = true)
+    public List<Execution> getExecutionsByOrderIds(List<Long> orderIds) {
+        if (orderIds == null || orderIds.isEmpty()) {
+            return List.of();
+        }
+        return executionRepository.findByOrderIdInOrderByExecIdDesc(orderIds);
+    }
+
 }

@@ -17,7 +17,11 @@ export const interestHandlers = [
       return HttpResponse.json({ stockCode });
     },
   ),
-  http.delete(`${BASE_URL}/api/my/watchlist/:stockCode`, ({ params }) => {
-    return HttpResponse.json({ stockCode: params.stockCode });
-  }),
+  http.delete<never, { stockCode: string }, WatchlistResponse>(
+    `${BASE_URL}/api/my/watchlist`,
+    async ({ request }) => {
+      const { stockCode } = await request.json();
+      return HttpResponse.json({ stockCode });
+    },
+  ),
 ];

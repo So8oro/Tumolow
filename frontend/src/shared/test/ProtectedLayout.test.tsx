@@ -37,24 +37,6 @@ describe('ProtectedLayout', () => {
     });
   });
 
-  it('useMe가 suspense: false 옵션으로 호출된다', () => {
-    mockUseMe.mockReturnValue({
-      data: { userId: 1, nickname: 'test' },
-      isLoading: false,
-      error: null,
-    });
-
-    render(
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <ProtectedLayout />
-        </BrowserRouter>
-      </QueryClientProvider>,
-    );
-
-    expect(mockUseMe).toHaveBeenCalledWith({ suspense: false });
-  });
-
   it('로딩 중일 때 로딩 화면을 표시한다', () => {
     mockUseMe.mockReturnValue({
       data: null,

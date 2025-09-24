@@ -45,4 +45,9 @@ public interface ExecutionRepository extends JpaRepository<Execution, Long> {
     @Query("SELECT SUM(e.execTotPrice) FROM Execution e WHERE e.userId = :userId AND e.stockCode = :stockCode AND e.competitionId = :competitionId")
     Long sumExecTotPriceByUserIdAndStockCodeAndCompetitionId(@Param("userId") Long userId, @Param("stockCode") String stockCode, @Param("competitionId") Long competitionId);
 
+    /**
+     * 여러 주문 ID의 체결 내역을 한 번에 조회 (성능 최적화)
+     */
+    List<Execution> findByOrderIdInOrderByExecIdDesc(List<Long> orderIds);
+
 }

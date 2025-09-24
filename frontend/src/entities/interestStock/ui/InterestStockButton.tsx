@@ -23,13 +23,13 @@ function InterestStockButton({
   stockName,
   className,
 }: InterestStockButtonProps) {
-  const { nickname } = useUserStore();
+  const nickname = useUserStore(state => state.nickname);
   const { data } = useInterestStock();
   const { mutate: deleteInterestStock } = useDeleteInterestStock();
   const { mutate: postInterestStock } = usePostInterestStock();
 
   // 닉네임이 없으면 null 반환 (로그인하지 않은 사용자)
-  if (!nickname || !nickname.trim()) {
+  if (nickname === '' || !nickname.trim()) {
     return null;
   }
 

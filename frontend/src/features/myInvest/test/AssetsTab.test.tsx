@@ -20,7 +20,6 @@ const generateTestHoldings = (count: number = 3) => {
       price: basePrice,
       avgPrice: avgPrice,
       qty: qty,
-      changePercent: Number(changePercent.toFixed(2))
     };
   });
 };

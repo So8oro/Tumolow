@@ -136,8 +136,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -152,8 +150,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -171,8 +167,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -189,7 +183,6 @@ describe('StockTable', () => {
           currentPage={2}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
         />,
       );
 
@@ -208,8 +201,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -224,11 +215,9 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래량"
-          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
         />,
       );
 
@@ -243,11 +232,9 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="급상승"
-          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
         />,
       );
 
@@ -261,11 +248,9 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="급하락"
-          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
         />,
       );
 
@@ -284,8 +269,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -304,8 +287,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -331,8 +312,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -348,8 +327,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -373,8 +350,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -391,8 +366,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -409,8 +382,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={mockInterestStockCodes}
         />,
       );
 
@@ -424,11 +395,9 @@ describe('StockTable', () => {
         <StockTable
           stocks={mockStocks}
           selectedTab="거래량"
-          interestStockCodes={mockInterestStockCodes}
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
         />,
       );
 
@@ -447,8 +416,6 @@ describe('StockTable', () => {
           currentPage={1}
           itemsPerPage={10}
           onStockClick={mockOnStockClick}
-          onFavoriteClick={mockOnFavoriteClick}
-          interestStockCodes={[]}
         />,
       );
 

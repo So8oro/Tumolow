@@ -17,7 +17,9 @@ describe('UserMenu', () => {
   });
 
   test('유저 메뉴가 렌더링된다.', () => {
-    mockUseUserStore.mockReturnValue({ nickname: 'test' });
+    mockUseUserStore.mockImplementation((selector: any) =>
+      selector({ nickname: 'test' }),
+    );
 
     render(
       <QueryProvider>

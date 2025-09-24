@@ -17,7 +17,7 @@ export default function MeBootstrap() {
     }
   }, [queryClient]);
 
-  const { data, error, isLoading } = useMe({ suspense: false });
+  const { data, error, isLoading } = useMe();
 
   // 에러가 있어도 로그만 출력하고 계속 진행 (UI 뼈대는 표시)
   if (error) {

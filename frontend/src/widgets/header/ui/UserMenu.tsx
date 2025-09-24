@@ -1,12 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { post } from '@/shared/api/api';
-import { useMe } from '@/features/auth/api/me';
 import GoToLoginButton from '@/features/auth/ui/GoToLoginButton';
 import useUserStore from '@/entities/user/model/useUserStore';
 
 function UserMenu() {
   const qc = useQueryClient();
-  const { nickname } = useUserStore();
+  const nickname = useUserStore(state => state.nickname);
 
   const handleLogout = async () => {
     await post('/api/users/logout');
@@ -17,7 +16,7 @@ function UserMenu() {
 
   return (
     <div aria-label="user-menu" className="flex items-center gap-4">
-      {nickname && nickname.trim() ? (
+      {nickname !== '' ? (
         <>
           <span className="text-sm font-bold text-gray-600">{nickname}님</span>
           <button

@@ -9,8 +9,6 @@ interface StockTableProps {
   currentPage: number;
   itemsPerPage: number;
   onStockClick: (stock: StockDetail) => void;
-  onFavoriteClick?: (stock: StockDetail) => void;
-  interestStockCodes?: string[];
 }
 
 export function StockTable({
@@ -19,8 +17,6 @@ export function StockTable({
   currentPage,
   itemsPerPage,
   onStockClick,
-  onFavoriteClick,
-  interestStockCodes = [],
 }: StockTableProps) {
   const isThreeColumns = selectedTab === '거래대금' || selectedTab === '거래량';
 
