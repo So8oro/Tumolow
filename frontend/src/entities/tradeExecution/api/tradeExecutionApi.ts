@@ -1,5 +1,4 @@
 import { TradeExecution } from '../model/types';
-import { BASE_URL } from '@/mocks/constants';
 
 export interface TradeExecutionApiResponse {
   data: TradeExecution[];
@@ -17,7 +16,7 @@ export const createTradeExecutionStream = (
   onData: (execution: TradeExecution) => void,
   onError: (error: Error) => void,
 ) => {
-  const url = `${BASE_URL}/sse/stocks/${stockCode}/executions`;
+  const url = `${process.env.BASE_URL}/sse/stocks/${stockCode}/executions`;
   console.log('체결 정보 SSE 연결:', url);
 
   const eventSource = new EventSource(url);
