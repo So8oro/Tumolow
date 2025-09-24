@@ -17,7 +17,6 @@ import com.tumolow.repository.timescale.MinuteCandleRepository;
 import com.tumolow.repository.timescale.MonthlyCandleRepository;
 import com.tumolow.repository.timescale.WeeklyCandleRepository;
 import jakarta.annotation.PostConstruct;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -174,8 +173,7 @@ public class CandleDataService {
     }
 
     /**
-     * 매일 오후 8시에 하루 전의 DailyCandles을 호출해 저장합니다.
-     * 모든 주식 그룹과 종목에 대해 전일 일봉 데이터를 수집합니다.
+     * 매일 오후 8시에 하루 전의 DailyCandles을 호출해 저장합니다. 모든 주식 그룹과 종목에 대해 전일 일봉 데이터를 수집합니다.
      */
     @Scheduled(cron = "0 0 20 * * ?", zone = "Asia/Seoul") // 매일 오후 8시 실행
     public void updateLatestDailyCandles() {
@@ -192,13 +190,12 @@ public class CandleDataService {
                     updateLatestDailyCandleForStock(groupId, stockCode, yesterdayStr);
                 } catch (Exception e) {
                     log.error("Error updating latest daily candle for stock {} in group {}: {}",
-                             stockCode, groupId, e.getMessage(), e);
+                            stockCode, groupId, e.getMessage(), e);
                 }
             }
         }
         log.info("Completed scheduled update of latest daily candles");
     }
-
 
 
     /**
@@ -241,14 +238,14 @@ public class CandleDataService {
     /**
      * 특정 종목의 최신 일봉 데이터를 업데이트합니다.
      *
-     * @param groupId 종목이 속한 그룹 ID
+     * @param groupId   종목이 속한 그룹 ID
      * @param stockCode 주식 종목 코드
-     * @param date 데이터 조회 날짜 (yyyyMMdd 형식)
+     * @param date      데이터 조회 날짜 (yyyyMMdd 형식)
      */
     private void updateLatestDailyCandleForStock(int groupId, String stockCode, String date) {
         try {
             List<DbRestDailyCandleResponse.DailyCandleItem> dailyData =
-                dbRestClient.getDailyCandleData(groupId, stockCode, date, date);
+                    dbRestClient.getDailyCandleData(groupId, stockCode, date, date);
 
             if (dailyData.isEmpty()) {
                 return;
@@ -266,7 +263,8 @@ public class CandleDataService {
                     dailyCandleRepository.save(candle);
                     log.debug("Saved new daily candle for stock: {} at date: {}", stockCode, candle.getTime());
                 } else {
-                    log.debug("Daily candle already exists for stock: {} at date: {} - skipping", stockCode, candle.getTime());
+                    log.debug("Daily candle already exists for stock: {} at date: {} - skipping", stockCode,
+                            candle.getTime());
                 }
             }
         } catch (Exception e) {
@@ -686,12 +684,12 @@ public class CandleDataService {
      * @return 계산된 시작 시간 (ZonedDateTime)
      */
     private ZonedDateTime getDefaultFromTime(Long fromTs, int defaultDays) {
-        if (fromTs != null) {
-            //return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE);
-            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC);
-        }
-        //return ZonedDateTime.now(SEOUL_ZONE).minusDays(defaultDays);
-        return ZonedDateTime.now(ZoneOffset.UTC).minusDays(defaultDays);
+//        if (fromTs != null) {
+//            //return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE);
+//            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC);
+//        }
+//        //return ZonedDateTime.now(SEOUL_ZONE).minusDays(defaultDays);
+        return ZonedDateTime.now(ZoneOffset.UTC).minusDays(500);
     }
 
     /**
@@ -701,11 +699,11 @@ public class CandleDataService {
      * @return 계산된 종료 시간 (ZonedDateTime), null인 경우 현재 시각
      */
     private ZonedDateTime getDefaultToTime(Long toTs) {
-        if (toTs != null) {
-            //return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE);
-            return Instant.ofEpochMilli(toTs).atZone(ZoneOffset.UTC);
-        }
-        //return ZonedDateTime.now(SEOUL_ZONE);
+//        if (toTs != null) {
+//            //return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE);
+//            return Instant.ofEpochMilli(toTs).atZone(ZoneOffset.UTC);
+//        }
+//        //return ZonedDateTime.now(SEOUL_ZONE);
         return ZonedDateTime.now(ZoneOffset.UTC);
     }
 
@@ -717,12 +715,12 @@ public class CandleDataService {
      * @return 계산된 시작 날짜 (LocalDate)
      */
     private LocalDate getDefaultFromDate(Long fromTs, int defaultDays) {
-        if (fromTs != null) {
-//            return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE).toLocalDate();
-            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC).toLocalDate();
-        }
-        //return LocalDate.now().minusDays(defaultDays);
-        return LocalDate.now(ZoneOffset.UTC).minusDays(defaultDays);
+//        if (fromTs != null) {
+////            return Instant.ofEpochMilli(fromTs).atZone(SEOUL_ZONE).toLocalDate();
+//            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC).toLocalDate();
+//        }
+//        //return LocalDate.now().minusDays(defaultDays);
+        return LocalDate.now(ZoneOffset.UTC).minusDays(500);
     }
 
     /**
@@ -732,11 +730,11 @@ public class CandleDataService {
      * @return 계산된 종료 날짜 (LocalDate), null인 경우 현재 날짜
      */
     private LocalDate getDefaultToDate(Long toTs) {
-        if (toTs != null) {
-            //return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE).toLocalDate();
-            return Instant.ofEpochMilli(toTs).atZone(ZoneOffset.UTC).toLocalDate();
-        }
-//        return LocalDate.now();
+//        if (toTs != null) {
+//            //return Instant.ofEpochMilli(toTs).atZone(SEOUL_ZONE).toLocalDate();
+//            return Instant.ofEpochMilli(toTs).atZone(ZoneOffset.UTC).toLocalDate();
+//        }
+////        return LocalDate.now();
         return LocalDate.now(ZoneOffset.UTC);
     }
 
