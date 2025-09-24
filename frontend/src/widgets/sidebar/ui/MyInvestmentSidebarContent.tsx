@@ -7,8 +7,21 @@ import clsx from 'clsx';
 import Sign from '@/shared/ui/Sign';
 import { useHoldings } from '@/entities/asset/model/hooks';
 import { HoldingItem } from '@/entities/asset/model/types';
+import LoginPrompt from '@/shared/ui/LoginPrompt';
+import useUserStore from '@/entities/user/model/useUserStore';
 
 function MyInvestmentSidebarContent() {
+  const nickname = useUserStore(state => state.nickname);
+  if (nickname === '') {
+    return (
+      <LoginPrompt
+        title="로그인이 필요합니다"
+        description="내 투자 종목을 확인하려면 로그인해주세요."
+        className="h-full bg-[#F6F7F9]"
+      />
+    );
+  }
+
   const { data } = useHoldings();
 
   const [isShowPrice, setIsShowPrice] = useState(false);
