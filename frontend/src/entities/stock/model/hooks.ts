@@ -10,6 +10,9 @@ const useStockMetadata = (stockCode: string) => {
   const { data, isLoading, error } = useQuery({
     queryKey: ['stockMetadata', stockCode],
     queryFn: () => getStockMetadata(stockCode),
+    staleTime: 0,
+    refetchInterval: 5000,
+    retry: false,
   });
   return { data, isLoading, error };
 };
