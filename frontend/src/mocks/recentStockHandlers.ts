@@ -19,7 +19,7 @@ export const recentStockHandlers = [
     // 종목 코드들을 recentStockMock 형태로 변환
     const recentStocks = recentStockCodes.map((stockCode: string) => ({
       stockCode,
-      price: (50000 + Math.random() * 100000).toFixed(0), // 랜덤 가격
+      price: (50000 + Math.random() * 950000).toFixed(0), // 랜덤 가격 (7자리 포함)
       change: ((Math.random() - 0.5) * 10000).toFixed(0), // 랜덤 변동가
       changeRate: ((Math.random() - 0.5) * 20).toFixed(2), // 랜덤 변동률
     }));

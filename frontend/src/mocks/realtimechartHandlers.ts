@@ -24,8 +24,8 @@ export const realtimechartHandlers = [
 				const randomVariation = (Math.random() - 0.5) * 0.05; // 추가 랜덤 변동
 				const totalVariation = baseRandom + timeVariation + randomVariation;
 				
-				// 기본 가격 범위 설정 (종목별로 다른 범위)
-				const basePrice = 10000 + (index * 1000) + Math.floor(baseRandom * 50000);
+				// 기본 가격 범위 설정 (종목별로 다른 범위) - 7자리 가격 포함
+				const basePrice = 10000 + (index * 1000) + Math.floor(baseRandom * 900000);
 				const change = Math.floor((totalVariation - 0.5) * basePrice * 0.1); // ±5% 변동
 				const price = Math.max(1000, basePrice + change); // 최소 가격 보장
 				const changeRate = Number(((change / (basePrice - change)) * 100).toFixed(2));
