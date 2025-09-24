@@ -38,5 +38,4 @@ public class StockSSEController {
     ) {
         return stockSSEService.subscribeTrade(userId);
     }
-
 }
