@@ -162,7 +162,7 @@ public class CandleDataService {
 
             for (String stockCode : symbols) {
                 try {
-                    updateLatestMinuteCandleForStock(groupId, stockCode, todayStr);
+                    saveLast3MinuteCandles(groupId, stockCode, todayStr);
                 } catch (Exception e) {
                     log.error("Error updating latest minute candle for stock {} in group {}: {}",
                             stockCode, groupId, e.getMessage(), e);
@@ -285,6 +285,43 @@ public class CandleDataService {
         try {
             List<DbRestMinuteCandleResponse.MinuteCandleItem> minuteData =
                     dbRestClient.getMinuteCandleDataRange(groupId, stockCode, startDate, endDate);
+
+            List<MinuteCandle> candles = new ArrayList<>();
+            for (DbRestMinuteCandleResponse.MinuteCandleItem item : minuteData) {
+                MinuteCandle candle = convertToMinuteCandle(stockCode, item);
+                if (candle != null) {
+                    candles.add(candle);
+                }
+            }
+
+            if (!candles.isEmpty()) {
+                //minuteCandleRepository.saveAll(candles);
+                int saveCnt = 0;
+                for (MinuteCandle candle : candles) {
+                    try {
+                        minuteCandleRepository.save(candle);
+                        ++saveCnt;
+                    } catch (Exception e) {
+                        log.warn("Failed to save candle: {}", e.getMessage());
+                    }
+                }
+                log.info("Saved {} minute candles for stock: {}", saveCnt, stockCode);
+            }
+        } catch (Exception e) {
+            log.error("Error saving minute candles for stock {}: {}", stockCode, e.getMessage(), e);
+        }
+    }
+    /**
+     * 외부 API에서 분봉 데이터를 조회하여 데이터베이스에 저장합니다.
+     *
+     * @param groupId   종목이 속한 그룹 ID
+     * @param stockCode 주식 종목 코드
+     * @param startDate 데이터 조회 시작일 (yyyyMMdd 형식)
+     */
+    private void saveLast3MinuteCandles(int groupId, String stockCode, String startDate) {
+        try {
+            List<DbRestMinuteCandleResponse.MinuteCandleItem> minuteData =
+                    dbRestClient.getLast3MinuteCandleData(groupId, stockCode, startDate);
 
             List<MinuteCandle> candles = new ArrayList<>();
             for (DbRestMinuteCandleResponse.MinuteCandleItem item : minuteData) {
