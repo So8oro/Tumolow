@@ -21,21 +21,18 @@ const holdingItemMock: HoldingsResponse = {
       price: 75000,
       avgPrice: 70000,
       qty: 10,
-      changePercent: 7.14,
     },
     {
       stockCode: '000660',
       price: 85000,
       avgPrice: 80000,
       qty: 5,
-      changePercent: 6.25,
     },
     {
       stockCode: '035420',
       price: 280000,
       avgPrice: 260000,
       qty: 2,
-      changePercent: 7.69,
     },
   ],
 };
