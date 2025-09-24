@@ -3,6 +3,7 @@ package com.tumolow.service;
 import static com.tumolow.constants.StockSymbols.ALL_SYMBOLS;
 
 import com.tumolow.dto.OrderDto;
+import com.tumolow.entity.Execution;
 import com.tumolow.entity.Order;
 import com.tumolow.entity.User;
 import com.tumolow.enums.OrderStatus;
@@ -15,6 +16,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +33,7 @@ public class OrderServiceImpl implements OrderService {
     private final CashBalanceService cashBalanceService;
     private final OrderBookService orderBookService;
     private final MyHoldingsService myHoldingsService;
+    private final ExecutionService executionService;
 
     private void validateTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -173,20 +176,27 @@ public class OrderServiceImpl implements OrderService {
     public OrderDto getOrder(Long userId, Long orderId) {
         Order existingOrder = orderRepository.findByUserUserIdAndOrderIdAndIsDeletedFalse(userId, orderId)
                 .orElseThrow(() -> new IllegalArgumentException("No such Order"));
-        return existingOrder.toDto();
+
+        OrderDto orderDto = existingOrder.toDto();
+        enrichOrderDtoWithExecutionInfo(orderDto);
+        return orderDto;
     }
 
     @Override
     public List<OrderDto> getOrder(Long userId, String stockCode) {
         List<Order> existingOrder = orderRepository.findByUserUserIdAndStockCodeAndIsDeletedFalseOrderByOrderIdDesc(
                 userId, stockCode);
-        return existingOrder.stream().map(Order::toDto).collect(Collectors.toList());
+        List<OrderDto> orderDtos = existingOrder.stream().map(Order::toDto).collect(Collectors.toList());
+        enrichOrderDtosWithExecutionInfo(orderDtos);
+        return orderDtos;
     }
 
     @Override
     public List<OrderDto> getAllOrders(Long userId) {
         List<Order> existingOrder = orderRepository.findByUserUserIdAndIsDeletedFalseOrderByOrderIdDesc(userId);
-        return existingOrder.stream().map(Order::toDto).collect(Collectors.toList());
+        List<OrderDto> orderDtos = existingOrder.stream().map(Order::toDto).collect(Collectors.toList());
+        enrichOrderDtosWithExecutionInfo(orderDtos);
+        return orderDtos;
     }
 
     @Override
@@ -250,5 +260,60 @@ public class OrderServiceImpl implements OrderService {
         } catch (Exception e) {
             log.error("Error during market close pending orders cleanup", e);
         }
+    }
+
+    /**
+     * 단일 OrderDto에 체결 정보 추가
+     */
+    private void enrichOrderDtoWithExecutionInfo(OrderDto orderDto) {
+        if (orderDto.getStatus() == OrderStatus.FILLED) {
+            List<Execution> executions = executionService.getOrderExecutions(orderDto.getOrderId());
+            if (!executions.isEmpty()) {
+                Execution execution = executions.get(0); // 가장 최근 체결 정보
+                orderDto.setExecPrice(execution.getExecPrice());
+                orderDto.setExecQty(execution.getExecQty());
+                orderDto.setExecTotPrice(execution.getExecTotPrice());
+                orderDto.setExecTime(execution.getExecTime().toEpochSecond() * 1000); // 밀리초로 변환
+            }
+        }
+    }
+
+    /**
+     * 여러 OrderDto에 체결 정보 추가 (배치 최적화)
+     */
+    private void enrichOrderDtosWithExecutionInfo(List<OrderDto> orderDtos) {
+        // FILLED 상태인 주문들의 ID만 추출
+        List<Long> filledOrderIds = orderDtos.stream()
+                .filter(order -> order.getStatus() == OrderStatus.FILLED)
+                .map(OrderDto::getOrderId)
+                .collect(Collectors.toList());
+
+        if (filledOrderIds.isEmpty()) {
+            return;
+        }
+
+        // 배치로 체결 정보 조회
+        List<Execution> executions = executionService.getExecutionsByOrderIds(filledOrderIds);
+
+        // 주문 ID별로 체결 정보 그룹화
+        Map<Long, Execution> executionMap = executions.stream()
+                .collect(Collectors.toMap(
+                        Execution::getOrderId,
+                        execution -> execution,
+                        (existing, replacement) -> existing // 중복시 첫 번째(최신) 것 사용
+                ));
+
+        // OrderDto에 체결 정보 설정
+        orderDtos.forEach(orderDto -> {
+            if (orderDto.getStatus() == OrderStatus.FILLED) {
+                Execution execution = executionMap.get(orderDto.getOrderId());
+                if (execution != null) {
+                    orderDto.setExecPrice(execution.getExecPrice());
+                    orderDto.setExecQty(execution.getExecQty());
+                    orderDto.setExecTotPrice(execution.getExecTotPrice());
+                    orderDto.setExecTime(execution.getExecTime().toEpochSecond() * 1000); // 밀리초로 변환
+                }
+            }
+        });
     }
 }
