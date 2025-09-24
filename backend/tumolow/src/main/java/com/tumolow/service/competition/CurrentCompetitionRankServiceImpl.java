@@ -34,9 +34,12 @@ public class CurrentCompetitionRankServiceImpl implements CurrentCompetitionRank
                 ))
                 .collect(Collectors.toList());
 
-        MyRankResponse my = competitionRankRepository.findByBaseTimeAndUserId(baseTime, userId)
-                .map(e -> new MyRankResponse(e.getRank(), e.getTotalAssets(), e.getReturnRate()))
-                .orElse(null);
+        MyRankResponse my = null;   //비로그인 사용자일 경우 null
+        if (userId != null) {
+            my = competitionRankRepository.findByBaseTimeAndUserId(baseTime, userId)
+                    .map(e -> new MyRankResponse(e.getRank(), e.getTotalAssets(), e.getReturnRate()))
+                    .orElse(null);
+        }
 
         return new CurrentRankOutResponse(out, my, baseTime);
     }
