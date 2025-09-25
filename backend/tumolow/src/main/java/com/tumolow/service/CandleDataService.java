@@ -150,7 +150,8 @@ public class CandleDataService {
     /**
      * 1분마다 이전 1분 전의 MinuteCandles을 호출해 저장합니다. 모든 주식 그룹과 종목에 대해 최신 분봉 데이터를 수집합니다.
      */
-    @Scheduled(fixedRate = 60000) // 1분마다 실행
+    @Scheduled(cron = "*/5 * 9-14 * * MON-FRI", zone = "Asia/Seoul") // 평일 9:00-14:59에만 5초마다 실행
+    @Scheduled(cron = "*/5 0-19 15 * * MON-FRI", zone = "Asia/Seoul") // 평일 15:00-15:19에만 5초마다 실행
     public void updateLatestMinuteCandles() {
         log.info("Starting scheduled update of latest minute candles");
 
