@@ -1,4 +1,6 @@
 import {
+  isMarketClosed,
+  getMarketCloseMessage,
   getMarketStatus,
   getMarketStatusStyles,
   formatCurrentTime,
@@ -7,6 +9,82 @@ import {
 describe('marketUtils', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('isMarketClosed', () => {
+    test('장중 시간에 false를 반환한다', () => {
+      // 10:30은 장중 시간 (9:00-15:20)
+      const mockDate = new Date('2024-01-15T10:30:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(isMarketClosed()).toBe(false);
+      
+      global.Date = originalDate;
+    });
+
+    test('장마감 시간에 true를 반환한다', () => {
+      // 16:00은 장마감 시간
+      const mockDate = new Date('2024-01-15T16:00:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(isMarketClosed()).toBe(true);
+      
+      global.Date = originalDate;
+    });
+
+    test('15시 20분에 true를 반환한다', () => {
+      // 15:20은 장 마감 시간
+      const mockDate = new Date('2024-01-15T15:20:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(isMarketClosed()).toBe(true);
+      
+      global.Date = originalDate;
+    });
+
+    test('주말에 true를 반환한다', () => {
+      // 토요일
+      const mockDate = new Date('2024-01-13T10:30:00'); // 토요일
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(isMarketClosed()).toBe(true);
+      
+      global.Date = originalDate;
+    });
+  });
+
+  describe('getMarketCloseMessage', () => {
+    test('장마감 시간에 올바른 메시지를 반환한다', () => {
+      // 16:00은 장마감 시간
+      const mockDate = new Date('2024-01-15T16:00:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketCloseMessage()).toBe('장이 마감되었습니다');
+      
+      global.Date = originalDate;
+    });
+
+    test('장중 시간에 빈 문자열을 반환한다', () => {
+      // 10:30은 장중 시간
+      const mockDate = new Date('2024-01-15T10:30:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketCloseMessage()).toBe('');
+      
+      global.Date = originalDate;
+    });
   });
 
   describe('getMarketStatus', () => {

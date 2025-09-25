@@ -3,6 +3,7 @@ import OrderBook from '@/widgets/orderBook/ui/OrderBook';
 import { OrderBookRowData } from '@/entities/stock/model/orderBookTypes';
 import { getBasePrice } from '@/shared/lib/orderBookUtils';
 import { useOrderBook } from '@/entities/stock/model/orderBookHooks';
+import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
 
 interface OrderBookContainerProps {
   stockCode: string;
@@ -139,10 +140,26 @@ const OrderBookContainer: React.FC<OrderBookContainerProps> = ({
   }
 
   if (error) {
+    // 에러가 발생했을 때 장마감 시간인지 확인
+    const marketClosed = isMarketClosed();
+    const marketCloseMessage = getMarketCloseMessage();
+    
     return (
       <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
         <div className="flex h-full items-center justify-center">
-          <div className="text-red-500">데이터를 불러오는데 실패했습니다.</div>
+          {marketClosed ? (
+            <div className="text-center">
+              <div className="mb-2 text-2xl">🔒</div>
+              <div className="text-lg font-semibold text-gray-600">
+                {marketCloseMessage}
+              </div>
+              <div className="text-sm text-gray-500">
+                다음 거래일 오전 9시에 다시 시작됩니다
+              </div>
+            </div>
+          ) : (
+            <div className="text-red-500">데이터를 불러오는데 실패했습니다.</div>
+          )}
         </div>
       </div>
     );

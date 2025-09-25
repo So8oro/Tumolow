@@ -3,11 +3,25 @@ import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import OrderBookWidget from './index';
 import { useOrderBook } from '@/entities/stock/model/orderBookHooks';
+import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
 
 // Mock useOrderBook 훅
 jest.mock('@/entities/stock/model/orderBookHooks');
+
+// Mock marketUtils
+jest.mock('@/shared/lib/marketUtils', () => ({
+  isMarketClosed: jest.fn(),
+  getMarketCloseMessage: jest.fn(),
+}));
+
 const mockUseOrderBook = useOrderBook as jest.MockedFunction<
   typeof useOrderBook
+>;
+const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
+  typeof isMarketClosed
+>;
+const mockGetMarketCloseMessage = getMarketCloseMessage as jest.MockedFunction<
+  typeof getMarketCloseMessage
 >;
 
 // Mock OrderBook 컴포넌트
@@ -29,6 +43,9 @@ describe('OrderBookWidget 컴포넌트', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // 기본값 설정 - 장중 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(false);
+    mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
   });
 
   describe('로딩 상태 테스트', () => {
@@ -47,7 +64,7 @@ describe('OrderBookWidget 컴포넌트', () => {
   });
 
   describe('에러 상태 테스트', () => {
-    it('에러 발생 시 에러 메시지를 표시한다', () => {
+    it('에러 발생 시 장중 시간에는 에러 메시지를 표시한다', () => {
       const mockError = new Error('SSE 연결 실패');
       mockUseOrderBook.mockReturnValue({
         data: null,
@@ -60,6 +77,23 @@ describe('OrderBookWidget 컴포넌트', () => {
       expect(
         screen.getByText('데이터를 불러오는데 실패했습니다.'),
       ).toBeInTheDocument();
+      expect(screen.queryByTestId('orderbook')).not.toBeInTheDocument();
+    });
+
+    it('에러 발생 시 장마감 시간에는 장마감 메시지를 표시한다', () => {
+      const mockError = new Error('SSE 연결 실패');
+      mockUseOrderBook.mockReturnValue({
+        data: null,
+        isLoading: false,
+        error: mockError,
+      });
+
+      // 장마감 시간으로 설정
+      mockIsMarketClosed.mockReturnValue(true);
+
+      render(<OrderBookWidget stockCode={mockStockCode} />);
+
+      expect(screen.getByText('장이 마감되었습니다')).toBeInTheDocument();
       expect(screen.queryByTestId('orderbook')).not.toBeInTheDocument();
     });
   });

@@ -8,11 +8,19 @@ import {
 } from '@/entities/stock/model/hooks';
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
 import useUserStore from '@/entities/user/model/useUserStore';
+import { isMarketClosed, getMarketStatus, getMarketStatusStyles } from '@/shared/lib/marketUtils';
 
 // 훅 모킹
 jest.mock('@/entities/stock/model/hooks');
 jest.mock('@/entities/tradeExecution/model/hooks');
 jest.mock('@/entities/user/model/useUserStore');
+
+// marketUtils 모킹
+jest.mock('@/shared/lib/marketUtils', () => ({
+  isMarketClosed: jest.fn(),
+  getMarketStatus: jest.fn(),
+  getMarketStatusStyles: jest.fn(),
+}));
 
 // InterestStockButton 모킹
 jest.mock('@/entities/interestStock/ui/InterestStockButton', () => {
@@ -35,6 +43,15 @@ const mockUseTradeExecution = useTradeExecution as jest.MockedFunction<
   typeof useTradeExecution
 >;
 const mockUseUserStore = useUserStore as unknown as jest.Mock;
+const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
+  typeof isMarketClosed
+>;
+const mockGetMarketStatus = getMarketStatus as jest.MockedFunction<
+  typeof getMarketStatus
+>;
+const mockGetMarketStatusStyles = getMarketStatusStyles as jest.MockedFunction<
+  typeof getMarketStatusStyles
+>;
 
 describe('RealtimeStockChart', () => {
   const mockStockCode = '005930';
@@ -80,6 +97,14 @@ describe('RealtimeStockChart', () => {
     mockUseStockChartData.mockReturnValue(defaultStockChartDataReturn);
     mockUseStockMetadata.mockReturnValue(defaultStockMetadataReturn);
     mockUseTradeExecution.mockReturnValue(defaultTradeExecutionReturn);
+    
+    // marketUtils 기본값 설정 - 장중 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(false);
+    mockGetMarketStatus.mockReturnValue('장중');
+    mockGetMarketStatusStyles.mockReturnValue({
+      container: 'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-200',
+      dot: 'w-1.5 h-1.5 rounded-full bg-green-400 mr-1.5'
+    });
   });
 
   const renderWithQueryClient = (component: React.ReactElement) => {
@@ -93,7 +118,7 @@ describe('RealtimeStockChart', () => {
   test('기본적으로 렌더링된다', () => {
     renderWithQueryClient(<RealtimeStockChart stockCode={mockStockCode} />);
 
-    expect(screen.getByText('실시간')).toBeInTheDocument();
+    expect(screen.getByText('장중')).toBeInTheDocument();
     expect(screen.getByText('1분')).toBeInTheDocument();
     expect(screen.getByText('1일')).toBeInTheDocument();
     expect(screen.getByText('1주')).toBeInTheDocument();
@@ -145,8 +170,23 @@ describe('RealtimeStockChart', () => {
   test('실시간 상태 표시기가 렌더링된다', () => {
     renderWithQueryClient(<RealtimeStockChart stockCode={mockStockCode} />);
 
-    const realtimeIndicator = screen.getByText('실시간');
+    const realtimeIndicator = screen.getByText('장중');
     expect(realtimeIndicator).toBeInTheDocument();
+  });
+
+  test('장마감 시간에 장마감 상태가 표시된다', () => {
+    // 장마감 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(true);
+    mockGetMarketStatus.mockReturnValue('장마감');
+    mockGetMarketStatusStyles.mockReturnValue({
+      container: 'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-600 border border-gray-200',
+      dot: 'w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5'
+    });
+
+    renderWithQueryClient(<RealtimeStockChart stockCode={mockStockCode} />);
+
+    const marketCloseIndicator = screen.getByText('장마감');
+    expect(marketCloseIndicator).toBeInTheDocument();
   });
 
   test('useStockChartData가 올바른 파라미터로 호출된다', () => {
@@ -212,7 +252,7 @@ describe('RealtimeStockChart', () => {
     renderWithQueryClient(<RealtimeStockChart stockCode={mockStockCode} />);
 
     // 실시간 가격 정보가 표시되는지 확인 (실제로는 차트 내부에 표시되므로 간접적으로 확인)
-    expect(screen.getByText('실시간')).toBeInTheDocument();
+    expect(screen.getByText('장중')).toBeInTheDocument();
   });
 
   test('체결 정보가 있을 때 차트가 업데이트된다', async () => {
@@ -236,7 +276,7 @@ describe('RealtimeStockChart', () => {
     renderWithQueryClient(<RealtimeStockChart stockCode={mockStockCode} />);
 
     // 체결 정보가 있을 때 차트가 정상적으로 렌더링되는지 확인
-    expect(screen.getByText('실시간')).toBeInTheDocument();
+    expect(screen.getByText('장중')).toBeInTheDocument();
   });
 
   test('인터벌 변경 시 useStockChartData가 다시 호출된다', () => {

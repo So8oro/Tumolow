@@ -3,10 +3,17 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import TradeExecutionContainer from './TradeExecutionContainer';
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
+import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
 
 // Mock useTradeExecution hook
 jest.mock('@/entities/tradeExecution/model/hooks', () => ({
   useTradeExecution: jest.fn(),
+}));
+
+// Mock marketUtils
+jest.mock('@/shared/lib/marketUtils', () => ({
+  isMarketClosed: jest.fn(),
+  getMarketCloseMessage: jest.fn(),
 }));
 
 // Mock TradeExecution 컴포넌트
@@ -40,6 +47,13 @@ const mockUseTradeExecution = useTradeExecution as jest.MockedFunction<
   typeof useTradeExecution
 >;
 
+const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
+  typeof isMarketClosed
+>;
+const mockGetMarketCloseMessage = getMarketCloseMessage as jest.MockedFunction<
+  typeof getMarketCloseMessage
+>;
+
 describe('TradeExecutionContainer', () => {
   const mockExecutions = [
     {
@@ -55,6 +69,9 @@ describe('TradeExecutionContainer', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // 기본값 설정
+    mockIsMarketClosed.mockReturnValue(false);
+    mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
   });
 
   it('기본 렌더링이 올바르게 동작한다', () => {
@@ -85,13 +102,14 @@ describe('TradeExecutionContainer', () => {
     expect(screen.getByTestId('is-loading')).toHaveTextContent('true');
   });
 
-  it('에러 상태일 때 에러 메시지를 표시한다', () => {
+  it('에러 상태일 때 장중 시간에는 에러 메시지를 표시한다', () => {
     const mockError = new Error('API Error');
     mockUseTradeExecution.mockReturnValue({
       data: [],
       isLoading: false,
       error: mockError,
     });
+    mockIsMarketClosed.mockReturnValue(false); // 장중 시간
 
     render(<TradeExecutionContainer stockCode="A005930" />);
 
@@ -99,6 +117,29 @@ describe('TradeExecutionContainer', () => {
     expect(
       screen.getByText('체결 정보를 불러올 수 없습니다.'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('trade-execution-component'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('에러 상태일 때 장마감 시간에는 장마감 메시지를 표시한다', () => {
+    const mockError = new Error('API Error');
+    mockUseTradeExecution.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: mockError,
+    });
+    mockIsMarketClosed.mockReturnValue(true); // 장마감 시간
+    mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
+
+    render(<TradeExecutionContainer stockCode="A005930" />);
+
+    expect(screen.getByText('실시간 체결 정보')).toBeInTheDocument();
+    expect(screen.getByText('장이 마감되었습니다')).toBeInTheDocument();
+    expect(screen.getByText('다음 거래일 오전 9시에 다시 시작됩니다')).toBeInTheDocument();
+    expect(
+      screen.queryByText('체결 정보를 불러올 수 없습니다.'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('trade-execution-component'),
     ).not.toBeInTheDocument();
@@ -196,25 +237,45 @@ describe('TradeExecutionContainer', () => {
     expect(mockUseTradeExecution).toHaveBeenCalledWith('A005930');
   });
 
-  it('에러 상태일 때 올바른 스타일이 적용된다', () => {
+  it('에러 상태일 때 장중 시간에는 올바른 스타일이 적용된다', () => {
     const mockError = new Error('API Error');
     mockUseTradeExecution.mockReturnValue({
       data: [],
       isLoading: false,
       error: mockError,
     });
+    mockIsMarketClosed.mockReturnValue(false); // 장중 시간
 
     const { container } = render(
       <TradeExecutionContainer stockCode="A005930" />,
     );
 
-    const errorContainer = container.querySelector(
-      '.flex.h-64.items-center.justify-center.bg-red-50',
-    );
-    expect(errorContainer).toBeInTheDocument();
-
-    const errorText = container.querySelector('.text-sm.text-red-500');
+    const errorText = container.querySelector('.bg-red-50.text-sm.text-red-500');
     expect(errorText).toBeInTheDocument();
+    expect(errorText).toHaveTextContent('체결 정보를 불러올 수 없습니다.');
+  });
+
+  it('에러 상태일 때 장마감 시간에는 올바른 스타일이 적용된다', () => {
+    const mockError = new Error('API Error');
+    mockUseTradeExecution.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: mockError,
+    });
+    mockIsMarketClosed.mockReturnValue(true); // 장마감 시간
+
+    const { container } = render(
+      <TradeExecutionContainer stockCode="A005930" />,
+    );
+
+    // 장마감 메시지 스타일 확인
+    const marketCloseIcon = container.querySelector('.text-2xl');
+    expect(marketCloseIcon).toBeInTheDocument();
+    expect(marketCloseIcon).toHaveTextContent('🔒');
+
+    const marketCloseText = container.querySelector('.text-lg.font-semibold.text-gray-600');
+    expect(marketCloseText).toBeInTheDocument();
+    expect(marketCloseText).toHaveTextContent('장이 마감되었습니다');
   });
 
   it('에러 상태일 때 헤더가 올바르게 표시된다', () => {
