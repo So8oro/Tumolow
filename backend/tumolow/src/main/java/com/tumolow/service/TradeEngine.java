@@ -42,7 +42,7 @@ public class TradeEngine {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
         LocalTime currentTime = seoulTime.toLocalTime();
         LocalTime tradingStart = LocalTime.of(9, 0);
-        LocalTime tradingEnd = LocalTime.of(15, 0);
+        LocalTime tradingEnd = LocalTime.of(15, 20);
 
         return !currentTime.isBefore(tradingStart) && currentTime.isBefore(tradingEnd);
     }
@@ -53,7 +53,7 @@ public class TradeEngine {
     @Transactional
     public void handleExecEvent(ExecEvent event) {
         if (!isWithinTradingHours()) {
-            log.debug("ExecEvent ignored - outside trading hours (09:00-15:00 KST)");
+            log.debug("ExecEvent ignored - outside trading hours (09:00-15:20 KST)");
             return;
         }
 
@@ -86,7 +86,7 @@ public class TradeEngine {
     @Transactional
     public void handleQuoteEvent(QuoteEvent event) {
         if (!isWithinTradingHours()) {
-            log.debug("QuoteEvent ignored - outside trading hours (09:00-15:00 KST)");
+            log.debug("QuoteEvent ignored - outside trading hours (09:00-15:20 KST)");
             return;
         }
 

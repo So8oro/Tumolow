@@ -39,10 +39,10 @@ public class OrderServiceImpl implements OrderService {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
         LocalTime currentTime = seoulTime.toLocalTime();
         LocalTime tradingStart = LocalTime.of(9, 0);
-        LocalTime tradingEnd = LocalTime.of(15, 0);
+        LocalTime tradingEnd = LocalTime.of(15, 20);
 
         if (currentTime.isBefore(tradingStart) || currentTime.isAfter(tradingEnd) || currentTime.equals(tradingEnd)) {
-            throw new IllegalArgumentException("Trading is only allowed between 09:00 and 15:00 KST");
+            throw new IllegalArgumentException("Trading is only allowed between 09:00 and 15:20 KST");
         }
     }
 
@@ -230,10 +230,10 @@ public class OrderServiceImpl implements OrderService {
         return deletedOrder.toDto();
     }
 
-    @Scheduled(cron = "0 10 15 * * *", zone = "Asia/Seoul")
+    @Scheduled(cron = "0 30 15 * * *", zone = "Asia/Seoul")
     @Transactional
     public void clearAllPendingOrdersAtMarketClose() {
-        log.info("Starting market close: clearing all pending orders at 15:10 KST");
+        log.info("Starting market close: clearing all pending orders at 15:30 KST");
 
         try {
             List<Order> pendingOrders = orderRepository.findByStatusAndIsDeletedFalse(OrderStatus.PENDING);
