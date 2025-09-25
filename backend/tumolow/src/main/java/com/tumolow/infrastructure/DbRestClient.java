@@ -93,7 +93,8 @@ public class DbRestClient {
     }
 
     public List<DbRestMinuteCandleResponse.MinuteCandleItem> getMinuteCandleDataRange(int groupId, String stockCode,
-                                                                                      String startDate, String endDate) {
+                                                                                      String startDate,
+                                                                                      String endDate) {
         List<DbRestMinuteCandleResponse.MinuteCandleItem> allData = new ArrayList<>();
         LocalDate start = LocalDate.parse(startDate, DateTimeFormatter.ofPattern("yyyyMMdd"));
         LocalDate end = LocalDate.parse(endDate, DateTimeFormatter.ofPattern("yyyyMMdd"));
@@ -101,7 +102,7 @@ public class DbRestClient {
         for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
             String dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
             List<DbRestMinuteCandleResponse.MinuteCandleItem> dayData =
-                getMinuteCandleData(groupId, stockCode, dateStr);
+                    getMinuteCandleData(groupId, stockCode, dateStr);
             allData.addAll(dayData);
         }
 
@@ -118,7 +119,7 @@ public class DbRestClient {
         in.put("InputDate1", startDate);
         in.put("InputDivXtick", "60");
         in.put("InputOrgAdjPrc", "1");
-        in.put("dataCnt", "420");
+        in.put("dataCnt", "450");
 
         Map<String, Object> body = Map.of("In", in);
 
@@ -140,7 +141,7 @@ public class DbRestClient {
     }
 
     public List<DbRestMinuteCandleResponse.MinuteCandleItem> getLast3MinuteCandleData(int groupId, String stockCode,
-                                                                                 String startDate) {
+                                                                                      String startDate) {
         waitForRateLimit(groupId);
 
         Map<String, Object> in = new HashMap<>();
