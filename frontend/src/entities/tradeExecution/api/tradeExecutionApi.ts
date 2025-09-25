@@ -5,6 +5,9 @@ export interface TradeExecutionApiResponse {
 }
 
 /**
+ * @deprecated 이 함수는 더 이상 사용되지 않습니다.
+ * 대신 useTradeExecution 훅을 사용하세요.
+ *
  * SSE 연결을 통한 실시간 체결 정보 스트림
  * @param stockCode 종목 코드
  * @param onData 데이터 수신 콜백
@@ -16,6 +19,10 @@ export const createTradeExecutionStream = (
   onData: (execution: TradeExecution) => void,
   onError: (error: Error) => void,
 ) => {
+  console.warn(
+    'createTradeExecutionStream은 deprecated되었습니다. useTradeExecution 훅을 사용하세요.',
+  );
+
   const url = `${process.env.BASE_URL}/sse/stocks/${stockCode}/executions`;
   console.log('체결 정보 SSE 연결:', url);
 
