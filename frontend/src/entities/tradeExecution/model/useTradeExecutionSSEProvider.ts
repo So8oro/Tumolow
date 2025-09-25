@@ -49,9 +49,13 @@ const isValidTradeExecution = (
  * 전역 SSE 연결을 관리하는 훅
  * 여러 컴포넌트에서 동일한 주식 코드에 대해 SSE를 구독할 때 하나의 연결만 유지
  */
+// 주식코드별 전역 연결 상태 (싱글톤)
+type Connection = { eventSource: EventSource | null; subscribers: number };
+const connectionMap: Map<string, Connection> = new Map();
+
 export const useTradeExecutionSSEProvider = (stockCode: string) => {
-  const eventSourceRef = useRef<EventSource | null>(null);
-  const subscriberCountRef = useRef<number>(0);
+  // 현재 훅 인스턴스가 바라보는 연결 객체 레퍼런스
+  const connectionRef = useRef<Connection | null>(null);
   const {
     addExecution,
     setLoading,
@@ -62,7 +66,15 @@ export const useTradeExecutionSSEProvider = (stockCode: string) => {
 
   // SSE 연결 시작
   const startSSE = () => {
-    if (eventSourceRef.current) {
+    // 주식코드별 전역 연결 객체 확보
+    let conn = connectionMap.get(stockCode);
+    if (!conn) {
+      conn = { eventSource: null, subscribers: 0 };
+      connectionMap.set(stockCode, conn);
+    }
+    connectionRef.current = conn;
+
+    if (conn.eventSource) {
       return; // 이미 연결되어 있음
     }
 
@@ -75,7 +87,7 @@ export const useTradeExecutionSSEProvider = (stockCode: string) => {
     console.log('체결 정보 SSE URL:', url);
 
     const eventSource = new EventSource(url);
-    eventSourceRef.current = eventSource;
+    conn.eventSource = eventSource;
 
     eventSource.onopen = () => {
       console.log('체결 정보 SSE 연결 성공:', stockCode);
@@ -135,30 +147,41 @@ export const useTradeExecutionSSEProvider = (stockCode: string) => {
 
   // SSE 연결 종료
   const stopSSE = () => {
-    if (eventSourceRef.current) {
+    const conn = connectionRef.current || connectionMap.get(stockCode);
+    if (conn && conn.eventSource) {
       console.log('체결 정보 SSE 연결 종료:', stockCode);
-      eventSourceRef.current.close();
-      eventSourceRef.current = null;
+      conn.eventSource.close();
+      conn.eventSource = null;
       setConnectionState(stockCode, false);
     }
   };
 
   // 구독자 등록
   const subscribe = () => {
-    subscriberCountRef.current += 1;
-    console.log(`체결 정보 SSE 구독자 증가: ${subscriberCountRef.current}`, stockCode);
-    
-    if (subscriberCountRef.current === 1) {
+    let conn = connectionMap.get(stockCode);
+    if (!conn) {
+      conn = { eventSource: null, subscribers: 0 };
+      connectionMap.set(stockCode, conn);
+    }
+    connectionRef.current = conn;
+
+    conn.subscribers += 1;
+    console.log(`체결 정보 SSE 구독자 증가: ${conn.subscribers}`, stockCode);
+
+    if (conn.subscribers === 1) {
       startSSE();
     }
   };
 
   // 구독자 해제
   const unsubscribe = () => {
-    subscriberCountRef.current = Math.max(0, subscriberCountRef.current - 1);
-    console.log(`체결 정보 SSE 구독자 감소: ${subscriberCountRef.current}`, stockCode);
-    
-    if (subscriberCountRef.current === 0) {
+    const conn = connectionRef.current || connectionMap.get(stockCode);
+    if (!conn) return;
+
+    conn.subscribers = Math.max(0, conn.subscribers - 1);
+    console.log(`체결 정보 SSE 구독자 감소: ${conn.subscribers}`, stockCode);
+
+    if (conn.subscribers === 0) {
       stopSSE();
     }
   };
@@ -166,16 +189,18 @@ export const useTradeExecutionSSEProvider = (stockCode: string) => {
   // 컴포넌트 마운트 시 구독
   useEffect(() => {
     if (!stockCode) return;
-    
+
     subscribe();
-    
+
     return () => {
       unsubscribe();
     };
   }, [stockCode]);
 
   return {
-    isConnected: useTradeExecutionStore.getState().getConnectionState(stockCode),
-    subscriberCount: subscriberCountRef.current,
+    isConnected: useTradeExecutionStore
+      .getState()
+      .getConnectionState(stockCode),
+    subscriberCount: connectionMap.get(stockCode)?.subscribers ?? 0,
   };
 };
