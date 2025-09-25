@@ -1,6 +1,7 @@
 package com.tumolow.repository;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Collections;
@@ -44,8 +45,9 @@ public class EmitterRepositoryImpl implements EmitterRepository {
         if (sseEmitterMap == null) {
             return Optional.empty();
         }
-
-        return Optional.ofNullable(sseEmitterMap.remove(emitterId));
+        Optional<SseEmitter> remove = Optional.ofNullable(sseEmitterMap.remove(emitterId));
+        remove.ifPresent(ResponseBodyEmitter::complete);
+        return remove;
     }
 
 }

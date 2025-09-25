@@ -32,7 +32,7 @@ export const TRADE_EXECUTION_COLUMNS: TableColumn[] = [
   },
   {
     key: 'quantity',
-    label: '체결량',
+    label: '누적 체결량',
     width: 'w-[20%]',
     align: 'center',
   },
@@ -54,20 +54,20 @@ export const convertExecutionToTableCells = (
   execution: TradeExecution,
   basePrice: number = 80000,
 ): TableCell[] => {
-  const { change, rate } = calculatePriceChange(execution.execPrice, basePrice);
+  const { change, rate } = calculatePriceChange(execution.price, basePrice);
   const isPositive = change > 0;
 
   return [
     {
       key: 'price',
-      content: `${formatPrice(execution.execPrice)}원`,
+      content: `${formatPrice(execution.price)}원`,
       width: 'w-[40%]',
       align: 'center',
       className: `font-medium ${getPriceChangeColorClass(change)}`,
     },
     {
       key: 'quantity',
-      content: formatQuantity(execution.execQty),
+      content: formatQuantity(execution.volume),
       width: 'w-[20%]',
       align: 'center',
       className: 'text-gray-700',
@@ -81,7 +81,7 @@ export const convertExecutionToTableCells = (
     },
     {
       key: 'time',
-      content: formatTime(execution.execTime),
+      content: formatTime(execution.baseTime),
       width: 'w-[20%]',
       align: 'right',
       className: 'pr-1 text-xs text-gray-500',
@@ -102,14 +102,14 @@ export const formatExecutionData = (
   execution: TradeExecution,
   basePrice: number = 80000,
 ) => {
-  const { change, rate } = calculatePriceChange(execution.execPrice, basePrice);
+  const { change, rate } = calculatePriceChange(execution.price, basePrice);
   const isPositive = change > 0;
 
   return {
-    price: `${formatPrice(execution.execPrice)}원`,
-    quantity: formatQuantity(execution.execQty),
+    price: `${formatPrice(execution.price)}원`,
+    quantity: formatQuantity(execution.volume),
     changeRate: `${isPositive ? '+' : ''}${rate.toFixed(2)}%`,
-    time: formatTime(execution.execTime),
+    time: formatTime(execution.baseTime),
     priceClassName: `font-medium ${getPriceChangeColorClass(change)}`,
     changeRateClassName: `text-xs ${getPriceChangeRateColorClass(change)}`,
     isPositive,

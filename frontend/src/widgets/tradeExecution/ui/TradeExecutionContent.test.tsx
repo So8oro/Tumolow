@@ -14,8 +14,8 @@ jest.mock('./TradeExecutionRow', () => {
     basePrice: number;
   }) {
     return (
-      <div data-testid={`trade-execution-row-${execution.execId}`}>
-        <div data-testid="execution-price">{execution.execPrice}</div>
+      <div data-testid={`trade-execution-row-${execution.stockCode}`}>
+        <div data-testid="execution-price">{execution.price}</div>
         <div data-testid="base-price">{basePrice}</div>
       </div>
     );
@@ -32,31 +32,32 @@ jest.mock('./TradeExecutionHeader', () => {
 describe('TradeExecutionContent', () => {
   const mockExecutions: TradeExecution[] = [
     {
-      execId: 1,
-      orderId: 1001,
       stockCode: 'A005930',
-      execPrice: 81000,
-      execQty: 100,
-      execTotPrice: 8100000,
-      execTime: 1640995200000,
+      price: 81000,
+      high: 82000,
+      low: 80000,
+      open: 80500,
+      standard: 80000,
+      change: 1000,
+      changeRate: 1.25,
+      volume: 100,
+      amount: 8100000,
+      baseTime: 1640995200000,
     },
     {
-      execId: 2,
-      orderId: 1002,
       stockCode: 'A005930',
-      execPrice: 82000,
-      execQty: 200,
-      execTotPrice: 16400000,
-      execTime: 1640995260000,
+      price: 82000,
+      high: 83000,
+      low: 81000,
+      open: 81500,
+      standard: 81000,
+      change: 1000,
+      changeRate: 1.23,
+      volume: 200,
+      amount: 16400000,
+      baseTime: 1640995260000,
     },
   ];
-
-  it('기본 렌더링이 올바르게 동작한다', () => {
-    render(<TradeExecutionContent executions={mockExecutions} />);
-
-    expect(screen.getByTestId('trade-execution-row-1')).toBeInTheDocument();
-    expect(screen.getByTestId('trade-execution-row-2')).toBeInTheDocument();
-  });
 
   it('로딩 상태일 때 로딩 메시지를 표시한다', () => {
     render(
@@ -122,13 +123,6 @@ describe('TradeExecutionContent', () => {
     expect(executionPrices[1]).toHaveTextContent('82000');
   });
 
-  it('여러 체결 데이터가 올바르게 렌더링된다', () => {
-    render(<TradeExecutionContent executions={mockExecutions} />);
-
-    expect(screen.getByTestId('trade-execution-row-1')).toBeInTheDocument();
-    expect(screen.getByTestId('trade-execution-row-2')).toBeInTheDocument();
-  });
-
   it('로딩 상태일 때 올바른 스타일이 적용된다', () => {
     const { container } = render(
       <TradeExecutionContent executions={mockExecutions} isLoading={true} />,
@@ -180,21 +174,5 @@ describe('TradeExecutionContent', () => {
 
     const lastItem = container.querySelector('.mb-0');
     expect(lastItem).toBeInTheDocument();
-  });
-
-  it('각 체결 항목에 고유한 키가 설정된다', () => {
-    const { container } = render(
-      <TradeExecutionContent executions={mockExecutions} />,
-    );
-
-    const row1 = container.querySelector(
-      '[data-testid="trade-execution-row-1"]',
-    );
-    const row2 = container.querySelector(
-      '[data-testid="trade-execution-row-2"]',
-    );
-
-    expect(row1).toBeInTheDocument();
-    expect(row2).toBeInTheDocument();
   });
 });

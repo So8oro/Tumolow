@@ -12,6 +12,7 @@ import com.tumolow.enums.Side;
 import com.tumolow.repository.OrderRepository;
 import com.tumolow.service.cashbalance.CashBalanceService;
 import com.tumolow.service.myholdings.MyHoldingsService;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -39,8 +40,13 @@ public class OrderServiceImpl implements OrderService {
     private void validateTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
         LocalTime currentTime = seoulTime.toLocalTime();
+        DayOfWeek currentDay = seoulTime.getDayOfWeek();
         LocalTime tradingStart = LocalTime.of(9, 0);
         LocalTime tradingEnd = LocalTime.of(15, 20);
+
+        if (currentDay == DayOfWeek.SATURDAY || currentDay == DayOfWeek.SUNDAY) {
+            throw new IllegalArgumentException("Trading is only allowed on weekdays (Monday to Friday)");
+        }
 
         if (currentTime.isBefore(tradingStart) || currentTime.isAfter(tradingEnd) || currentTime.equals(tradingEnd)) {
             throw new IllegalArgumentException("Trading is only allowed between 09:00 and 15:20 KST");
@@ -147,7 +153,8 @@ public class OrderServiceImpl implements OrderService {
 
             // 수량이 증가하는 경우 매도 가능 수량 확인
             if (qtyDifference > 0) {
-                long currentSellableQty = sellableQuantityService.getSellableQuantity(userId, existingOrder.getStockCode());
+                long currentSellableQty = sellableQuantityService.getSellableQuantity(userId,
+                        existingOrder.getStockCode());
                 // 현재 매도 가능 수량 + 기존 주문 수량이 새 주문 수량보다 적으면 실패
                 if (currentSellableQty + oldOrderQty < newQty) {
                     throw new IllegalArgumentException("Insufficient sellable quantity for order update");
@@ -184,7 +191,8 @@ public class OrderServiceImpl implements OrderService {
             sellableQuantityService.addSellableQuantity(userId, existingOrder.getStockCode(), oldOrderQty);
 
             // 새 주문 수량 차감
-            boolean success = sellableQuantityService.reduceSellableQuantity(userId, existingOrder.getStockCode(), newQty);
+            boolean success = sellableQuantityService.reduceSellableQuantity(userId, existingOrder.getStockCode(),
+                    newQty);
             if (!success) {
                 // 실패 시 복구했던 수량 다시 차감 (롤백)
                 sellableQuantityService.reduceSellableQuantity(userId, existingOrder.getStockCode(), oldOrderQty);
@@ -263,7 +271,40 @@ public class OrderServiceImpl implements OrderService {
 
             // 매도 주문인 경우 매도 가능 수량 복구
             if (existingOrder.getSide() == Side.SELL) {
-                sellableQuantityService.addSellableQuantity(userId, existingOrder.getStockCode(), existingOrder.getOrderQty());
+                sellableQuantityService.addSellableQuantity(userId, existingOrder.getStockCode(),
+                        existingOrder.getOrderQty());
+                log.info("Restored {} sellable quantity to user {} for cancelled sell order {}",
+                        existingOrder.getOrderQty(), userId, orderId);
+            }
+        }
+
+        existingOrder.delete();
+        Order deletedOrder = orderRepository.save(existingOrder);
+
+        return deletedOrder.toDto();
+    }
+
+    private OrderDto deletePendingOrder(Long userId, Long orderId) {
+        Order existingOrder = orderRepository.findByUserUserIdAndOrderIdAndIsDeletedFalse(userId, orderId)
+                .orElseThrow(() -> new IllegalArgumentException("No such Order"));
+
+        // 주문북에서 제거 (PENDING 상태인 경우에만)
+        if (existingOrder.getStatus() == OrderStatus.PENDING) {
+            boolean removedFromBook = orderBookService.cancelOrder(existingOrder.getStockCode(), orderId);
+            log.debug("Order {} removed from book: {}", orderId, removedFromBook);
+
+            // 매수 주문인 경우 예수금 환불 (지정가만)
+            if (existingOrder.getSide() == Side.BUY && existingOrder.getPriceType() == PriceType.LIMIT) {
+                long refundAmount = existingOrder.getOrderPrice() * existingOrder.getOrderQty();
+                cashBalanceService.updateCashBalance(userId,
+                        cashBalanceService.getCashBalance(userId) + refundAmount);
+                log.info("Should refund {} to user {} for cancelled order {}", refundAmount, userId, orderId);
+            }
+
+            // 매도 주문인 경우 매도 가능 수량 복구
+            if (existingOrder.getSide() == Side.SELL) {
+                sellableQuantityService.addSellableQuantity(userId, existingOrder.getStockCode(),
+                        existingOrder.getOrderQty());
                 log.info("Restored {} sellable quantity to user {} for cancelled sell order {}",
                         existingOrder.getOrderQty(), userId, orderId);
             }
@@ -292,7 +333,7 @@ public class OrderServiceImpl implements OrderService {
                     Long userId = order.getUser().getUserId();
                     Long orderId = order.getOrderId();
 
-                    deleteOrder(userId, orderId);
+                    deletePendingOrder(userId, orderId);
                     successCount++;
 
                     log.debug("Cleared pending order: {} (User: {})", orderId, userId);

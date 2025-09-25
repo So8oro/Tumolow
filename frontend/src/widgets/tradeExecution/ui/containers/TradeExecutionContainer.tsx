@@ -1,5 +1,6 @@
 import React from 'react';
-import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
+import { useTradeExecutionSSEProvider } from '@/entities/tradeExecution/model/useTradeExecutionSSEProvider';
+import { useTradeExecutionSubscription } from '@/entities/tradeExecution/model/useTradeExecutionSubscription';
 import { TradeExecutionContainerProps } from '@/entities/tradeExecution/model/types';
 import TradeExecution from '@/widgets/tradeExecution/ui/TradeExecution';
 import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
@@ -10,7 +11,12 @@ const TradeExecutionContainer: React.FC<TradeExecutionContainerProps> = ({
   className = '',
   maxHeight,
 }) => {
-  const { data: executions, isLoading, error } = useTradeExecution(stockCode);
+  // SSE 연결 관리 (구독자 수 관리)
+  useTradeExecutionSSEProvider(stockCode);
+
+  // 스토어에서 데이터 구독
+  const { executions, isLoading, error } =
+    useTradeExecutionSubscription(stockCode);
 
   console.log('체결 정보 컨테이너 렌더링:', {
     stockCode,
