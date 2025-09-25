@@ -125,7 +125,7 @@ public class CandleDataService {
     private void initializeCandleDataForStock(int groupId, String stockCode) {
         LocalDate now = LocalDate.now();
         LocalDate oneWeekAgo = now.minusWeeks(1);
-        LocalDate oneYearAgo = now.minusYears(1);
+        LocalDate oneYearAgo = now.minusYears(3);
 
         String todayStr = now.format(DATE_FORMATTER);
         String oneWeekAgoStr = oneWeekAgo.format(DATE_FORMATTER);
@@ -311,6 +311,7 @@ public class CandleDataService {
             log.error("Error saving minute candles for stock {}: {}", stockCode, e.getMessage(), e);
         }
     }
+
     /**
      * 외부 API에서 분봉 데이터를 조회하여 데이터베이스에 저장합니다.
      *
@@ -698,7 +699,7 @@ public class CandleDataService {
      * @return 월봉 캔들 데이터 응답 리스트
      */
     private List<CandleDataResponse> getMonthlyCandleData(String stockCode, Long fromTs, Long toTs) {
-        LocalDate from = getDefaultFromDate(fromTs, 365); // 1 year default
+        LocalDate from = getDefaultFromDate(fromTs, 1000); // 1 year default
         LocalDate to = getDefaultToDate(toTs);
 
         // TimescaleDB 최적화: 시간 범위 + 제한으로 성능 보호
@@ -757,7 +758,7 @@ public class CandleDataService {
 //            return Instant.ofEpochMilli(fromTs).atZone(ZoneOffset.UTC).toLocalDate();
 //        }
 //        //return LocalDate.now().minusDays(defaultDays);
-        return LocalDate.now(ZoneOffset.UTC).minusDays(500);
+        return LocalDate.now(ZoneOffset.UTC).minusDays(1000);
     }
 
     /**
