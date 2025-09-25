@@ -26,7 +26,7 @@ public class GuestLoginController {
 
     private static final class TokenCookie {
         static final String ACCESS_TOKEN = "accessToken";
-        static final int ACCESS_EXPIRE_SECONDS = 60 * 15;
+        static final int ACCESS_EXPIRE_SECONDS = 60 * 30;
         static final String REFRESH_TOKEN = "refreshToken";
         static final int REFRESH_EXPIRE_SECONDS = 60 * 60 * 24 * 7;
     }
