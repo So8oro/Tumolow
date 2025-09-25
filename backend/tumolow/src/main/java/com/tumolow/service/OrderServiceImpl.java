@@ -81,6 +81,10 @@ public class OrderServiceImpl implements OrderService {
             cashBalanceService.updateCashBalance(userId, currentCash - orderTotalPrice);
         }
 
+        if (newOrder.getPriceType() == PriceType.MARKET) {
+            newOrder.setOrderPrice(Long.MAX_VALUE);
+        }
+
         User user = userService.findById(userId);
         Order order = newOrder.toEntity(user);
 
