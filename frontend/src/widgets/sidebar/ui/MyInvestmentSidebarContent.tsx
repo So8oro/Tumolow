@@ -24,17 +24,21 @@ function MyInvestmentSidebarContent() {
 
   const { data } = useHoldings();
 
-  const [isShowPrice, setIsShowPrice] = useState(false);
+  const [isShowPrice, setIsShowPrice] = useState(true);
 
   const handleTogglePrice = () => {
     setIsShowPrice(prev => !prev);
   };
 
   const totalEvaluationAmount =
-    data?.Out?.reduce((acc, stock: HoldingItem) => acc + stock.price, 0) || 0;
+    data?.Out?.reduce(
+      (acc, stock: HoldingItem) => acc + stock.price * stock.qty,
+      0,
+    ) || 0;
   const totalProfit =
     data?.Out?.reduce(
-      (acc, stock: HoldingItem) => acc + stock.price - stock.avgPrice,
+      (acc, stock: HoldingItem) =>
+        acc + (stock.price - stock.avgPrice) * stock.qty,
       0,
     ) || 0;
   const totalProfitRate = (totalProfit / totalEvaluationAmount) * 100 || 0;
@@ -46,16 +50,16 @@ function MyInvestmentSidebarContent() {
         stockName: getCompanyName(stock.stockCode),
         stockPrice: isShowPrice
           ? Math.abs(stock.price)
-          : Math.abs(stock.avgPrice),
+          : Math.abs(stock.avgPrice * stock.qty),
       };
 
       // 평단가 모드일 때는 변동정보를 포함하지 않음
-      if (!isShowPrice) {
+      if (isShowPrice) {
         return baseData;
       }
 
-      const change = stock.price - stock.avgPrice;
-      const changeRate = (change / stock.avgPrice) * 100;
+      const change = (stock.price - stock.avgPrice) * stock.qty;
+      const changeRate = (change / stock.avgPrice) * stock.qty * 100;
 
       return {
         ...baseData,
@@ -118,7 +122,7 @@ function MyInvestmentSidebarContent() {
                   : 'text-muted-foreground'
               }`}
             >
-              평단가
+              평가금
             </span>
           </button>
         </div>
