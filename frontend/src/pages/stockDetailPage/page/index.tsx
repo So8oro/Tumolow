@@ -40,10 +40,6 @@ export default function StockDetailPage() {
     }
   }, [stockCode, queryClient]);
 
-  const handleOrderSuccess = (order: any) => {
-    // 여기에 주문 성공 후 처리 로직 추가 (예: 토스트 메시지, 주문 내역 업데이트 등)
-  };
-
   if (isLoading) {
     return (
       <StockDetailLayout>
@@ -68,8 +64,8 @@ export default function StockDetailPage() {
       <StockDetailContent>
         {/* 차트 섹션 */}
         <div className="flex-1">
-          <HighchartsStockChart stockCode={stockCode} />
-          {/* <RealtimeStockChart stockCode={stockCode} /> */}
+          {/* <HighchartsStockChart stockCode={stockCode} /> */}
+          <RealtimeStockChart stockCode={stockCode} />
         </div>
 
         {/* 호가/체결정보/주문 섹션 */}
@@ -99,7 +95,6 @@ export default function StockDetailPage() {
             <OrderContainer
               stockCode={stockCode}
               currentPrice={stock?.price || 0}
-              onOrderSuccess={handleOrderSuccess}
               className="h-full"
             />
           </StockDetailSection>

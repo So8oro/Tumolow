@@ -7,21 +7,15 @@ import React, {
 } from 'react';
 import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
-import { Heart } from 'lucide-react';
 import StockChartSkeleton from './Skeleton';
 import {
   useStockChartData,
   useStockMetadata,
 } from '@/entities/stock/model/hooks';
-import { buildMockCandles } from '../model/mockCandleGenerator';
-import {
-  toOHLC,
-  getMaxHistoricalRange,
-  deduplicateAndSort,
-  CandleData,
-  getIntervalMs,
-} from '../lib/chartUtils';
+import { toOHLC, CandleData, getIntervalMs } from '../lib/chartUtils';
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
+import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
+import useUserStore from '@/entities/user/model/useUserStore';
 
 interface RealtimeStockChartProps {
   stockCode: string;
@@ -38,7 +32,17 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
   const allChartData = useRef<CandleData[]>([]);
   const isLoadingMore = useRef(false);
   const lastRequestTime = useRef(0);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  // intervalRef 제거 - 체결 정보 기반 즉시 업데이트 사용
+
+  // 실시간 봉 데이터 관리
+  const currentCandleRef = useRef<{
+    time: number;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume: number;
+  } | null>(null);
 
   // 현재 선택된 interval 상태
   const [currentInterval, setCurrentInterval] = useState<string>('1min');
@@ -68,169 +72,210 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
     }
   }, [currentInterval]);
 
-  // 목업 데이터 생성 (기존 차트와 동일한 방식)
-  const mockData = useMemo(() => {
-    const mockResult = buildMockCandles({
-      stockCode,
-      interval: currentInterval as any,
-      count: 100,
-    });
-    console.log('RealtimeStockChart 목업 데이터 생성:', {
-      currentInterval,
-      mockDataLength: mockResult.Out.length,
-      firstCandle: mockResult.Out[0],
-      lastCandle: mockResult.Out[mockResult.Out.length - 1],
-    });
-    return mockResult.Out;
-  }, [stockCode, currentInterval]);
+  // 체결 정보를 기반으로 OHLC 계산하는 함수
+  const calculateOHLCFromExecutions = useCallback(
+    (executions: any[], intervalTime: number) => {
+      if (!executions || executions.length === 0) return null;
 
-  // 실제 데이터가 있으면 사용하고, 없으면 목업 데이터 사용 (기존 차트와 동일)
-  const finalChartData = chartData.length > 0 ? chartData : mockData;
+      // 해당 시간대의 체결 정보만 필터링
+      const intervalExecutions = executions.filter(exec => {
+        const execTime = exec.execTime;
+        const isInInterval =
+          execTime >= intervalTime &&
+          execTime < intervalTime + getIntervalMs(currentInterval);
 
-  // 과거 데이터 로딩 함수
-  const loadMoreHistoricalData = useCallback(
-    async (fromTime: number, toTime: number) => {
-      if (isLoadingMore.current) return;
-
-      // 디바운싱: 500ms 내에 연속 요청 방지
-      const now = Date.now();
-      const timeSinceLastRequest = now - lastRequestTime.current;
-      if (timeSinceLastRequest < 500) {
-        console.log('과거 데이터 요청 디바운싱:', { timeSinceLastRequest });
-        return;
-      }
-
-      // 최대 일주일 전까지만 요청 제한
-      const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000; // 7일 전
-      if (fromTime < oneWeekAgo) {
-        console.log(
-          '과거 데이터 요청 제한: 일주일 이전 데이터는 요청할 수 없습니다.',
-          {
-            fromTime: new Date(fromTime),
-            oneWeekAgo: new Date(oneWeekAgo),
-          },
-        );
-        return;
-      }
-
-      lastRequestTime.current = now;
-      isLoadingMore.current = true;
-
-      try {
-        // 목업 데이터로 과거 데이터 생성 (기존 차트와 동일)
-        const historicalData = buildMockCandles({
-          stockCode,
-          interval: currentInterval as any,
-          from: fromTime,
-          to: toTime,
-          count: 300,
+        console.log('체결 정보 필터링:', {
+          execTime: new Date(execTime).toLocaleTimeString(),
+          intervalTime: new Date(intervalTime).toLocaleTimeString(),
+          intervalEnd: new Date(
+            intervalTime + getIntervalMs(currentInterval),
+          ).toLocaleTimeString(),
+          isInInterval,
+          execPrice: exec.execPrice,
         });
 
-        console.log('과거 데이터 로딩:', {
-          fromTime: new Date(fromTime),
-          toTime: new Date(toTime),
-          dataCount: historicalData.Out.length,
-          currentDataCount: allChartData.current.length,
-        });
+        return isInInterval;
+      });
 
-        // 기존 데이터와 병합
-        const newData = [...historicalData.Out, ...allChartData.current];
-        allChartData.current = deduplicateAndSort(newData);
+      if (intervalExecutions.length === 0) return null;
 
-        // 차트 업데이트
-        const chart = chartRef.current?.chart;
-        if (chart) {
-          const ohlcData = toOHLC(allChartData.current);
-          chart.series[0].setData(ohlcData, true, false, true);
-        }
-      } catch (error) {
-        console.error('과거 데이터 로딩 오류:', error);
-      } finally {
-        isLoadingMore.current = false;
-      }
+      // 시간순으로 정렬
+      intervalExecutions.sort((a, b) => a.execTime - b.execTime);
+
+      const firstExecution = intervalExecutions[0];
+      const lastExecution = intervalExecutions[intervalExecutions.length - 1];
+
+      // OHLC 계산
+      const open = firstExecution.execPrice;
+      const close = lastExecution.execPrice;
+      const high = Math.max(...intervalExecutions.map(exec => exec.execPrice));
+      const low = Math.min(...intervalExecutions.map(exec => exec.execPrice));
+      const volume = intervalExecutions.reduce(
+        (sum, exec) => sum + exec.execQty,
+        0,
+      );
+
+      console.log('OHLC 계산 결과:', {
+        intervalTime: new Date(intervalTime).toLocaleTimeString(),
+        executionCount: intervalExecutions.length,
+        open,
+        high,
+        low,
+        close,
+        executions: intervalExecutions.map(exec => ({
+          time: new Date(exec.execTime).toLocaleTimeString(),
+          price: exec.execPrice,
+          qty: exec.execQty,
+        })),
+      });
+
+      return {
+        time: intervalTime,
+        open,
+        high,
+        low,
+        close,
+        volume,
+      };
     },
-    [stockCode, currentInterval],
+    [currentInterval],
   );
 
-  // 실시간 데이터 업데이트 함수
+  // 실시간 데이터 업데이트 함수 (체결 정보 기반)
   const updateRealtimeData = useCallback(() => {
     const chart = chartRef.current?.chart;
-    if (!chart || !chart.series || !chart.series[0]) return;
+    if (!chart || !chart.series || !chart.series[0]) {
+      return;
+    }
 
     const series = chart.series[0];
     const data = series.options.data;
 
-    if (!data || data.length === 0) return;
+    if (!data || data.length === 0) {
+      return;
+    }
+
+    // 체결 정보가 없으면 업데이트하지 않음
+    if (!tradeExecutions || tradeExecutions.length === 0) {
+      return;
+    }
 
     const lastPoint = data[data.length - 1];
-    const now = Date.now();
-
-    // 새로운 시간대인지 확인 (선택된 인터벌에 맞게)
     const lastTime = lastPoint[0];
     const intervalMs = getIntervalMs(currentInterval);
-    const currentIntervalTime = Math.floor(now / intervalMs) * intervalMs;
 
-    if (currentIntervalTime > lastTime) {
-      // 새로운 봉 생성 - 더 현실적인 가격 변동
-      const basePrice = lastPoint[4]; // 이전 종가
-      const priceVariation = (Math.random() - 0.5) * 1000; // ±500원 변동 (더 큰 변동폭)
-      const newClose = Math.max(1000, basePrice + priceVariation);
+    // 최신 체결 정보 가져오기
+    const latestExecution = tradeExecutions[0];
+    const execTime = latestExecution.execTime;
+    const execPrice = latestExecution.execPrice;
 
-      // 고가/저가를 더 현실적으로 계산
-      const priceRange = Math.abs(newClose - basePrice);
-      const minRange = Math.max(priceRange * 0.5, 100); // 최소 100원 변동
-      const maxRange = Math.min(priceRange * 3, 2000); // 최대 2000원 변동
+    // 체결 시간을 기준으로 해당하는 인터벌 시간 계산
+    const execIntervalTime = Math.floor(execTime / intervalMs) * intervalMs;
 
-      const candleHigh =
-        Math.max(basePrice, newClose) +
-        (Math.random() * (maxRange - minRange) + minRange);
-      const candleLow =
-        Math.min(basePrice, newClose) -
-        (Math.random() * (maxRange - minRange) + minRange);
+    // 해당 시간대의 모든 체결 정보 필터링
+    const intervalExecutions = tradeExecutions.filter(exec => {
+      const execTime = exec.execTime;
+      return (
+        execTime >= execIntervalTime && execTime < execIntervalTime + intervalMs
+      );
+    });
+
+    if (intervalExecutions.length === 0) {
+      console.log('해당 시간대에 체결 정보가 없음');
+      return;
+    }
+
+    // 시간순으로 정렬
+    intervalExecutions.sort((a, b) => a.execTime - b.execTime);
+
+    // OHLC 계산
+    const firstExecution = intervalExecutions[0];
+    const lastExecution = intervalExecutions[intervalExecutions.length - 1];
+    const high = Math.max(...intervalExecutions.map(exec => exec.execPrice));
+    const low = Math.min(...intervalExecutions.map(exec => exec.execPrice));
+
+    console.log('체결 정보 기반 시간 비교:', {
+      execTime: new Date(execTime).toLocaleTimeString(),
+      lastTime: new Date(lastTime).toLocaleTimeString(),
+      execIntervalTime: new Date(execIntervalTime).toLocaleTimeString(),
+      intervalMs: intervalMs,
+      shouldCreateNewCandle: execIntervalTime > lastTime,
+      execPrice: execPrice,
+      // OHLC 정보
+      open: firstExecution.execPrice,
+      high: high,
+      low: low,
+      close: execPrice,
+      executionCount: intervalExecutions.length,
+    });
+
+    if (execIntervalTime > lastTime) {
+      // 새로운 분봉 생성 - 체결 정보 기반
+      console.log('새로운 분봉 생성 (체결 정보 시간 기준)');
 
       const newPoint = [
-        currentIntervalTime,
-        basePrice, // open = 이전 close
-        candleHigh, // high
-        candleLow, // low
-        newClose, // close
+        execIntervalTime,
+        firstExecution.execPrice, // open = 첫 번째 체결가
+        high, // high = 최고 체결가
+        low, // low = 최저 체결가
+        execPrice, // close = 마지막 체결가
       ];
 
+      // 새로운 봉 추가
       series.addPoint(newPoint, true, true);
+
+      console.log('새로운 실시간 봉 추가 (체결 정보 기반):', {
+        newPoint,
+        lastExecution,
+        executionCount: intervalExecutions.length,
+        // 캔들 종가와 체결가 일치 확인
+        candleClose: newPoint[4],
+        execPrice: execPrice,
+        isPriceMatch: newPoint[4] === execPrice,
+      });
 
       // 차트의 최대값을 현재 시간으로 유지
       const chart = chartRef.current?.chart;
       if (chart) {
         chart.xAxis[0].setExtremes(null, Date.now(), true, false);
       }
-
-      console.log('새로운 실시간 봉 추가:', newPoint);
     } else {
-      // 기존 봉 업데이트 - 현재 데이터의 가격 범위 내에서 변동
-      const updatedLastPoint = data[data.length - 1];
-      const basePrice = updatedLastPoint[4]; // 현재 종가
-      const priceVariation = (Math.random() - 0.5) * 500; // ±250원 변동
-      const newClose = Math.max(1000, basePrice + priceVariation);
+      // 기존 봉 업데이트 - 체결 정보 기반
+      console.log('기존 봉 업데이트 (체결 정보 기반)');
+
+      // 기존 봉의 OHLC 업데이트
+      const currentHigh = Math.max(lastPoint[2], high);
+      const currentLow = Math.min(lastPoint[3], low);
 
       const updatedPoint = [
-        updatedLastPoint[0],
-        data[data.length - 2] ? data[data.length - 2][4] : updatedLastPoint[1], // open
-        newClose >= updatedLastPoint[2] ? newClose : updatedLastPoint[2], // high
-        newClose <= updatedLastPoint[3] ? newClose : updatedLastPoint[3], // low
-        newClose, // close
+        lastPoint[0], // time 유지
+        lastPoint[1], // open 유지
+        currentHigh, // high 업데이트
+        currentLow, // low 업데이트
+        execPrice, // close = 마지막 체결가
       ];
 
       // 기존 데이터 업데이트
       series.options.data[data.length - 1] = updatedPoint;
       series.setData(data, true, false, true);
 
-      console.log('실시간 봉 업데이트:', updatedPoint);
+      console.log('실시간 봉 업데이트 (체결 정보 기반):', {
+        updatedPoint,
+        lastExecution,
+        previousClose: lastPoint[4],
+        newClose: execPrice,
+        executionCount: intervalExecutions.length,
+        // 캔들 종가와 체결가 일치 확인
+        candleClose: updatedPoint[4],
+        execPrice: execPrice,
+        isPriceMatch: updatedPoint[4] === execPrice,
+      });
     }
-  }, [currentInterval]);
+  }, [currentInterval, tradeExecutions, chartRef]);
 
   // Highcharts 옵션 (기존 차트와 동일)
   const chartOptions = useMemo(() => {
-    const ohlcData = toOHLC(finalChartData);
+    const ohlcData = toOHLC(chartData);
 
     return {
       // 전역 시간대 설정
@@ -251,11 +296,6 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
           load() {
             const chart = this;
             console.log('실시간 차트 로드 완료');
-
-            // 실시간 업데이트 시작
-            intervalRef.current = setInterval(() => {
-              updateRealtimeData();
-            }, 1000); // 1초마다 업데이트
           },
         },
       },
@@ -284,71 +324,23 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
       xAxis: {
         type: 'datetime',
         timezone: 'Asia/Seoul',
-        minRange: 75 * 60 * 1000, // 최소 75분(1시간 15분) 범위로 제한
-        max: Date.now(), // 현재 시간을 최대값으로 설정하여 미래로 이동 방지
-        // 실시간으로 최대값 업데이트
-        getExtremes: function (this: any): any {
-          const extremes: any = this.getExtremes();
-          const now = Date.now();
-          if (extremes.max > now) {
-            extremes.max = now;
-          }
-          return extremes;
-        },
-        events: {
-          afterSetExtremes: function (e: any) {
-            if (!isLoadingMore.current) {
-              const { min, max, dataMin, dataMax, trigger } = e;
-              const now = Date.now();
+        overscroll: 500000,
+        gridLineWidth: 1,
+      },
 
-              console.log('차트 범위 변경:', {
-                min: new Date(min),
-                max: new Date(max),
-                dataMin: new Date(dataMin),
-                dataMax: new Date(dataMax),
-                trigger,
-                range: Math.round((max - min) / (60 * 1000)) + '분',
-                now: new Date(now),
-              });
-
-              // 미래로 이동하려는 경우 방지
-              if (max > now) {
-                console.log('미래로 이동 방지:', {
-                  max: new Date(max),
-                  now: new Date(now),
-                  trigger,
-                });
-
-                // 차트를 현재 시간으로 되돌리기
-                (this as any).setExtremes(min, now, true, false);
-                return;
-              }
-
-              // 패닝/드래그/마우스휠로 왼쪽으로 이동했을 때 과거 데이터 로딩
-              if (
-                (trigger === 'pan' ||
-                  trigger === 'drag' ||
-                  trigger === 'mousewheel') &&
-                min <= dataMin
-              ) {
-                const maxHistoricalRange =
-                  getMaxHistoricalRange(currentInterval);
-                const fromTime = min - maxHistoricalRange;
-                const toTime = dataMin;
-
-                console.log('과거 데이터 요청 조건 만족:', {
-                  trigger,
-                  interval: currentInterval,
-                  min: new Date(min),
-                  dataMin: new Date(dataMin),
-                  fromTime: new Date(fromTime),
-                  toTime: new Date(toTime),
-                  requestedRange: `${Math.round(maxHistoricalRange / (60 * 1000))}분`,
-                });
-
-                loadMoreHistoricalData(fromTime, toTime);
-              }
-            }
+      yAxis: {
+        crosshair: {
+          enabled: true,
+          color: '#666',
+          width: 1,
+          dashStyle: 'dash',
+          label: {
+            enabled: true,
+            format: '{value:,.0f}',
+            style: {
+              color: '#666',
+              fontSize: '12px',
+            },
           },
         },
       },
@@ -398,25 +390,24 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
         },
       ],
     };
-  }, [
-    finalChartData,
-    stock?.data?.stockCode,
-    loadMoreHistoricalData,
-    currentInterval,
-    updateRealtimeData,
-  ]);
+  }, [chartData, stock?.data?.stockCode, currentInterval, updateRealtimeData]);
 
   // 초기 데이터 설정
   useEffect(() => {
-    if (finalChartData.length > 0 && allChartData.current.length === 0) {
-      allChartData.current = [...finalChartData];
+    if (chartData.length > 0 && allChartData.current.length === 0) {
+      allChartData.current = [...chartData];
+
+      // 초기 가격 설정
+      const lastCandle = chartData[chartData.length - 1];
+
       console.log('RealtimeStockChart 초기 데이터 설정:', {
-        dataLength: finalChartData.length,
+        dataLength: chartData.length,
         stockCode: stock?.data?.stockCode,
         isMockData: chartData.length === 0,
+        initialPrice: lastCandle?.close,
       });
     }
-  }, [finalChartData, chartData.length, stock?.data?.stockCode]);
+  }, [chartData, chartData.length, stock?.data?.stockCode]);
 
   // 데이터 업데이트 처리
   useEffect(() => {
@@ -435,15 +426,20 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
     });
   }, [allChartData.current, stock?.data?.stockCode]);
 
-  // 컴포넌트 언마운트 시 인터벌 정리
+  // 체결 정보가 업데이트될 때마다 즉시 차트 업데이트
   useEffect(() => {
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, []);
+    if (tradeExecutions && tradeExecutions.length > 0) {
+      console.log('체결 정보 업데이트로 인한 즉시 차트 업데이트:', {
+        executionCount: tradeExecutions.length,
+        latestExecution: tradeExecutions[0],
+      });
+
+      // 체결 정보가 변경되면 즉시 차트 업데이트
+      updateRealtimeData();
+    }
+  }, [tradeExecutions, updateRealtimeData]);
+
+  // setInterval 제거로 인한 정리 코드 불필요
 
   // 로딩 상태일 때 스켈레톤 표시
   if (isLoading) {
@@ -476,11 +472,9 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
             실시간
           </div>
         </div>
+
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-200">
-            <Heart className="h-4 w-4" />
-            관심
-          </button>
+          <InterestStockButton stockCode={stockCode} />
         </div>
       </div>
 
@@ -488,10 +482,6 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
       <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-2">
         {[
           { key: '1min', label: '1분' },
-          { key: '5min', label: '5분' },
-          { key: '15min', label: '15분' },
-          { key: '30min', label: '30분' },
-          { key: '60min', label: '60분' },
           { key: 'day', label: '1일' },
           { key: 'week', label: '1주' },
           { key: 'month', label: '1달' },

@@ -1,24 +1,75 @@
 import { http } from 'msw';
 import { BASE_URL } from './constants';
 
-// 체결 정보 생성 함수
-const generateTradeExecution = (
-  stockCode: string,
-  basePrice: number = 80000,
-) => {
-  const priceVariation = Math.random() * 200 - 100; // -100 ~ +100 변동
-  const execPrice = Math.max(1, Math.round(basePrice + priceVariation));
-  const execQty = Math.floor(Math.random() * 500) + 1; // 1 ~ 500 수량
+// 5개의 고정된 체결 정보 데이터
+const mockTradeExecutions = [
+  {
+    execId: 1,
+    orderId: 10001,
+    stockCode: '',
+    execPrice: 80000,
+    execQty: 100,
+    execTotPrice: 8000000,
+    execTime: 0, // 동적으로 설정
+  },
+  {
+    execId: 2,
+    orderId: 10002,
+    stockCode: '',
+    execPrice: 80050,
+    execQty: 150,
+    execTotPrice: 12007500,
+    execTime: 0, // 동적으로 설정
+  },
+  {
+    execId: 3,
+    orderId: 10003,
+    stockCode: '',
+    execPrice: 79950,
+    execQty: 200,
+    execTotPrice: 15990000,
+    execTime: 0, // 동적으로 설정
+  },
+  {
+    execId: 4,
+    orderId: 10004,
+    stockCode: '',
+    execPrice: 80100,
+    execQty: 80,
+    execTotPrice: 6408000,
+    execTime: 0, // 동적으로 설정
+  },
+  {
+    execId: 5,
+    orderId: 10005,
+    stockCode: '',
+    execPrice: 79900,
+    execQty: 300,
+    execTotPrice: 23970000,
+    execTime: 0, // 동적으로 설정
+  },
+];
 
-  return {
-    execId: Date.now() + Math.floor(Math.random() * 1000),
-    orderId: Math.floor(Math.random() * 100000),
-    stockCode,
-    execPrice,
-    execQty,
-    execTotPrice: execPrice * execQty,
-    execTime: Date.now(),
-  };
+// 체결 정보 생성 함수 (5개 데이터 순환)
+let currentIndex = 0;
+
+const generateTradeExecution = (stockCode: string) => {
+  const execution = { ...mockTradeExecutions[currentIndex] };
+
+  // 동적 데이터 설정
+  execution.stockCode = stockCode;
+  execution.execTime = Date.now();
+  execution.execId = Date.now() + execution.execId;
+
+  // 다음 인덱스로 순환
+  currentIndex = (currentIndex + 1) % mockTradeExecutions.length;
+
+  console.log('SSE 체결 정보 생성:', {
+    execTime: new Date(execution.execTime).toLocaleTimeString(),
+    execPrice: execution.execPrice,
+  });
+
+  return execution;
 };
 
 export const tradeExecutionHandlers = [
@@ -40,8 +91,7 @@ export const tradeExecutionHandlers = [
           // 초기 데이터 전송
           sendData();
 
-          // 2초 간격으로 데이터 전송 (호가와 유사하게)
-          const interval = setInterval(sendData, 2000);
+          const interval = setInterval(sendData, 500);
 
           return () => clearInterval(interval);
         },
