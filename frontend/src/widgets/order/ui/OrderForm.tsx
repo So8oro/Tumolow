@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   OrderFormProps,
   OrderRequest,
@@ -30,6 +31,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
     useCashBalance();
   const { data: holdings, isLoading: isHoldingsLoading } = useHoldings();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // 전역 상태
   const { orderPrice, setOrderPrice } = useOrderStore();
@@ -135,6 +137,12 @@ const OrderForm: React.FC<OrderFormProps> = ({
     if (result) {
       setOrderQty(1);
       if (priceType === 'MARKET') setOrderPrice(currentPrice);
+      
+      // 주문 성공 후 관련 쿼리 무효화하여 데이터 갱신
+      queryClient.invalidateQueries({ queryKey: ['cashBalance'] });
+      queryClient.invalidateQueries({ queryKey: ['holdings'] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      
       onOrderSuccess?.(result);
     }
   };

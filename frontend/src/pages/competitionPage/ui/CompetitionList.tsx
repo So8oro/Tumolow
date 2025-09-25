@@ -1,5 +1,5 @@
 import { Competition } from '@/entities/competition/model/response';
-import CompetitionCard from './CompetitionCard';
+import CompetitionCard from '@/pages/competitionPage/ui/CompetitionCard';
 
 interface CompetitionListProps {
   competitions: Competition[];

@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { getMe, postGuestLogin } from '@/entities/user/model/requests';
 
-const FIVE_MINUTES_IN_MS = 1000 * 60 * 5;
+const THIRTY_MINUTES_IN_MS = 1000 * 60 * 30;
 
 export function useMe() {
   return useQuery({
     queryKey: ['me'],
     queryFn: getMe,
-    staleTime: FIVE_MINUTES_IN_MS,
+    staleTime: THIRTY_MINUTES_IN_MS,
+    refetchInterval: THIRTY_MINUTES_IN_MS,
     retry: false,
   });
 }

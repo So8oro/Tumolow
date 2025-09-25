@@ -3,7 +3,7 @@
  */
 
 import { useNavigate } from 'react-router-dom';
-import { Transaction } from '../model/types';
+import { Transaction } from '@/entities/transaction/model/types';
 import {
   formatDateTime,
   formatPrice,
@@ -14,7 +14,7 @@ import {
   getPriceTypeText,
   getStatusColor,
   getSideColor,
-} from '../lib/transactionUtils';
+} from '@/entities/transaction/lib/transactionUtils';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import { getLogo } from '@/shared/lib/logoLoader';
 
@@ -35,8 +35,8 @@ export default function TransactionDetail({
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <div className="flex items-center justify-between border-b border-gray-200 pb-6 gap-4">
-        <div className="flex items-center gap-4 min-w-0 flex-1">
+      <div className="flex items-center justify-between gap-4 border-b border-gray-200 pb-6">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
           <div className="h-16 w-16 overflow-hidden rounded-2xl shadow-lg">
             <img
               src={getLogo(transaction.stockCode)}
@@ -58,16 +58,16 @@ export default function TransactionDetail({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="mb-1 text-2xl font-bold text-gray-900 break-words leading-tight">
+            <h3 className="mb-1 text-2xl leading-tight font-bold break-words text-gray-900">
               {companyName || transaction.stockCode}
             </h3>
             <p className="text-sm text-gray-500">{transaction.stockCode}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center gap-2">
           <button
             onClick={handleGoToStockDetail}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
           >
             <svg
               className="h-3.5 w-3.5"
@@ -137,11 +137,13 @@ export default function TransactionDetail({
             </div>
             <div>
               <p className="mb-2 text-sm text-gray-500">가격유형</p>
-              <p className={`text-lg font-semibold ${
-                transaction.priceType === 'MARKET' 
-                  ? 'text-purple-700' 
-                  : 'text-gray-900'
-              }`}>
+              <p
+                className={`text-lg font-semibold ${
+                  transaction.priceType === 'MARKET'
+                    ? 'text-purple-700'
+                    : 'text-gray-900'
+                }`}
+              >
                 {getPriceTypeText(transaction.priceType)}
               </p>
             </div>
@@ -149,13 +151,15 @@ export default function TransactionDetail({
               <p className="mb-2 text-sm text-gray-500">
                 {transaction.priceType === 'MARKET' ? '시장가' : '주문가격'}
               </p>
-              <p className={`text-xl font-bold ${
-                transaction.priceType === 'MARKET' 
-                  ? 'text-purple-700' 
-                  : 'text-gray-900'
-              }`}>
-                {transaction.priceType === 'MARKET' 
-                  ? '시장가' 
+              <p
+                className={`text-xl font-bold ${
+                  transaction.priceType === 'MARKET'
+                    ? 'text-purple-700'
+                    : 'text-gray-900'
+                }`}
+              >
+                {transaction.priceType === 'MARKET'
+                  ? '시장가'
                   : `${formatPrice(transaction.orderPrice)}원`}
               </p>
             </div>
