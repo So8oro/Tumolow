@@ -138,7 +138,7 @@ const OrderHistory: React.FC<OrderHistoryProps> = ({
                   <div className="rounded-lg border border-gray-100 bg-white p-3">
                     <div className="mb-1 text-xs text-gray-500">주문가</div>
                     <div className="font-semibold text-gray-900">
-                      {formatPrice(order.orderPrice)}원
+                      {order.priceType === 'MARKET' ? '시장가' : `${formatPrice(order.orderPrice)}원`}
                     </div>
                   </div>
                   <div className="rounded-lg border border-gray-100 bg-white p-3">
