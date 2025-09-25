@@ -97,14 +97,14 @@ public class RankingService {
 
     private List<StockInfo> sortByGainers(List<StockInfo> stocks) {
         return stocks.stream()
-                .filter(stock -> stock.getChangeRate() != null && stock.getChangeRate() >= 0)
+                .filter(stock -> stock.getChangeRate() != null && stock.getChangeRate() > 0)
                 .sorted(GAINERS_COMPARATOR)
                 .collect(Collectors.toList());
     }
 
     private List<StockInfo> sortByLosers(List<StockInfo> stocks) {
         return stocks.stream()
-                .filter(stock -> stock.getChangeRate() != null)
+                .filter(stock -> stock.getChangeRate() != null && stock.getChangeRate() < 0)
                 .sorted(LOSERS_COMPARATOR)
                 .collect(Collectors.toList());
     }

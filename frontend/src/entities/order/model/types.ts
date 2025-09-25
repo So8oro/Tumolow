@@ -5,7 +5,7 @@
 export type OrderSide = 'BUY' | 'SELL';
 export type OrderType = 'NORMAL' | 'RESERVED';
 export type PriceType = 'MARKET' | 'LIMIT';
-export type OrderStatus = 'PENDING' | 'FILLED' | 'CANCELLED' | 'PARTIAL_FILLED';
+export type OrderStatus = 'PENDING' | 'FILLED' | 'CANCELLED';
 
 /**
  * 주문 요청 데이터

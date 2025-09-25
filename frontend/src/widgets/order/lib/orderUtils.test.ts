@@ -16,7 +16,6 @@ describe('orderUtils', () => {
       expect(getStatusText('PENDING')).toBe('미체결');
       expect(getStatusText('FILLED')).toBe('체결됨');
       expect(getStatusText('CANCELLED')).toBe('취소됨');
-      expect(getStatusText('PARTIAL_FILLED')).toBe('부분체결');
     });
   });
 
@@ -25,7 +24,6 @@ describe('orderUtils', () => {
       expect(getStatusColor('PENDING')).toBe('text-yellow-600 bg-yellow-50');
       expect(getStatusColor('FILLED')).toBe('text-green-600 bg-green-50');
       expect(getStatusColor('CANCELLED')).toBe('text-red-600 bg-red-50');
-      expect(getStatusColor('PARTIAL_FILLED')).toBe('text-blue-600 bg-blue-50');
     });
   });
 
@@ -74,7 +72,6 @@ describe('orderUtils', () => {
       expect(isOrderCancellable('PENDING')).toBe(true);
       expect(isOrderCancellable('FILLED')).toBe(false);
       expect(isOrderCancellable('CANCELLED')).toBe(false);
-      expect(isOrderCancellable('PARTIAL_FILLED')).toBe(false);
     });
   });
 });

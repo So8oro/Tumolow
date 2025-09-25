@@ -2,6 +2,7 @@
  * 거래내역 상세 정보 컴포넌트
  */
 
+import { useNavigate } from 'react-router-dom';
 import { Transaction } from '../model/types';
 import {
   formatDateTime,
@@ -24,39 +25,68 @@ interface TransactionDetailProps {
 export default function TransactionDetail({
   transaction,
 }: TransactionDetailProps) {
+  const navigate = useNavigate();
   const companyName = getCompanyName(transaction.stockCode);
+
+  const handleGoToStockDetail = () => {
+    navigate(`/stockDetail/${transaction.stockCode}`);
+  };
 
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <div className="flex items-center gap-4 border-b border-gray-200 pb-6">
-        <div className="h-16 w-16 overflow-hidden rounded-2xl shadow-lg">
-          <img
-            src={getLogo(transaction.stockCode)}
-            alt={companyName || transaction.stockCode}
-            className="h-full w-full object-cover"
-            onError={e => {
-              // 로고가 없으면 기본 아이콘으로 대체
-              const target = e.target as HTMLImageElement;
-              target.style.display = 'none';
-              const parent = target.parentElement;
-              if (parent) {
-                parent.innerHTML = `
-                  <div class="w-full h-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                    <span class="text-white text-xl font-bold">${(companyName || transaction.stockCode).charAt(0)}</span>
-                  </div>
-                `;
-              }
-            }}
-          />
+      <div className="flex items-center justify-between border-b border-gray-200 pb-6 gap-4">
+        <div className="flex items-center gap-4 min-w-0 flex-1">
+          <div className="h-16 w-16 overflow-hidden rounded-2xl shadow-lg">
+            <img
+              src={getLogo(transaction.stockCode)}
+              alt={companyName || transaction.stockCode}
+              className="h-full w-full object-cover"
+              onError={e => {
+                // 로고가 없으면 기본 아이콘으로 대체
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+                const parent = target.parentElement;
+                if (parent) {
+                  parent.innerHTML = `
+                    <div class="w-full h-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                      <span class="text-white text-xl font-bold">${(companyName || transaction.stockCode).charAt(0)}</span>
+                    </div>
+                  `;
+                }
+              }}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="mb-1 text-2xl font-bold text-gray-900 break-words leading-tight">
+              {companyName || transaction.stockCode}
+            </h3>
+            <p className="text-sm text-gray-500">{transaction.stockCode}</p>
+          </div>
         </div>
-        <div className="flex-1">
-          <h3 className="mb-1 text-2xl font-bold text-gray-900">
-            {companyName || transaction.stockCode}
-          </h3>
-          <p className="mb-2 text-sm text-gray-500">{transaction.stockCode}</p>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            onClick={handleGoToStockDetail}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 whitespace-nowrap"
+          >
+            <svg
+              className="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+              />
+            </svg>
+            상세보기
+          </button>
           <div
-            className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${
+            className={`inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap ${
               transaction.status === 'FILLED'
                 ? transaction.side === 'BUY'
                   ? 'bg-blue-100 text-blue-700'
@@ -107,14 +137,26 @@ export default function TransactionDetail({
             </div>
             <div>
               <p className="mb-2 text-sm text-gray-500">가격유형</p>
-              <p className="text-lg font-semibold text-gray-900">
+              <p className={`text-lg font-semibold ${
+                transaction.priceType === 'MARKET' 
+                  ? 'text-purple-700' 
+                  : 'text-gray-900'
+              }`}>
                 {getPriceTypeText(transaction.priceType)}
               </p>
             </div>
             <div>
-              <p className="mb-2 text-sm text-gray-500">주문가격</p>
-              <p className="text-xl font-bold text-gray-900">
-                {formatPrice(transaction.orderPrice)}원
+              <p className="mb-2 text-sm text-gray-500">
+                {transaction.priceType === 'MARKET' ? '시장가' : '주문가격'}
+              </p>
+              <p className={`text-xl font-bold ${
+                transaction.priceType === 'MARKET' 
+                  ? 'text-purple-700' 
+                  : 'text-gray-900'
+              }`}>
+                {transaction.priceType === 'MARKET' 
+                  ? '시장가' 
+                  : `${formatPrice(transaction.orderPrice)}원`}
               </p>
             </div>
             <div>

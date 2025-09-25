@@ -10,7 +10,7 @@ export const realtimechartHandlers = [
 		await new Promise(resolve => setTimeout(resolve, 1000));
 		
 		const url = new URL(request.url);
-		const sortBy = url.searchParams.get('sortBy') || 'amount';
+		const sortBy = url.searchParams.get('sortBy') || 'gainers';
 
 		// 마스터파일을 기반으로 실시간 데이터 시뮬레이션 - 실시간 변동 포함
 		const generateRealtimeData = (): StockDetail[] => {
