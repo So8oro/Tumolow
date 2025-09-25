@@ -20,25 +20,6 @@ export default function MeBootstrap() {
     if (hasOAuthParams) {
       // OAuth 로그인 후이므로 me 쿼리를 무효화하여 새로 호출
       queryClient.invalidateQueries({ queryKey: ['me'] });
-
-      // URL에서 토큰 파라미터 처리
-      const accessToken = urlParams.get('access_token');
-      const refreshToken = urlParams.get('refresh_token');
-
-      if (accessToken) {
-        localStorage.setItem('accessToken', accessToken);
-      }
-      if (refreshToken) {
-        localStorage.setItem('refreshToken', refreshToken);
-      }
-
-      // URL에서 토큰 파라미터 제거 (보안상)
-      if (accessToken || refreshToken) {
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.delete('access_token');
-        newUrl.searchParams.delete('refresh_token');
-        window.history.replaceState({}, '', newUrl.toString());
-      }
     }
   }, [queryClient]);
 
