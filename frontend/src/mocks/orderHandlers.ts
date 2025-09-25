@@ -162,6 +162,157 @@ const mockOrderHistory: OrderHistoryItem[] = [
     status: 'PENDING',
     orderTime: Date.now() - 60000, // 1분 전
   },
+  // 하나금융지주(086790) 10번 1주씩 매수 주문들
+  {
+    orderId: 100013,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45000,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45000,
+    execQty: 1,
+    execTotPrice: 45000,
+    orderTime: Date.now() - 86400000 * 10, // 10일 전
+    execTime: Date.now() - 86400000 * 10 + 300000, // 10일 전 + 5분
+  },
+  {
+    orderId: 100014,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45200,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45200,
+    execQty: 1,
+    execTotPrice: 45200,
+    orderTime: Date.now() - 86400000 * 9, // 9일 전
+    execTime: Date.now() - 86400000 * 9 + 300000, // 9일 전 + 5분
+  },
+  {
+    orderId: 100015,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 44800,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 44800,
+    execQty: 1,
+    execTotPrice: 44800,
+    orderTime: Date.now() - 86400000 * 8, // 8일 전
+    execTime: Date.now() - 86400000 * 8 + 300000, // 8일 전 + 5분
+  },
+  {
+    orderId: 100016,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45100,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45100,
+    execQty: 1,
+    execTotPrice: 45100,
+    orderTime: Date.now() - 86400000 * 7, // 7일 전
+    execTime: Date.now() - 86400000 * 7 + 300000, // 7일 전 + 5분
+  },
+  {
+    orderId: 100017,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45300,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45300,
+    execQty: 1,
+    execTotPrice: 45300,
+    orderTime: Date.now() - 86400000 * 6, // 6일 전
+    execTime: Date.now() - 86400000 * 6 + 300000, // 6일 전 + 5분
+  },
+  {
+    orderId: 100018,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 44900,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 44900,
+    execQty: 1,
+    execTotPrice: 44900,
+    orderTime: Date.now() - 86400000 * 5, // 5일 전
+    execTime: Date.now() - 86400000 * 5 + 300000, // 5일 전 + 5분
+  },
+  {
+    orderId: 100019,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45400,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45400,
+    execQty: 1,
+    execTotPrice: 45400,
+    orderTime: Date.now() - 86400000 * 4, // 4일 전
+    execTime: Date.now() - 86400000 * 4 + 300000, // 4일 전 + 5분
+  },
+  {
+    orderId: 100020,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45050,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45050,
+    execQty: 1,
+    execTotPrice: 45050,
+    orderTime: Date.now() - 86400000 * 3, // 3일 전
+    execTime: Date.now() - 86400000 * 3 + 300000, // 3일 전 + 5분
+  },
+  {
+    orderId: 100021,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45250,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45250,
+    execQty: 1,
+    execTotPrice: 45250,
+    orderTime: Date.now() - 86400000 * 2, // 2일 전
+    execTime: Date.now() - 86400000 * 2 + 300000, // 2일 전 + 5분
+  },
+  {
+    orderId: 100022,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'LIMIT',
+    orderPrice: 45150,
+    orderQty: 1,
+    stockCode: '086790',
+    status: 'FILLED',
+    execPrice: 45150,
+    execQty: 1,
+    execTotPrice: 45150,
+    orderTime: Date.now() - 86400000, // 1일 전
+    execTime: Date.now() - 86400000 + 300000, // 1일 전 + 5분
+  },
 ];
 
 /**

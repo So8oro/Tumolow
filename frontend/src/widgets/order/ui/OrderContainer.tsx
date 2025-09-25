@@ -26,7 +26,7 @@ const OrderContainer: React.FC<OrderContainerProps> = ({
 
   return (
     <div
-      className={`flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}
+      className={`flex h-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}
     >
       {/* 탭 헤더 */}
       <div className="border-b border-gray-100">
@@ -48,7 +48,7 @@ const OrderContainer: React.FC<OrderContainerProps> = ({
       </div>
 
       {/* 탭 컨텐츠 */}
-      <div className="flex-1">
+      <div className="min-h-0 flex-1">
         {activeTab === 'order' && (
           <OrderForm
             stockCode={stockCode}

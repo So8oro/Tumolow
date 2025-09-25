@@ -75,8 +75,8 @@ const OrderHistory: React.FC<OrderHistoryProps> = ({
   }
 
   return (
-    <div className={`flex flex-col ${className}`}>
-      <div className="max-h-96 overflow-y-auto">
+    <div className={`flex h-full flex-col ${className}`}>
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100">
           {orders.map(order => {
             const companyName = getCompanyName(order.stockCode);

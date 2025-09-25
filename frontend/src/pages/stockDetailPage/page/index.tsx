@@ -69,7 +69,7 @@ export default function StockDetailPage() {
         </div>
 
         {/* 호가/체결정보/주문 섹션 */}
-        <div className="flex gap-4">
+        <div className="flex h-full gap-4">
           {/* 호가/체결정보 섹션 */}
           <StockDetailSection
             width="quarter"
@@ -77,10 +77,10 @@ export default function StockDetailPage() {
             testId="stock-detail-section-quarter"
           >
             <div className="flex h-full flex-col gap-4">
-              <div className="h-1/2 min-h-0">
+              <div className="min-h-0 flex-1">
                 <OrderBookWidget stockCode={stockCode} />
               </div>
-              <div className="h-1/2 min-h-0">
+              <div className="min-h-0 flex-1">
                 <TradeExecutionContainer stockCode={stockCode} />
               </div>
             </div>
