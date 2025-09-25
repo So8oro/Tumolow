@@ -34,8 +34,7 @@ export default function MeBootstrap() {
           .getState()
           .setUserId(Number(userData.userId || userData.id));
       }
-    } else if (error && (error as any)?.response?.status !== 401) {
-      // 401 에러가 아닌 경우에만 스토어 초기화 (토큰 갱신 중일 수 있음)
+    } else if (error) {
       console.warn('MeBootstrap: 사용자 정보 로드 실패:', error);
       useUserStore.getState().setNickname('');
       useUserStore.getState().setUserId(0);

@@ -10,7 +10,6 @@ export const getCompetition = async () => {
     const response = await api.get('/api/competitions');
     return response.data as CompetitionResponse;
   } catch (error) {
-    handleFetchError(error, '대회 정보를 불러올 수 없습니다');
     return null;
   }
 };

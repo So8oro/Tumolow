@@ -3,7 +3,7 @@
  */
 
 /**
- * 현재 시간이 장 마감 시간(15:20) 이후인지 확인
+ * 현재 시간이 장 마감 시간(15:20) 이후이거나 장 시작 시간(09:00) 이전인지 확인
  * @returns {boolean} 장이 마감되었으면 true, 아니면 false
  */
 export const isMarketClosed = (): boolean => {
@@ -11,14 +11,18 @@ export const isMarketClosed = (): boolean => {
   const currentHour = now.getHours();
   const currentMinute = now.getMinutes();
 
-  // 15:20 이후이거나 주말인 경우 장 마감
-  if (currentHour > 15 || (currentHour === 15 && currentMinute >= 20)) {
-    return true;
-  }
-
   // 주말인 경우 (토요일: 6, 일요일: 0)
   const dayOfWeek = now.getDay();
   if (dayOfWeek === 0 || dayOfWeek === 6) {
+    return true;
+  }
+
+  // 09:00 이전이거나 15:20 이후인 경우 장 마감
+  if (
+    currentHour < 9 ||
+    currentHour > 15 ||
+    (currentHour === 15 && currentMinute >= 20)
+  ) {
     return true;
   }
 

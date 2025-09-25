@@ -14,7 +14,6 @@ export const getCashBalance = async (): Promise<CashBalanceResponse | null> => {
     const response = await api.get<CashBalanceResponse>('/api/cash-balance');
     return response.data;
   } catch (error) {
-    handleFetchError(error, '현금 잔고를 불러올 수 없습니다');
     return null;
   }
 };
@@ -27,7 +26,6 @@ export const getHoldings = async (): Promise<HoldingsResponse | null> => {
     const response = await api.get<HoldingsResponse>('/api/holdings');
     return response.data;
   } catch (error) {
-    handleFetchError(error, '보유 종목을 불러올 수 없습니다');
     return null;
   }
 };

@@ -18,7 +18,6 @@ export const getRealtimeChart = async (sortBy: string) => {
     );
     return response.data as RealtimeChartResponse;
   } catch (error) {
-    handleFetchError(error, '실시간 차트 데이터를 불러올 수 없습니다');
     return null;
   }
 };

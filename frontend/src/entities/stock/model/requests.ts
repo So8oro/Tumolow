@@ -44,7 +44,6 @@ const getStockCandle = async (
     });
     return response.data as getStockInitialCandleResponse;
   } catch (error) {
-    handleFetchError(error, '주식 차트 데이터를 불러올 수 없습니다');
     return null;
   }
 };
