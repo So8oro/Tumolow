@@ -10,6 +10,10 @@ describe('RealtimeChartTabs', () => {
   });
 
   describe('렌더링 테스트', () => {
+    test('탭 순서가 올바르게 설정되어 있다', () => {
+      expect(REALTIME_TABS).toEqual(['급상승', '급하락', '거래대금', '거래량']);
+    });
+
     test('RealtimeChartTabs가 정상적으로 렌더링된다', () => {
       render(
         <RealtimeChartTabs

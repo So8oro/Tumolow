@@ -14,11 +14,25 @@ const generateTransactions = (): Transaction[] => {
   const priceTypes: ('MARKET' | 'LIMIT')[] = ['MARKET', 'LIMIT'];
 
   const transactions: Transaction[] = [];
+  
+  // 시장가 매수대기 주문을 더 많이 생성하기 위한 로직
   for (let i = 0; i < 50; i++) {
     const stockCode = stockCodes[i % stockCodes.length];
     const side = sides[i % sides.length];
-    const status = statuses[i % statuses.length];
-    const priceType = priceTypes[i % priceTypes.length];
+    
+    // 시장가 매수대기 주문을 더 많이 생성 (30% 확률)
+    let priceType: 'MARKET' | 'LIMIT';
+    let status: 'FILLED' | 'PENDING' | 'CANCELLED';
+    
+    if (side === 'BUY' && Math.random() < 0.3) {
+      // 시장가 매수대기 주문 생성
+      priceType = 'MARKET';
+      status = 'PENDING';
+    } else {
+      // 기존 로직
+      status = statuses[i % statuses.length];
+      priceType = priceTypes[i % priceTypes.length];
+    }
 
     const orderPrice = Math.floor(Math.random() * 100000) + 10000;
     const orderQty = Math.floor(Math.random() * 50) + 1;
@@ -47,6 +61,30 @@ const generateTransactions = (): Transaction[] => {
     }
     transactions.push(transaction);
   }
+  
+  // 추가로 시장가 매수대기 주문들을 더 생성
+  for (let i = 0; i < 10; i++) {
+    const stockCode = stockCodes[Math.floor(Math.random() * stockCodes.length)];
+    const orderPrice = Math.floor(Math.random() * 100000) + 10000;
+    const orderQty = Math.floor(Math.random() * 50) + 1;
+    const randomDays = Math.floor(Math.random() * 30); // 최근 30일
+    const orderTime = baseTime - (randomDays * 24 * 60 * 60 * 1000) - (i * 1000 * 60 * 2); // 2분 간격
+
+    const transaction: Transaction = {
+      orderId: 2000000 + i,
+      side: 'BUY',
+      orderType: 'NORMAL',
+      priceType: 'MARKET',
+      orderPrice,
+      orderQty,
+      stockCode,
+      status: 'PENDING',
+      orderTime,
+    };
+    
+    transactions.push(transaction);
+  }
+  
   return transactions.sort((a, b) => b.orderTime - a.orderTime);
 };
 
