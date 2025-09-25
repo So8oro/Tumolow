@@ -49,6 +49,7 @@ describe('MeBootstrap', () => {
     // URLSearchParams를 직접 모킹하여 OAuth 파라미터 감지 시뮬레이션
     const mockURLSearchParams = jest.fn().mockImplementation(() => ({
       has: (key: string) => key === 'code' || key === 'state',
+      get: (key: string) => null, // 토큰 파라미터는 없는 것으로 설정
     }));
 
     // URLSearchParams 생성자를 모킹
@@ -73,6 +74,7 @@ describe('MeBootstrap', () => {
     // URLSearchParams를 직접 모킹하여 OAuth 파라미터가 없는 상황 시뮬레이션
     const mockURLSearchParams = jest.fn().mockImplementation(() => ({
       has: (key: string) => false,
+      get: (key: string) => null,
     }));
 
     // URLSearchParams 생성자를 모킹
@@ -97,6 +99,7 @@ describe('MeBootstrap', () => {
     // URLSearchParams를 직접 모킹하여 state 파라미터만 있는 상황 시뮬레이션
     const mockURLSearchParams = jest.fn().mockImplementation(() => ({
       has: (key: string) => key === 'state',
+      get: (key: string) => null, // 토큰 파라미터는 없는 것으로 설정
     }));
 
     // URLSearchParams 생성자를 모킹

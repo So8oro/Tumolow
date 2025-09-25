@@ -8,10 +8,9 @@ export default function MeBootstrap() {
 
   // OAuth 로그인 후 페이지 로드 시 쿼리 캐시 무효화
   useEffect(() => {
-    // URL에 OAuth 관련 파라미터가 있는지 확인 (예: code, state 등)
+    // URL에 OAuth 관련 파라미터가 있는지 확인
     const urlParams = new URLSearchParams(window.location.search);
-    const hasOAuthParams =
-      urlParams.has('code') || urlParams.has('state') || urlParams.has('token');
+    const hasOAuthParams = urlParams.has('code') || urlParams.has('state');
 
     if (hasOAuthParams) {
       // OAuth 로그인 후이므로 me 쿼리를 무효화하여 새로 호출
@@ -35,8 +34,9 @@ export default function MeBootstrap() {
           .getState()
           .setUserId(Number(userData.userId || userData.id));
       }
-    } else if (error) {
-      // 에러 시 스토어 초기화
+    } else if (error && (error as any)?.response?.status !== 401) {
+      // 401 에러가 아닌 경우에만 스토어 초기화 (토큰 갱신 중일 수 있음)
+      console.warn('MeBootstrap: 사용자 정보 로드 실패:', error);
       useUserStore.getState().setNickname('');
       useUserStore.getState().setUserId(0);
     }
