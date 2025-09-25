@@ -35,7 +35,7 @@ export default function TransactionDetail({
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <div className="flex items-start justify-between border-b border-gray-200 pb-6 gap-4">
+      <div className="flex items-center justify-between border-b border-gray-200 pb-6 gap-4">
         <div className="flex items-center gap-4 min-w-0 flex-1">
           <div className="h-16 w-16 overflow-hidden rounded-2xl shadow-lg">
             <img
