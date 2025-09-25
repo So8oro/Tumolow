@@ -10,12 +10,7 @@ export default function MeBootstrap() {
   useEffect(() => {
     // URL에 OAuth 관련 파라미터가 있는지 확인
     const urlParams = new URLSearchParams(window.location.search);
-    const hasOAuthParams =
-      urlParams.has('code') ||
-      urlParams.has('state') ||
-      urlParams.has('token') ||
-      urlParams.has('access_token') ||
-      urlParams.has('refresh_token');
+    const hasOAuthParams = urlParams.has('code') || urlParams.has('state');
 
     if (hasOAuthParams) {
       // OAuth 로그인 후이므로 me 쿼리를 무효화하여 새로 호출
