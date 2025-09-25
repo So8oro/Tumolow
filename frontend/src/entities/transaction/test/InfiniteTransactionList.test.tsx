@@ -297,7 +297,7 @@ describe('InfiniteTransactionList', () => {
       // 모킹된 데이터를 사용하여 테스트
       renderWithProviders(<InfiniteTransactionList onTransactionSelect={mockOnTransactionSelect} />);
 
-      // 시장가격이 표시되는지 확인 (실제로는 모킹된 데이터에 따라 다를 수 있음)
+      // 시장가가 표시되는지 확인 (실제로는 모킹된 데이터에 따라 다를 수 있음)
       expect(screen.getByText('거래내역')).toBeInTheDocument();
     });
   });

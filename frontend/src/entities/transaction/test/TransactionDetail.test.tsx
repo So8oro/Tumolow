@@ -243,8 +243,15 @@ describe('TransactionDetail', () => {
 
       renderWithRouter(<TransactionDetail transaction={transaction} />);
 
-      // 시장가일 때 "시장가격"이 표시되는지 확인
-      expect(screen.getByText('시장가')).toBeInTheDocument();
+      // 시장가일 때 "시장가"가 표시되는지 확인 (가격 표시 부분)
+      const priceElements = screen.getAllByText('시장가');
+      expect(priceElements.length).toBeGreaterThan(0);
+      
+      // 가격 표시 부분에서 "시장가"가 있는지 확인
+      const priceDisplayElement = priceElements.find(element => 
+        element.className.includes('text-xl font-bold text-purple-700')
+      );
+      expect(priceDisplayElement).toBeInTheDocument();
     });
 
     test('지정가일 때 구체적인 가격이 표시된다', () => {
