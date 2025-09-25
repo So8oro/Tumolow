@@ -21,6 +21,7 @@ function App() {
             style={{ zIndex: 9999, top: '50px' }}
           />
           <ChatBootstrap />
+          <MeBootstrap />
           <ExecutionNotificationBootstrap />
           <AppRouter />
         </Router>
