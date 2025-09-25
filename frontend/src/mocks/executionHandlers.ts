@@ -104,14 +104,14 @@ export const executionHandlers = [
         };
 
         // 즉시 첫 번째 데이터 전송
-        sendData();
+        //sendData();
 
         // 5초마다 데이터 전송
-        const interval = setInterval(sendData, 5000);
+        //const interval = setInterval(sendData, 5000);
 
         return () => {
           console.log('MSW: SSE 스트림 정리');
-          clearInterval(interval);
+          //clearInterval(interval);
         };
       },
     });

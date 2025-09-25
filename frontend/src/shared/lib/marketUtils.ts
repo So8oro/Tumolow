@@ -1,50 +1,97 @@
 /**
- * 시장 관련 유틸리티 함수들
+ * 장 마감 시간 체크 유틸리티 함수들
  */
 
 /**
- * 현재 시장 상태 확인 (9:00-15:20 장중, 나머지 장마감)
+ * 현재 시간이 장 마감 시간(15:20) 이후인지 확인
+ * @returns {boolean} 장이 마감되었으면 true, 아니면 false
  */
-export const getMarketStatus = (): '장중' | '장마감' => {
+export const isMarketClosed = (): boolean => {
   const now = new Date();
-  const hour = now.getHours();
-  const minute = now.getMinutes();
-  const currentTime = hour * 60 + minute;
-  
-  const marketOpen = 9 * 60; // 9:00
-  const marketClose = 15 * 60 + 20; // 15:20
-  
-  return currentTime >= marketOpen && currentTime <= marketClose ? '장중' : '장마감';
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+
+  // 15:20 이후이거나 주말인 경우 장 마감
+  if (currentHour > 15 || (currentHour === 15 && currentMinute >= 20)) {
+    return true;
+  }
+
+  // 주말인 경우 (토요일: 6, 일요일: 0)
+  const dayOfWeek = now.getDay();
+  if (dayOfWeek === 0 || dayOfWeek === 6) {
+    return true;
+  }
+
+  return false;
 };
 
 /**
- * 시장 상태에 따른 스타일 클래스 반환
+ * 장 마감까지 남은 시간을 계산 (분 단위)
+ * @returns {number} 장 마감까지 남은 시간 (분), 이미 마감되었으면 0
  */
-export const getMarketStatusStyles = (status: '장중' | '장마감') => {
-  const baseStyles = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border";
-  
+export const getMinutesUntilMarketClose = (): number => {
+  if (isMarketClosed()) {
+    return 0;
+  }
+
+  const now = new Date();
+  const marketCloseTime = new Date(now);
+  marketCloseTime.setHours(15, 20, 0, 0);
+
+  const diffMs = marketCloseTime.getTime() - now.getTime();
+  return Math.max(0, Math.floor(diffMs / (1000 * 60)));
+};
+
+/**
+ * 장 마감 메시지를 반환
+ * @returns {string} 장 마감 메시지
+ */
+export const getMarketCloseMessage = (): string => {
+  if (isMarketClosed()) {
+    return '장이 마감되었습니다';
+  }
+  return '';
+};
+
+/**
+ * 현재 시장 상태를 반환 (장중/장마감)
+ * @returns {string} 시장 상태
+ */
+export const getMarketStatus = (): string => {
+  if (isMarketClosed()) {
+    return '장마감';
+  }
+  return '장중';
+};
+
+/**
+ * 시장 상태에 따른 스타일을 반환
+ * @param {string} status - 시장 상태
+ * @returns {object} 스타일 객체
+ */
+export const getMarketStatusStyles = (status: string) => {
   if (status === '장중') {
     return {
-      container: `${baseStyles} bg-emerald-50 text-emerald-700 border-emerald-200`,
-      dot: "w-1 h-1 rounded-full mr-1 bg-emerald-500"
+      container:
+        'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200',
+      dot: 'w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5',
+    };
+  } else {
+    return {
+      container:
+        'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-600 border border-gray-200',
+      dot: 'w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5',
     };
   }
-  
-  return {
-    container: `${baseStyles} bg-gray-50 text-gray-600 border-gray-200`,
-    dot: "w-1 h-1 rounded-full mr-1 bg-gray-400"
-  };
 };
 
 /**
- * 현재 시간을 한국 시간 형식으로 포맷팅
+ * 현재 시간을 HH:MM 형식으로 포맷팅
+ * @returns {string} 포맷된 시간
  */
 export const formatCurrentTime = (): string => {
   const now = new Date();
-  return now.toLocaleTimeString("ko-KR", { 
-    hour: "2-digit", 
-    minute: "2-digit", 
-    hour12: false 
-  });
+  const hours = now.getHours().toString().padStart(2, '0');
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+  return `${hours}:${minutes}`;
 };
-
