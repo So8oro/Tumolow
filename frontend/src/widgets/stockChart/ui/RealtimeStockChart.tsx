@@ -58,9 +58,10 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
   // SSE 연결 관리 (구독자 수 관리)
   useTradeExecutionSSEProvider(stockCode);
-  
+
   // 스토어에서 체결 정보 구독
-  const { executions: tradeExecutions = [] } = useTradeExecutionSubscription(stockCode);
+  const { executions: tradeExecutions = [] } =
+    useTradeExecutionSubscription(stockCode);
 
   // interval 변경 시 차트 데이터 초기화
   useEffect(() => {
