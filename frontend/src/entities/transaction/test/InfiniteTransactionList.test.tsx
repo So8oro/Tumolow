@@ -289,7 +289,7 @@ describe('InfiniteTransactionList', () => {
       expect(screen.queryByText('지정가')).not.toBeInTheDocument();
     });
 
-    test('시장가 대기 주문이 시장가격으로 표시된다', () => {
+    test('시장가 대기 주문이 시장가로 표시된다', () => {
       const marketTransaction = generateTestTransactions(1)[0];
       marketTransaction.priceType = 'MARKET';
       marketTransaction.status = 'PENDING';

@@ -155,7 +155,7 @@ export default function TransactionDetail({
                   : 'text-gray-900'
               }`}>
                 {transaction.priceType === 'MARKET' 
-                  ? '시장가격' 
+                  ? '시장가' 
                   : `${formatPrice(transaction.orderPrice)}원`}
               </p>
             </div>

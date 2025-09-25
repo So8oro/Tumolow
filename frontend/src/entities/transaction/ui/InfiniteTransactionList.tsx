@@ -138,7 +138,7 @@ export default function InfiniteTransactionList({ onTransactionSelect }: Infinit
                           transaction.execTotPrice 
                             ? formatPrice(transaction.execTotPrice) + '원'
                             : transaction.priceType === 'MARKET'
-                              ? '시장가격'
+                              ? '시장가'
                               : formatPrice(transaction.orderPrice * transaction.orderQty) + '원'
                         }
                       </div>

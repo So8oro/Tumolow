@@ -237,14 +237,14 @@ describe('TransactionDetail', () => {
       expect(priceTypeText).toBeInTheDocument();
     });
 
-    test('시장가일 때 시장가격으로 표시된다', () => {
+    test('시장가일 때 시장가로 표시된다', () => {
       const transaction = generateTestTransaction(masterFile[0].stockCode);
       transaction.priceType = 'MARKET';
 
       renderWithRouter(<TransactionDetail transaction={transaction} />);
 
       // 시장가일 때 "시장가격"이 표시되는지 확인
-      expect(screen.getByText('시장가격')).toBeInTheDocument();
+      expect(screen.getByText('시장가')).toBeInTheDocument();
     });
 
     test('지정가일 때 구체적인 가격이 표시된다', () => {
