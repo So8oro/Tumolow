@@ -44,8 +44,6 @@ public interface MinuteCandleRepository extends JpaRepository<MinuteCandle, Cand
             SELECT * FROM minute_candles
             WHERE time >= :from AND time <= :to
             AND stock_code = :stockCode
-            AND (EXTRACT(HOUR FROM time) BETWEEN 0 AND 5
-            OR (EXTRACT(HOUR FROM time) = 6 AND EXTRACT(MINUTE FROM time)= 0))
             LIMIT :limit
             """, nativeQuery = true)
     List<MinuteCandle> findByTimeRangeAndStockCodeWithLimit(

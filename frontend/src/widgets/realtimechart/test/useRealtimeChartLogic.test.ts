@@ -16,24 +16,21 @@ jest.mock('react-router-dom', () => ({
 jest.mock('@/entities/interestStock/model/hooks', () => ({
   useInterestStock: () => ({
     data: {
-      Out: [
-        { stockCode: '005930' },
-        { stockCode: '000660' }
-      ]
-    }
-  })
+      Out: [{ stockCode: '005930' }, { stockCode: '000660' }],
+    },
+  }),
 }));
 
 jest.mock('@/features/postInterestStock/api/hooks', () => ({
   usePostInterestStock: () => ({
-    mutate: jest.fn()
-  })
+    mutate: jest.fn(),
+  }),
 }));
 
 jest.mock('@/features/deleteInterestStock/api/hooks', () => ({
   useDeleteInterestStock: () => ({
-    mutate: jest.fn()
-  })
+    mutate: jest.fn(),
+  }),
 }));
 
 const mockStocks: StockDetail[] = [
@@ -64,20 +61,21 @@ const mockStocks: StockDetail[] = [
 ];
 
 // QueryClient 생성
-const createTestQueryClient = () => new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
+const createTestQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+      },
     },
-  },
-});
+  });
 
 const wrapper = ({ children }: { children: React.ReactNode }) => {
   const queryClient = createTestQueryClient();
   return React.createElement(
     QueryClientProvider,
     { client: queryClient },
-    React.createElement(MemoryRouter, {}, children)
+    React.createElement(MemoryRouter, {}, children),
   );
 };
 
@@ -88,8 +86,9 @@ describe('useRealtimeChartLogic', () => {
 
   test('초기 상태가 올바르게 설정된다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
-      { wrapper }
+      () =>
+        useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
+      { wrapper },
     );
 
     expect(result.current.currentPage).toBe(1);
@@ -99,8 +98,13 @@ describe('useRealtimeChartLogic', () => {
 
   test('페이지네이션이 올바르게 작동한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금', itemsPerPage: 1 }),
-      { wrapper }
+      () =>
+        useRealtimeChartLogic({
+          stocks: mockStocks,
+          selectedTab: '거래대금',
+          itemsPerPage: 1,
+        }),
+      { wrapper },
     );
 
     expect(result.current.totalPages).toBe(2);
@@ -116,8 +120,9 @@ describe('useRealtimeChartLogic', () => {
 
   test('handleStockClick이 올바르게 navigate를 호출한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
-      { wrapper }
+      () =>
+        useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
+      { wrapper },
     );
 
     act(() => {
@@ -127,28 +132,15 @@ describe('useRealtimeChartLogic', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/stockDetail/005930');
   });
 
-  test('handleFavoriteClick이 올바르게 작동한다', () => {
-    const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
-      { wrapper }
-    );
-
-    // handleFavoriteClick이 정의되어 있는지 확인
-    expect(result.current.handleFavoriteClick).toBeDefined();
-    expect(typeof result.current.handleFavoriteClick).toBe('function');
-
-    // 함수가 에러 없이 실행되는지 확인
-    expect(() => {
-      act(() => {
-        result.current.handleFavoriteClick(mockStocks[0]);
-      });
-    }).not.toThrow();
-  });
-
   test('handlePageChange가 올바르게 페이지를 변경한다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금', itemsPerPage: 1 }),
-      { wrapper }
+      () =>
+        useRealtimeChartLogic({
+          stocks: mockStocks,
+          selectedTab: '거래대금',
+          itemsPerPage: 1,
+        }),
+      { wrapper },
     );
 
     expect(result.current.currentPage).toBe(1);
@@ -163,7 +155,7 @@ describe('useRealtimeChartLogic', () => {
   test('빈 배열에 대해 올바르게 작동한다', () => {
     const { result } = renderHook(
       () => useRealtimeChartLogic({ stocks: [], selectedTab: '거래대금' }),
-      { wrapper }
+      { wrapper },
     );
 
     expect(result.current.currentPage).toBe(1);
@@ -173,8 +165,9 @@ describe('useRealtimeChartLogic', () => {
 
   test('itemsPerPage가 기본값으로 설정된다', () => {
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
-      { wrapper }
+      () =>
+        useRealtimeChartLogic({ stocks: mockStocks, selectedTab: '거래대금' }),
+      { wrapper },
     );
 
     expect(result.current.totalPages).toBe(1); // 2개 아이템, 기본 10개씩 페이지
@@ -188,8 +181,13 @@ describe('useRealtimeChartLogic', () => {
     }));
 
     const { result } = renderHook(
-      () => useRealtimeChartLogic({ stocks: manyStocks, selectedTab: '거래대금', itemsPerPage: 10 }),
-      { wrapper }
+      () =>
+        useRealtimeChartLogic({
+          stocks: manyStocks,
+          selectedTab: '거래대금',
+          itemsPerPage: 10,
+        }),
+      { wrapper },
     );
 
     expect(result.current.totalPages).toBe(3);
@@ -215,11 +213,12 @@ describe('useRealtimeChartLogic', () => {
 
   test('탭이 변경되면 페이지가 1로 리셋된다', () => {
     const { result, rerender } = renderHook(
-      ({ selectedTab }) => useRealtimeChartLogic({ stocks: mockStocks, selectedTab }),
-      { 
+      ({ selectedTab }) =>
+        useRealtimeChartLogic({ stocks: mockStocks, selectedTab }),
+      {
         wrapper,
-        initialProps: { selectedTab: '거래대금' }
-      }
+        initialProps: { selectedTab: '거래대금' },
+      },
     );
 
     // 초기 상태 확인

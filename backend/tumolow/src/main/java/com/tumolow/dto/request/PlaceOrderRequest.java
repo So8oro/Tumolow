@@ -36,11 +36,16 @@ public class PlaceOrderRequest {
     private Long orderQty;
 
     public OrderDto toOrderDto(Long competitionId) {
+        Long price = this.orderPrice;
+        if (this.priceType == PriceType.MARKET && price == null) {
+            price = 0L;
+        }
+
         return OrderDto.builder()
                 .side(this.side)
                 .orderType(this.orderType)
                 .priceType(this.priceType)
-                .orderPrice(this.orderPrice)
+                .orderPrice(price)
                 .orderQty(this.orderQty)
                 .stockCode(this.stockCode)
                 .competitionId(competitionId)

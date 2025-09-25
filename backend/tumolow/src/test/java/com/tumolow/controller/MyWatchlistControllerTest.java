@@ -62,7 +62,7 @@ class MyWatchlistControllerTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.Out[0].stockCode").value("005930"))
-                .andExpect(jsonPath("$.Out[0].presentPrice").value(60100))
+                .andExpect(jsonPath("$.Out[0].price").value(60100))
                 .andExpect(jsonPath("$.Out[1].changeRate").value(1.78));
     }
 

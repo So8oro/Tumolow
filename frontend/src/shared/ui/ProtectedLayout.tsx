@@ -1,16 +1,38 @@
 import { Outlet } from 'react-router-dom';
 import Header from '@/widgets/header';
 import { useMe } from '@/features/auth/api/me';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 function ProtectedLayout() {
   const navigate = useNavigate();
-  // MeBootstrap에서 이미 useMe를 호출하므로 여기서는 데이터만 가져옴
-  const { data: me, isLoading, error } = useMe({ suspense: false });
+  const [countdown, setCountdown] = useState(3);
+  const { data: me, isLoading, error } = useMe();
 
   useEffect(() => {
+    // 로딩이 완료되고 사용자 데이터가 없으면 3초 후 리다이렉트
+    if (!isLoading && !me) {
+      console.warn(
+        'ProtectedLayout: 사용자 정보가 없음, 3초 후 로그인 페이지로 이동',
+      );
+
+      // 카운트다운 시작
+      const countdownTimer = setInterval(() => {
+        setCountdown(prev => {
+          if (prev <= 1) {
+            clearInterval(countdownTimer);
+            navigate('/login');
+            toast.error('로그인 후 이용 가능합니다.');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+
+      return () => clearInterval(countdownTimer);
+    }
+
     // 에러가 있어도 10초 후에만 리다이렉트 (네트워크 문제 고려)
     if (error && !isLoading) {
       console.warn(
@@ -24,7 +46,7 @@ function ProtectedLayout() {
 
       return () => clearTimeout(timer);
     }
-  }, [error, isLoading, navigate]);
+  }, [me, error, isLoading, navigate]);
 
   // 로딩 중이거나 에러가 있어도 UI 뼈대는 표시
   if (isLoading) {
@@ -81,7 +103,42 @@ function ProtectedLayout() {
     );
   }
 
-  // 데이터가 없어도 UI 뼈대는 표시 (로그인 버튼이 보임)
+  // 사용자 데이터가 없으면 로그인 유도 화면 표시
+  if (!me) {
+    return (
+      <div
+        aria-label="protected-layout"
+        className="bg-background relative flex h-full min-h-screen flex-col"
+      >
+        <Header />
+        <div className="flex flex-1 items-center justify-center">
+          <div className="text-center">
+            <div className="mb-4 text-blue-600">
+              <svg
+                className="mx-auto h-12 w-12"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                />
+              </svg>
+            </div>
+            <p className="mb-2 text-gray-600">로그인이 필요한 페이지입니다.</p>
+            <p className="text-sm text-gray-500">
+              {countdown}초 후 로그인 페이지로 이동합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 사용자 데이터가 있으면 정상적으로 페이지 표시
   return (
     <div
       aria-label="protected-layout"

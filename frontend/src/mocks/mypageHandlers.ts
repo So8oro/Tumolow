@@ -57,7 +57,6 @@ const generateUserPortfolio = (userId: string) => {
       price: currentPrice,
       avgPrice: avgPrice,
       qty: qty,
-      changePercent: parseFloat(changePercent.toFixed(1)),
     };
   });
 
@@ -100,7 +99,6 @@ const generateDynamicHoldings = (userId: string) => {
     return {
       ...stock,
       price: newPrice,
-      changePercent: parseFloat(changePercent.toFixed(1))
     };
   });
 };

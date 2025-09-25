@@ -65,8 +65,6 @@ export const StockChartView: React.FC<StockChartViewProps> = ({
     <div
       className={`flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 ${className}`}
     >
-      <ChartHeader title="차트" onInterestClick={onFavoriteClick} />
-
       <TimeframeSelector
         options={timeframeOptions}
         selectedInterval={selectedInterval}

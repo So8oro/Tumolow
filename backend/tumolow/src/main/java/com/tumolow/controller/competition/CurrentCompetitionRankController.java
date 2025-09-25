@@ -24,7 +24,7 @@ public class CurrentCompetitionRankController {
     private final CurrentCompetitionRankService currentCompetitionRankService;
 
     @GetMapping
-    public ResponseEntity<CurrentRankOutResponse> getCurrentRank(@LoginUser Long userId) {
+    public ResponseEntity<CurrentRankOutResponse> getCurrentRank(@LoginUser(required = false) Long userId) {
         return ResponseEntity.ok(currentCompetitionRankService.getCurrentRank(userId));
     }
 }

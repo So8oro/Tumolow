@@ -30,6 +30,12 @@ public interface MyHoldingsService {
 
     /** 보유 삭제 */
     void removeHolding(Long userId, String stockCode);
+
+    /** 체결 정보를 기반으로 보유 종목 업데이트 (매수/매도 모두 처리) */
+    void updateHoldingFromExecution(Long userId, String stockCode, long executedQty, long executedPrice, boolean isBuy);
+
+    /** 특정 종목의 현재 보유 수량 조회 (보유하지 않으면 0 반환) */
+    long getHoldingQuantity(Long userId, String stockCode);
 }
 
 

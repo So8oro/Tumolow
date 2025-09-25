@@ -361,7 +361,20 @@ public class DbWebSocketClient implements Runnable {
             return;
         }
 
-        symbols.forEach(symbol -> {
+        for (int i = 0; i < symbols.size(); i++) {
+            String symbol = symbols.get(i);
+
+            if (i > 0) {
+                try {
+                    log.debug("Waiting 0.3s before subscribing to quote for symbol: {}", symbol);
+                    Thread.sleep(300); // 0.3초 대기
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    log.error("Interrupted while waiting to subscribe to quote for symbol: {}", symbol);
+                    return;
+                }
+            }
+
             try {
                 Map<String, String> header = Map.of(
                         "token", dbAuthenticationManager.getDbAccessToken(groupId),
@@ -385,7 +398,8 @@ public class DbWebSocketClient implements Runnable {
             } catch (Exception e) {
                 log.error("Quote Subscription failed for symbol: {}", symbol, e);
             }
-        });
+        }
+        log.info("All quote subscriptions completed for {} symbols", symbols.size());
     }
 
     private void execSessionSubscribeSymbol() {
@@ -394,7 +408,20 @@ public class DbWebSocketClient implements Runnable {
             return;
         }
 
-        symbols.forEach(symbol -> {
+        for (int i = 0; i < symbols.size(); i++) {
+            String symbol = symbols.get(i);
+
+            if (i > 0) {
+                try {
+                    log.debug("Waiting 0.3s before subscribing to exec for symbol: {}", symbol);
+                    Thread.sleep(300); // 0.3초 대기
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    log.error("Interrupted while waiting to subscribe to exec for symbol: {}", symbol);
+                    return;
+                }
+            }
+
             try {
                 Map<String, String> header = Map.of(
                         "token", dbAuthenticationManager.getDbAccessToken(groupId),
@@ -418,7 +445,8 @@ public class DbWebSocketClient implements Runnable {
             } catch (Exception e) {
                 log.error("Exec Subscription failed for symbol: {}", symbol, e);
             }
-        });
+        }
+        log.info("All exec subscriptions completed for {} symbols", symbols.size());
     }
 
     private void reconnectQuoteSession() {

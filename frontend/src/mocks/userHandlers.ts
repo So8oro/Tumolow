@@ -12,7 +12,7 @@ export const userHandlers = [
     });
   }),
 
-  http.get(`${BASE_URL}/api/cashBalance`, async () => {
+  http.get(`${BASE_URL}/api/my/cashBalance`, async () => {
     await new Promise(resolve => setTimeout(resolve, 500));
     return HttpResponse.json({
       cashBalance: 10000000, // 1천만원

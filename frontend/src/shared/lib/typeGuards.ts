@@ -15,12 +15,10 @@ export const isHoldingItem = (item: unknown): item is HoldingItem => {
     'price' in item &&
     'avgPrice' in item &&
     'qty' in item &&
-    'changePercent' in item &&
     typeof (item as any).stockCode === 'string' &&
     typeof (item as any).price === 'number' &&
     typeof (item as any).avgPrice === 'number' &&
-    typeof (item as any).qty === 'number' &&
-    typeof (item as any).changePercent === 'number'
+    typeof (item as any).qty === 'number'
   );
 };
 

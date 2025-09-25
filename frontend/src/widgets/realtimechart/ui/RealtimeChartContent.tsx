@@ -27,9 +27,7 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
     currentItems,
     totalPages,
     handleStockClick,
-    handleFavoriteClick,
     handlePageChange,
-    interestStockCodes,
   } = useRealtimeChartLogic({ stocks, selectedTab });
 
   return (
@@ -45,8 +43,6 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
           currentPage={currentPage}
           itemsPerPage={10}
           onStockClick={handleStockClick}
-          onFavoriteClick={handleFavoriteClick}
-          interestStockCodes={interestStockCodes}
         />
       </div>
 

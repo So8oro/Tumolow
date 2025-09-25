@@ -29,7 +29,12 @@ export const useCreateOrder = () => {
     try {
       const result = await createOrder(orderData);
 
-      // 성공 toast 표시
+      // API 실패 시 null을 반환하므로 에러로 처리
+      if (!result) {
+        throw new Error('주문 생성에 실패했습니다');
+      }
+
+      // 성공 toast 표시 (성공일 때만)
       const sideText = orderData.side === 'BUY' ? '매수' : '매도';
       const priceText =
         orderData.priceType === 'MARKET'

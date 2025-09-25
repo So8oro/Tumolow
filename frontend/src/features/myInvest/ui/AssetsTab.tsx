@@ -68,7 +68,7 @@ function AssetsContent() {
                 price={stock.price}
                 avgPrice={stock.avgPrice}
                 qty={stock.qty}
-                changePercent={stock.changePercent}
+                changePercent={((stock.price - stock.avgPrice) / stock.avgPrice) * 100}
               />
             )}
           />

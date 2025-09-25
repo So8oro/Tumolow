@@ -20,8 +20,10 @@ const mockUseUserStore = useUserStore as unknown as jest.Mock;
 describe('Header', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // 기본 useUserStore 모킹 설정
-    mockUseUserStore.mockReturnValue({ nickname: null });
+    // 기본 useUserStore 모킹 설정 (selector 패턴)
+    mockUseUserStore.mockImplementation((selector: any) =>
+      selector({ nickname: '' }),
+    );
   });
 
   afterEach(() => {
@@ -78,8 +80,10 @@ describe('Header', () => {
       isError: false,
     });
 
-    // useUserStore 모킹 - 로그인 상태
-    mockUseUserStore.mockReturnValue({ nickname: '이찬' });
+    // useUserStore 모킹 - 로그인 상태 (selector 패턴)
+    mockUseUserStore.mockImplementation((selector: any) =>
+      selector({ nickname: '이찬' }),
+    );
 
     renderHeader();
     expect(screen.getByText(/이찬/)).toBeInTheDocument();

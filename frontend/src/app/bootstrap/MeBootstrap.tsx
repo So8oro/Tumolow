@@ -19,7 +19,7 @@ export default function MeBootstrap() {
     }
   }, [queryClient]);
 
-  const { data, error, isLoading } = useMe({ suspense: false });
+  const { data, error, isLoading } = useMe();
 
   // useMe 데이터가 변경될 때 UserStore 업데이트
   useEffect(() => {

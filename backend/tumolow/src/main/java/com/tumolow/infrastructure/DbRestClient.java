@@ -93,7 +93,8 @@ public class DbRestClient {
     }
 
     public List<DbRestMinuteCandleResponse.MinuteCandleItem> getMinuteCandleDataRange(int groupId, String stockCode,
-                                                                                      String startDate, String endDate) {
+                                                                                      String startDate,
+                                                                                      String endDate) {
         List<DbRestMinuteCandleResponse.MinuteCandleItem> allData = new ArrayList<>();
         LocalDate start = LocalDate.parse(startDate, DateTimeFormatter.ofPattern("yyyyMMdd"));
         LocalDate end = LocalDate.parse(endDate, DateTimeFormatter.ofPattern("yyyyMMdd"));
@@ -101,7 +102,7 @@ public class DbRestClient {
         for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
             String dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
             List<DbRestMinuteCandleResponse.MinuteCandleItem> dayData =
-                getMinuteCandleData(groupId, stockCode, dateStr);
+                    getMinuteCandleData(groupId, stockCode, dateStr);
             allData.addAll(dayData);
         }
 
@@ -118,7 +119,38 @@ public class DbRestClient {
         in.put("InputDate1", startDate);
         in.put("InputDivXtick", "60");
         in.put("InputOrgAdjPrc", "1");
-        in.put("dataCnt", "420");
+        in.put("dataCnt", "450");
+
+        Map<String, Object> body = Map.of("In", in);
+
+        WebClient client = WebClient.builder()
+                .baseUrl(DB_BASE_URL)
+                .build();
+
+        DbRestMinuteCandleResponse response = client.post()
+                .uri(DB_MINUTE_CHART_URI)
+                .header("Content-Type", CONTENT_TYPE_HEADER_VALUE)
+                .header("authorization", "Bearer " + dbAuthenticationManager.getDbAccessToken(groupId))
+                .header("cont_yn", "N")
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(DbRestMinuteCandleResponse.class)
+                .block();
+
+        return response != null ? response.getOut() : new ArrayList<>();
+    }
+
+    public List<DbRestMinuteCandleResponse.MinuteCandleItem> getLast3MinuteCandleData(int groupId, String stockCode,
+                                                                                      String startDate) {
+        waitForRateLimit(groupId);
+
+        Map<String, Object> in = new HashMap<>();
+        in.put("InputCondMrktDivCode", "J");
+        in.put("InputIscd1", stockCode);
+        in.put("InputDate1", startDate);
+        in.put("InputDivXtick", "60");
+        in.put("InputOrgAdjPrc", "1");
+        in.put("dataCnt", "3");
 
         Map<String, Object> body = Map.of("In", in);
 

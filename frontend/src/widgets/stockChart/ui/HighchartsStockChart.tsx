@@ -4,10 +4,8 @@ import HighchartsReact from 'highcharts-react-official';
 import StockChartSkeleton from './Skeleton';
 import { ChartHeader } from './ChartHeader';
 import { TimeframeSelector } from './TimeframeSelector';
-import { ChartOverlay } from './ChartOverlay';
 import { ChartError } from './ChartError';
 import { useStockChart } from '../lib/useStockChart';
-import { useOverlay } from '../lib/useOverlay';
 import { TIMEFRAME_OPTIONS, CHART_CONSTANTS } from '../lib/constants';
 
 interface HighchartsStockChartProps {
@@ -19,8 +17,6 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
   stockCode,
   className = '',
 }) => {
-  const { isVisible: isOverlayVisible, hide: hideOverlay } = useOverlay();
-
   const {
     chartData,
     isLoading,
@@ -40,11 +36,6 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
     },
   });
 
-  const handleInterestClick = () => {
-    // TODO: 관심 종목 추가/제거 로직 구현
-    console.log('관심 종목 클릭:', stockCode);
-  };
-
   // 로딩 상태일 때 스켈레톤 표시
   if (isLoading) {
     return <StockChartSkeleton />;
@@ -61,7 +52,7 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
     >
       <ChartHeader
         title={CHART_CONSTANTS.DEFAULT_TITLE}
-        onInterestClick={handleInterestClick}
+        stockCode={stockCode}
       />
 
       <TimeframeSelector
@@ -80,8 +71,6 @@ const HighchartsStockChart: React.FC<HighchartsStockChartProps> = ({
           allowChartUpdate={false}
           aria-label="주식 차트"
         />
-
-        <ChartOverlay isVisible={isOverlayVisible} onClose={hideOverlay} />
       </div>
     </div>
   );

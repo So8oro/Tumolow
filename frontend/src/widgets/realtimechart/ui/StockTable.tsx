@@ -1,6 +1,6 @@
 import { getCompanyName } from '@/entities/stock/model/masterFile';
 import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
-import InterestHeart from '@/entities/interestStock/ui/InterestHeart';
+import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
 import { getLogo } from '@/shared/lib/logoLoader';
 
 interface StockTableProps {
@@ -9,8 +9,6 @@ interface StockTableProps {
   currentPage: number;
   itemsPerPage: number;
   onStockClick: (stock: StockDetail) => void;
-  onFavoriteClick?: (stock: StockDetail) => void;
-  interestStockCodes?: string[];
 }
 
 export function StockTable({
@@ -18,9 +16,7 @@ export function StockTable({
   selectedTab,
   currentPage,
   itemsPerPage,
-  onStockClick, 
-  onFavoriteClick,
-  interestStockCodes = []
+  onStockClick,
 }: StockTableProps) {
   const isThreeColumns = selectedTab === '거래대금' || selectedTab === '거래량';
 
@@ -84,19 +80,15 @@ export function StockTable({
           <tr
             key={stock.stockCode}
             className="cursor-pointer border-b border-gray-50 transition-colors hover:bg-gray-50"
-            onClick={() => onStockClick(stock)}
           >
             {/* 종목명 */}
-            <td className="px-3 py-4">
-              <div className="flex items-center space-x-2">
-                {/* 종목 즐겨찾기 버튼 */}
-                <div onClick={(e) => e.stopPropagation()}>
-                  <InterestHeart
-                    stockName={getCompanyName(stock.stockCode) || stock.name || stock.stockCode}
-                    isInterestStock={interestStockCodes.includes(stock.stockCode)}
-                    onClick={() => onFavoriteClick?.(stock)}
-                  />
-                </div>
+            <td className="flex items-center gap-2 px-3 py-4">
+              {/* 종목 즐겨찾기 버튼 */}
+              <InterestStockButton stockCode={stock.stockCode} />
+              <div
+                className="flex items-center space-x-2"
+                onClick={() => onStockClick(stock)}
+              >
                 {/* 순위 */}
                 <span className="w-5 text-center text-xs font-medium text-gray-500">
                   {(currentPage - 1) * itemsPerPage + index + 1}
