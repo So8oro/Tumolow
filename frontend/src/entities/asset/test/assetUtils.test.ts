@@ -135,21 +135,21 @@ describe('assetUtils', () => {
       expect(result.totalValue).toBe(20500);
     });
 
-    it('총 수익은 주식 수익과 같아야 한다', () => {
+    it('총 수익은 천만원 대비 수익이어야 한다', () => {
       const result = calculateTotalAssets(5000, mockStockTotals);
       
-      // 예수금은 변동 없으므로 주식 수익과 동일
-      expect(result.totalProfit).toBe(-400);
+      // 총 자산: 5000 + 15500 = 20500, 천만원 대비 수익: 20500 - 10000000 = -9979500
+      expect(result.totalProfit).toBe(-9979500);
     });
 
-    it('총 수익률을 올바르게 계산해야 한다', () => {
+    it('총 수익률을 천만원 기준으로 올바르게 계산해야 한다', () => {
       const result = calculateTotalAssets(5000, mockStockTotals);
       
-      // 총 수익률: (-400 / (20500 - (-400))) * 100 = (-400 / 20900) * 100 = -1.91%
-      expect(result.totalProfitPercent).toBe(-1.91);
+      // 총 수익률: (-9979500 / 10000000) * 100 = -99.80%
+      expect(result.totalProfitPercent).toBe(-99.80);
     });
 
-    it('총 자산이 0일 때 수익률이 0이어야 한다', () => {
+    it('총 자산이 천만원일 때 수익률이 0이어야 한다', () => {
       const stockTotals: StockCalculationResult = {
         totalStockValue: 0,
         totalStockAvgValue: 0,
@@ -157,16 +157,17 @@ describe('assetUtils', () => {
         totalStockProfitPercent: 0
       };
 
-      const result = calculateTotalAssets(0, stockTotals);
+      const result = calculateTotalAssets(10000000, stockTotals);
       
+      // 총 자산이 천만원이면 수익률은 0%
       expect(result.totalProfitPercent).toBe(0);
     });
 
     it('수익률이 소수점 둘째 자리까지 반올림되어야 한다', () => {
       const result = calculateTotalAssets(1000, mockStockTotals);
       
-      // 총 수익률: (-400 / (16500 - (-400))) * 100 = (-400 / 16900) * 100 = -2.37%
-      expect(result.totalProfitPercent).toBe(-2.37);
+      // 총 자산: 1000 + 15500 = 16500, 천만원 대비 수익률: ((16500 - 10000000) / 10000000) * 100 = -99.83%
+      expect(result.totalProfitPercent).toBe(-99.83);
     });
   });
 
