@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class KakaoOAuth2Controller {
 
     private static final String ACCESS_TOKEN_COOKIE_NAME = "accessToken";
-    private static final int ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 15;
+    private static final int ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 30;
     private static final String REFRESH_TOKEN_COOKIE_NAME = "refreshToken";
     private static final int REFRESH_TOKEN_EXPIRE_SECONDS = 60 * 60 * 24 * 7;
     private static final String AUTHORIZATION_CODE_PARAM = "code";
@@ -70,14 +70,15 @@ public class KakaoOAuth2Controller {
             log.error("AccessToken 발급 실패, refreshToken: {}", loginResponse.getRefreshToken().getToken());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        
+
         log.info("로그인 응답: accessToken={}, refreshToken={}, nickname={}", accessToken, loginResponse.getRefreshToken(),
                 loginResponse.getNickname());
 
         CookieUtil.addAccessTokenJwtCookie(response, ACCESS_TOKEN_COOKIE_NAME, accessToken.getToken(),
                 ACCESS_TOKEN_EXPIRE_SECONDS);
 
-        CookieUtil.addRefreshTokenJwtCookie(response, REFRESH_TOKEN_COOKIE_NAME, loginResponse.getRefreshToken().getToken(),
+        CookieUtil.addRefreshTokenJwtCookie(response, REFRESH_TOKEN_COOKIE_NAME,
+                loginResponse.getRefreshToken().getToken(),
                 REFRESH_TOKEN_EXPIRE_SECONDS);
 
         return ResponseEntity.status(HttpStatus.FOUND)
@@ -94,11 +95,11 @@ public class KakaoOAuth2Controller {
         if (newAccessToken == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        
+
         // 새로운 액세스 토큰을 쿠키에도 설정
-        CookieUtil.addAccessTokenJwtCookie(response, ACCESS_TOKEN_COOKIE_NAME, 
-            newAccessToken.getToken(), ACCESS_TOKEN_EXPIRE_SECONDS);
-        
+        CookieUtil.addAccessTokenJwtCookie(response, ACCESS_TOKEN_COOKIE_NAME,
+                newAccessToken.getToken(), ACCESS_TOKEN_EXPIRE_SECONDS);
+
         return ResponseEntity.ok(newAccessToken);
     }
 

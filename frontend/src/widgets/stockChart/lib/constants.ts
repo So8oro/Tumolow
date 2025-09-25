@@ -1,4 +1,4 @@
-import { TimeframeOption } from '../ui/TimeframeSelector';
+import { TimeframeOption } from '@/widgets/stockChart/ui/TimeframeSelector';
 
 /**
  * 차트 타임프레임 옵션들

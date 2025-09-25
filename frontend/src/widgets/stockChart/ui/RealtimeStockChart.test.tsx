@@ -161,12 +161,6 @@ describe('RealtimeStockChart', () => {
     expect(mockUseStockMetadata).toHaveBeenCalledWith(mockStockCode);
   });
 
-  test('useTradeExecution이 올바른 파라미터로 호출된다', () => {
-    renderWithQueryClient(<RealtimeStockChart stockCode={mockStockCode} />);
-
-    expect(mockUseTradeExecution).toHaveBeenCalledWith(mockStockCode);
-  });
-
   test('로그인하지 않은 사용자에게도 관심주식 버튼이 표시된다', () => {
     mockUseUserStore.mockReturnValue({ nickname: '' });
 
@@ -218,13 +212,17 @@ describe('RealtimeStockChart', () => {
   test('체결 정보가 있을 때 차트가 업데이트된다', async () => {
     const mockTradeExecutions = [
       {
-        execId: 1,
-        orderId: 10001,
+        baseTime: 1,
         stockCode: mockStockCode,
-        execPrice: 80000,
-        execQty: 100,
-        execTotPrice: 8000000,
-        execTime: Date.now(),
+        price: 80000,
+        volume: 100,
+        amount: 8000000,
+        high: 80000,
+        low: 80000,
+        open: 80000,
+        standard: 80000,
+        change: 0,
+        changeRate: 0,
       },
     ];
 

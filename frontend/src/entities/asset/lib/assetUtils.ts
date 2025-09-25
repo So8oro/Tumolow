@@ -1,4 +1,4 @@
-import { HoldingItem } from '../model/types';
+import { HoldingItem } from '@/entities/asset/model/types';
 
 export interface AssetCalculationResult {
   totalValue: number;
@@ -13,7 +13,9 @@ export interface StockCalculationResult {
   totalStockProfitPercent: number;
 }
 
-export const calculateStockTotals = (holdings: HoldingItem[]): StockCalculationResult => {
+export const calculateStockTotals = (
+  holdings: HoldingItem[],
+): StockCalculationResult => {
   if (!holdings || holdings.length === 0) {
     return {
       totalStockValue: 0,
@@ -23,10 +25,17 @@ export const calculateStockTotals = (holdings: HoldingItem[]): StockCalculationR
     };
   }
 
-  const totalStockValue = holdings.reduce((sum, stock) => sum + (stock.price * stock.qty), 0);
-  const totalStockAvgValue = holdings.reduce((sum, stock) => sum + (stock.avgPrice * stock.qty), 0);
+  const totalStockValue = holdings.reduce(
+    (sum, stock) => sum + stock.price * stock.qty,
+    0,
+  );
+  const totalStockAvgValue = holdings.reduce(
+    (sum, stock) => sum + stock.avgPrice * stock.qty,
+    0,
+  );
   const totalStockProfit = totalStockValue - totalStockAvgValue;
-  const totalStockProfitPercent = totalStockAvgValue > 0 ? ((totalStockProfit / totalStockAvgValue) * 100) : 0;
+  const totalStockProfitPercent =
+    totalStockAvgValue > 0 ? (totalStockProfit / totalStockAvgValue) * 100 : 0;
 
   return {
     totalStockValue,
@@ -38,13 +47,12 @@ export const calculateStockTotals = (holdings: HoldingItem[]): StockCalculationR
 
 export const calculateTotalAssets = (
   cashBalance: number,
-  stockTotals: StockCalculationResult
+  stockTotals: StockCalculationResult,
 ): AssetCalculationResult => {
   const totalValue = cashBalance + stockTotals.totalStockValue;
   const totalProfit = stockTotals.totalStockProfit; // 예수금은 변동 없음
-  const totalProfitPercent = totalValue > 0 
-    ? ((totalProfit / (totalValue - totalProfit)) * 100) 
-    : 0;
+  const totalProfitPercent =
+    totalValue > 0 ? (totalProfit / (totalValue - totalProfit)) * 100 : 0;
 
   return {
     totalValue,
@@ -53,16 +61,25 @@ export const calculateTotalAssets = (
   };
 };
 
-export const calculateStockProfit = (currentPrice: number, avgPrice: number) => {
+export const calculateStockProfit = (
+  currentPrice: number,
+  avgPrice: number,
+) => {
   return currentPrice - avgPrice;
 };
 
-export const getProfitColorClass = (profit: number, isPercent = false): string => {
-  const value = isPercent ? profit : (profit >= 0 ? 1 : -1);
+export const getProfitColorClass = (
+  profit: number,
+  isPercent = false,
+): string => {
+  const value = isPercent ? profit : profit >= 0 ? 1 : -1;
   return value >= 0 ? 'text-red-500' : 'text-blue-500';
 };
 
-export const getProfitBgColorClass = (profit: number, isPercent = false): string => {
-  const value = isPercent ? profit : (profit >= 0 ? 1 : -1);
+export const getProfitBgColorClass = (
+  profit: number,
+  isPercent = false,
+): string => {
+  const value = isPercent ? profit : profit >= 0 ? 1 : -1;
   return value >= 0 ? 'bg-red-50' : 'bg-blue-50';
 };

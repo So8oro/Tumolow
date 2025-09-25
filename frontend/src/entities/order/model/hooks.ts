@@ -5,13 +5,13 @@ import {
   modifyOrder,
   cancelOrder,
   getOrderHistory,
-} from '../api/orderApi';
+} from '@/entities/order/api/orderApi';
 import {
   OrderRequest,
   OrderResponse,
   OrderModifyRequest,
   OrderHistoryItem,
-} from './types';
+} from '@/entities/order/model/types';
 
 /**
  * 주문 생성 훅

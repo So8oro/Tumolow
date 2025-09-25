@@ -49,7 +49,7 @@ const TradeExecutionTable: React.FC<TradeExecutionTableProps> = ({
           <div className="space-y-1">
             {executions.map((execution, index) => (
               <div
-                key={execution.execId}
+                key={execution.baseTime}
                 className={`transition-colors hover:bg-gray-50 ${
                   index === executions.length - 1 ? 'mb-0' : 'mb-1'
                 }`}
