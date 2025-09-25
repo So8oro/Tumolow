@@ -232,4 +232,19 @@ describe('OrderHistory', () => {
     // 대체 아이콘이 표시되는지 확인 (삼성전자의 '삼' 글자)
     expect(screen.getAllByText('삼')).toHaveLength(2); // 두 개의 삼성전자 주문
   });
+
+  it('시장가 주문일 때 "시장가"로 표시한다', () => {
+    render(<OrderHistory />);
+
+    // 시장가 주문(orderId: 123457)에 대해 "시장가" 텍스트가 표시되는지 확인
+    expect(screen.getByText('시장가')).toBeInTheDocument();
+  });
+
+  it('지정가 주문일 때 실제 주문가를 표시한다', () => {
+    render(<OrderHistory />);
+
+    // 지정가 주문들에 대해 실제 주문가가 표시되는지 확인
+    expect(screen.getByText('75,000원')).toBeInTheDocument(); // 첫 번째 주문
+    expect(screen.getByText('74,000원')).toBeInTheDocument(); // 세 번째 주문
+  });
 });

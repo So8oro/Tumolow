@@ -29,7 +29,7 @@ const StockDetailSection: React.FC<StockDetailSectionProps> = ({
 
   return (
     <div
-      className={`${widthClass} ${paddingClass} h-full overflow-hidden ${className}`}
+      className={`${widthClass} ${paddingClass} h-full ${className}`}
       data-testid={testId}
     >
       {children}

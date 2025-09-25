@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useExecutionNotification } from '@/features/executionNotification/hooks/useExecutionNotification';
 import useUserStore from '@/entities/user/model/useUserStore';
 import { toast } from 'sonner';
@@ -16,6 +17,7 @@ const ExecutionNotificationBootstrap = () => {
     useExecutionNotification(isLoggedIn);
   const lastNotificationId = useRef<number | null>(null);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // 체결통보 수신 시 토스트 알림 표시
   useEffect(() => {
@@ -84,9 +86,14 @@ const ExecutionNotificationBootstrap = () => {
         );
 
         lastNotificationId.current = latestNotification.execId;
+        
+        // 체결 알림 수신 시 관련 쿼리 갱신
+        queryClient.invalidateQueries({ queryKey: ['cashBalance'] });
+        queryClient.invalidateQueries({ queryKey: ['holdings'] });
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
       }
     }
-  }, [notifications, isLoggedIn]);
+  }, [notifications, isLoggedIn, queryClient]);
 
   // 에러 처리
   useEffect(() => {

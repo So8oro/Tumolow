@@ -105,7 +105,6 @@ describe('StockDetailSection', () => {
       'min-w-[33.333%]',
       'p-0',
       'h-full',
-      'overflow-hidden',
     );
   });
 
@@ -117,12 +116,7 @@ describe('StockDetailSection', () => {
     );
 
     const sectionElement = container.firstChild as HTMLElement;
-    expect(sectionElement).toHaveClass(
-      'w-80',
-      'flex-shrink-0',
-      'h-full',
-      'overflow-hidden',
-    );
+    expect(sectionElement).toHaveClass('w-80', 'flex-shrink-0', 'h-full');
     expect(sectionElement).not.toHaveClass('p-0');
   });
 
@@ -134,12 +128,7 @@ describe('StockDetailSection', () => {
     );
 
     const sectionElement = container.firstChild as HTMLElement;
-    expect(sectionElement).toHaveClass(
-      'w-full',
-      'p-0',
-      'h-full',
-      'overflow-hidden',
-    );
+    expect(sectionElement).toHaveClass('w-full', 'p-0', 'h-full');
   });
 
   it('여러 자식 요소를 올바르게 렌더링한다', () => {
@@ -207,7 +196,6 @@ describe('StockDetailSection', () => {
       'w-80',
       'flex-shrink-0',
       'h-full',
-      'overflow-hidden',
       customClassName,
     );
     expect(sectionElement).not.toHaveClass('p-0');

@@ -8,6 +8,7 @@ export function useMe() {
     queryKey: ['me'],
     queryFn: getMe,
     staleTime: FIVE_MINUTES_IN_MS,
+    refetchInterval: FIVE_MINUTES_IN_MS,
     retry: false,
   });
 }
