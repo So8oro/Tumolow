@@ -46,7 +46,9 @@ export const modifyOrder = async (
 /**
  * 주문 취소 API
  */
-export const cancelOrder = async (orderId: number): Promise<OrderResponse | null> => {
+export const cancelOrder = async (
+  orderId: number,
+): Promise<OrderResponse | null> => {
   try {
     const response = await api.delete<OrderResponse>(`${BASE_URL}/${orderId}`);
     return response.data;

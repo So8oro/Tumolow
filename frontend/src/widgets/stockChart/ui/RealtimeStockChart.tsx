@@ -12,7 +12,11 @@ import {
   useStockChartData,
   useStockMetadata,
 } from '@/entities/stock/model/hooks';
-import { toOHLC, CandleData, getIntervalMs } from '@/widgets/stockChart/lib/chartUtils';
+import {
+  toOHLC,
+  CandleData,
+  getIntervalMs,
+} from '@/widgets/stockChart/lib/chartUtils';
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
 import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
 import useUserStore from '@/entities/user/model/useUserStore';

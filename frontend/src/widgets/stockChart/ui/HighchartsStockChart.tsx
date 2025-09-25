@@ -6,7 +6,10 @@ import { ChartHeader } from './ChartHeader';
 import { TimeframeSelector } from './TimeframeSelector';
 import { ChartError } from './ChartError';
 import { useStockChart } from '@/widgets/stockChart/lib/useStockChart';
-import { TIMEFRAME_OPTIONS, CHART_CONSTANTS } from '@/widgets/stockChart/lib/constants';
+import {
+  TIMEFRAME_OPTIONS,
+  CHART_CONSTANTS,
+} from '@/widgets/stockChart/lib/constants';
 
 interface HighchartsStockChartProps {
   stockCode: string;
