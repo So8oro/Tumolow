@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { TradeExecution } from './types';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 
 interface TradeExecutionState {
   // 각 주식 코드별 체결 정보 저장

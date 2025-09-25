@@ -1,4 +1,4 @@
-import { TradeExecution } from '../model/types';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 
 export interface TradeExecutionApiResponse {
   data: TradeExecution[];

@@ -3,14 +3,14 @@ export type {
   TradeExecutionProps,
   TradeExecutionRowProps,
   TradeExecutionContainerProps,
-} from './model/types';
-export { useTradeExecution } from './model/hooks';
-export { useTradeExecutionStore } from './model/useTradeExecutionStore';
-export { useTradeExecutionSSE } from './model/useTradeExecutionSSE';
-export { createTradeExecutionStream } from './api/tradeExecutionApi';
+} from '@/entities/tradeExecution/model/types';
+export { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
+export { useTradeExecutionStore } from '@/entities/tradeExecution/model/useTradeExecutionStore';
+export { useTradeExecutionSSE } from '@/entities/tradeExecution/model/useTradeExecutionSSE';
+export { createTradeExecutionStream } from '@/entities/tradeExecution/api/tradeExecutionApi';
 export {
   TRADE_EXECUTION_COLUMNS,
   convertExecutionToTableCells,
   convertExecutionsToTableData,
   formatExecutionData,
-} from './lib/tradeExecutionUtils';
+} from '@/entities/tradeExecution/lib/tradeExecutionUtils';

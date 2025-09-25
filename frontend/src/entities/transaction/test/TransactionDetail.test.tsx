@@ -1,8 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import TransactionDetail from '../ui/TransactionDetail';
+import TransactionDetail from '@/entities/transaction/ui/TransactionDetail';
 import { masterFile } from '@/entities/stock/model/masterFile';
-import type { Transaction } from '../model/types';
+import type { Transaction } from '@/entities/transaction/model/types';
 
 // 마스터파일 기반 테스트 거래내역 데이터 생성
 const generateTestTransaction = (stockCode: string): Transaction => {
@@ -213,7 +213,9 @@ describe('TransactionDetail', () => {
       renderWithRouter(<TransactionDetail transaction={transaction} />);
 
       // 매수완료, 매도완료, 매수대기, 매도대기, 매수취소, 매도취소 중 하나가 표시되는지 확인
-      const statusText = screen.getByText(/매수완료|매도완료|매수대기|매도대기|매수취소|매도취소/);
+      const statusText = screen.getByText(
+        /매수완료|매도완료|매수대기|매도대기|매수취소|매도취소/,
+      );
       expect(statusText).toBeInTheDocument();
     });
 
@@ -246,10 +248,10 @@ describe('TransactionDetail', () => {
       // 시장가일 때 "시장가"가 표시되는지 확인 (가격 표시 부분)
       const priceElements = screen.getAllByText('시장가');
       expect(priceElements.length).toBeGreaterThan(0);
-      
+
       // 가격 표시 부분에서 "시장가"가 있는지 확인
-      const priceDisplayElement = priceElements.find(element => 
-        element.className.includes('text-xl font-bold text-purple-700')
+      const priceDisplayElement = priceElements.find(element =>
+        element.className.includes('text-xl font-bold text-purple-700'),
       );
       expect(priceDisplayElement).toBeInTheDocument();
     });
@@ -423,7 +425,9 @@ describe('TransactionDetail', () => {
       );
       cancelledTransaction.status = 'CANCELLED';
 
-      renderWithRouter(<TransactionDetail transaction={cancelledTransaction} />);
+      renderWithRouter(
+        <TransactionDetail transaction={cancelledTransaction} />,
+      );
 
       expect(screen.getByText('체결취소')).toBeInTheDocument();
     });

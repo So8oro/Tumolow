@@ -1,6 +1,6 @@
 import { api } from '@/shared/api/api';
 import { handleFetchError } from '@/shared';
-import { CashBalanceResponse } from '../model/types';
+import { CashBalanceResponse } from '@/entities/user/model/types';
 
 export const getCashBalance = async (): Promise<CashBalanceResponse | null> => {
   try {

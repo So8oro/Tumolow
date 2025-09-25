@@ -1,7 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
-import { calculateStockProfit, getProfitColorClass } from '../lib/assetUtils';
-import { formatCurrencyWithUnit, formatProfit } from '../lib/formatUtils';
+import {
+  calculateStockProfit,
+  getProfitColorClass,
+} from '@/entities/asset/lib/assetUtils';
+import {
+  formatCurrencyWithUnit,
+  formatProfit,
+} from '@/entities/asset/lib/formatUtils';
 import { getLogo } from '@/shared/lib/logoLoader';
 
 interface StockItemProps {
