@@ -48,10 +48,10 @@ public class CandleDataService {
     private final ZoneId SEOUL_ZONE = ZoneId.of("Asia/Seoul");
 
     // TimescaleDB 성능 보호를 위한 기본 제한값
-    private static final int DEFAULT_LIMIT_MINUTE = 1440; // 1일치 분봉 (24 * 60)
-    private static final int DEFAULT_LIMIT_DAILY = 365;   // 1년치 일봉
-    private static final int DEFAULT_LIMIT_WEEKLY = 52;   // 1년치 주봉
-    private static final int DEFAULT_LIMIT_MONTHLY = 60;  // 5년치 월봉
+    private static final int DEFAULT_LIMIT_MINUTE = 10000;
+    private static final int DEFAULT_LIMIT_DAILY = 5000;
+    private static final int DEFAULT_LIMIT_WEEKLY = 5000;
+    private static final int DEFAULT_LIMIT_MONTHLY = 5000;
 
     /**
      * 서비스 초기화 시 Repository 메서드가 정상적으로 동작하는지 검증합니다.
