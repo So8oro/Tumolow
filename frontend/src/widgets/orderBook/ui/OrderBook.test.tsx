@@ -3,6 +3,13 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import OrderBook from './OrderBook';
 import { OrderBookRowData } from '@/entities/stock/model/orderBookTypes';
+import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
+
+// marketUtils 모킹
+jest.mock('@/shared/lib/marketUtils', () => ({
+  isMarketClosed: jest.fn(),
+  getMarketCloseMessage: jest.fn(),
+}));
 
 jest.mock('./containers/OrderBookRowContainer', () => {
   return function MockOrderBookRowContainer({
@@ -28,6 +35,13 @@ const mockRows: OrderBookRowData[] = [
   { key: 'bid-3', side: 'bid', price: 70200, qty: 2700, delta: 600 },
 ];
 
+const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
+  typeof isMarketClosed
+>;
+const mockGetMarketCloseMessage = getMarketCloseMessage as jest.MockedFunction<
+  typeof getMarketCloseMessage
+>;
+
 const mockProps = {
   rows: mockRows,
   totalAsk: 5600,
@@ -47,6 +61,11 @@ const mockProps = {
 
 describe('OrderBook 컴포넌트', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+    // 기본값 설정 - 장중 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(false);
+    mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
+    
     render(<OrderBook {...mockProps} />);
   });
 

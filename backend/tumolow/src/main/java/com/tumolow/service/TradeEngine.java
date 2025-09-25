@@ -13,6 +13,7 @@ import com.tumolow.enums.Side;
 import com.tumolow.repository.OrderRepository;
 import com.tumolow.service.cashbalance.CashBalanceService;
 import com.tumolow.service.myholdings.MyHoldingsService;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -42,8 +43,13 @@ public class TradeEngine {
     private boolean isWithinTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
         LocalTime currentTime = seoulTime.toLocalTime();
+        DayOfWeek currentDay = seoulTime.getDayOfWeek();
         LocalTime tradingStart = LocalTime.of(9, 0);
         LocalTime tradingEnd = LocalTime.of(15, 20);
+
+        if (currentDay == DayOfWeek.SATURDAY || currentDay == DayOfWeek.SUNDAY) {
+            return false;
+        }
 
         return !currentTime.isBefore(tradingStart) && currentTime.isBefore(tradingEnd);
     }
