@@ -1,38 +1,25 @@
-import { useState, useEffect, useRef } from 'react';
-import { createTradeExecutionStream } from './tradeExecutionApi';
-import { TradeExecution } from '@/entities/tradeExecution/model/types';
-import { useSSEConnection } from '@/shared/hooks/useSSEConnectionManager';
+import { useTradeExecutionStore } from '@/entities/tradeExecution/model/useTradeExecutionStore';
+import { useTradeExecutionSSE } from '@/entities/tradeExecution/model/useTradeExecutionSSE';
 
+/**
+ * 체결 정보 훅 (Zustand 스토어 기반)
+ * @param stockCode 종목 코드
+ * @returns 체결 정보 데이터, 로딩 상태, 에러 상태
+ */
 export const useTradeExecution = (stockCode: string) => {
-  const [executions, setExecutions] = useState<TradeExecution[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  // SSE 연결 관리
+  useTradeExecutionSSE(stockCode);
 
-  const url = `${process.env.BASE_URL}/sse/stocks/${stockCode}/executions`;
-  const subscriberId = `execution-${stockCode}`;
-
-  const handleData = (execution: TradeExecution) => {
-    setExecutions(prev => {
-      // 새로운 체결 정보를 맨 앞에 추가하고 최대 20개까지만 유지
-      const newExecutions = [execution, ...prev].slice(0, 20);
-      return newExecutions;
-    });
-  };
-
-  const handleError = (error: Error) => {
-    setError(error);
-    setIsLoading(false);
-  };
-
-  useSSEConnection(url, subscriberId, handleData, handleError);
-
-  useEffect(() => {
-    if (!stockCode) return;
-    setIsLoading(true);
-    setError(null);
-    setExecutions([]);
-    setIsLoading(false);
-  }, [stockCode]);
+  // 스토어에서 상태 가져오기
+  const executions = useTradeExecutionStore(state => 
+    state.getExecutions(stockCode)
+  );
+  const isLoading = useTradeExecutionStore(state => 
+    state.getLoading(stockCode)
+  );
+  const error = useTradeExecutionStore(state => 
+    state.getError(stockCode)
+  );
 
   return {
     data: executions,

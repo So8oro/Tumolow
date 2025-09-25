@@ -3,13 +3,13 @@ import {
   useStockChartData,
   useStockMetadata,
 } from '@/entities/stock/model/hooks';
-import { buildMockCandles } from '../model/mockCandleGenerator';
+import { buildMockCandles } from '@/widgets/stockChart/model/mockCandleGenerator';
 import {
   toOHLC,
   getMaxHistoricalRange,
   deduplicateAndSort,
   CandleData,
-} from './chartUtils';
+} from '@/widgets/stockChart/lib/chartUtils';
 
 export interface UseStockChartProps {
   stockCode: string;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import OrderForm from './OrderForm';
-import OrderHistory from './OrderHistory';
+import OrderForm from '@/widgets/order/ui/OrderForm';
+import OrderHistory from '@/widgets/order/ui/OrderHistory';
 
 interface OrderContainerProps {
   stockCode: string;

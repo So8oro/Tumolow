@@ -12,10 +12,10 @@ import { TradeExecutionContainer } from '@/widgets/tradeExecution';
 import { OrderContainer } from '@/widgets/order';
 import { useStockMetadata } from '@/entities/stock/model/hooks';
 import { RECENT_STOCK_LIST_KEY } from '@/entities/recentStock/model/constants';
-import StockDetailLayout from '../ui/StockDetailLayout';
-import StockDetailHeader from '../ui/StockDetailHeader';
-import StockDetailContent from '../ui/StockDetailContent';
-import StockDetailSection from '../ui/StockDetailSection';
+import StockDetailLayout from '@/pages/stockDetailPage/ui/StockDetailLayout';
+import StockDetailHeader from '@/pages/stockDetailPage/ui/StockDetailHeader';
+import StockDetailContent from '@/pages/stockDetailPage/ui/StockDetailContent';
+import StockDetailSection from '@/pages/stockDetailPage/ui/StockDetailSection';
 
 export default function StockDetailPage() {
   const params = useParams();
