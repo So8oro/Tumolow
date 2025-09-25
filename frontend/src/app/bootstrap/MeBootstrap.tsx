@@ -1,6 +1,7 @@
 import { useMe } from '@/features/auth/api/me';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import useUserStore from '@/entities/user/model/useUserStore';
 
 export default function MeBootstrap() {
   const queryClient = useQueryClient();
@@ -9,7 +10,8 @@ export default function MeBootstrap() {
   useEffect(() => {
     // URL에 OAuth 관련 파라미터가 있는지 확인 (예: code, state 등)
     const urlParams = new URLSearchParams(window.location.search);
-    const hasOAuthParams = urlParams.has('code') || urlParams.has('state');
+    const hasOAuthParams =
+      urlParams.has('code') || urlParams.has('state') || urlParams.has('token');
 
     if (hasOAuthParams) {
       // OAuth 로그인 후이므로 me 쿼리를 무효화하여 새로 호출
@@ -18,6 +20,27 @@ export default function MeBootstrap() {
   }, [queryClient]);
 
   const { data, error, isLoading } = useMe({ suspense: false });
+
+  // useMe 데이터가 변경될 때 UserStore 업데이트
+  useEffect(() => {
+    if (data && !error) {
+      const userData = data.data || data;
+
+      if (userData && userData.nickname) {
+        useUserStore.getState().setNickname(userData.nickname);
+      }
+
+      if (userData && (userData.userId || userData.id)) {
+        useUserStore
+          .getState()
+          .setUserId(Number(userData.userId || userData.id));
+      }
+    } else if (error) {
+      // 에러 시 스토어 초기화
+      useUserStore.getState().setNickname('');
+      useUserStore.getState().setUserId(0);
+    }
+  }, [data, error]);
 
   // 에러가 있어도 로그만 출력하고 계속 진행 (UI 뼈대는 표시)
   if (error) {
