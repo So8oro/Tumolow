@@ -10,6 +10,7 @@ const mockExecutionEvents = [
     execQty: 10,
     execTotPrice: 750000,
     execTime: Date.now(),
+    priceType: 'LIMIT',
   },
   {
     execId: 2,
@@ -19,6 +20,7 @@ const mockExecutionEvents = [
     execQty: 5,
     execTotPrice: 425000,
     execTime: Date.now() + 1000,
+    priceType: 'MARKET',
   },
   {
     execId: 3,
@@ -28,6 +30,38 @@ const mockExecutionEvents = [
     execQty: 2,
     execTotPrice: 560000,
     execTime: Date.now() + 2000,
+    priceType: 'LIMIT',
+  },
+  // 시장가 체결 이벤트 추가
+  {
+    execId: 4,
+    orderId: 100008, // orderHandlers의 시장가 대기 주문 ID와 매칭
+    stockCode: '005930',
+    execPrice: 75500,
+    execQty: 15,
+    execTotPrice: 1132500,
+    execTime: Date.now() + 3000,
+    priceType: 'MARKET',
+  },
+  {
+    execId: 5,
+    orderId: 100009,
+    stockCode: '000660',
+    execPrice: 84500,
+    execQty: 25,
+    execTotPrice: 2112500,
+    execTime: Date.now() + 4000,
+    priceType: 'MARKET',
+  },
+  {
+    execId: 6,
+    orderId: 100010,
+    stockCode: '035420',
+    execPrice: 275000,
+    execQty: 8,
+    execTotPrice: 2200000,
+    execTime: Date.now() + 5000,
+    priceType: 'MARKET',
   },
 ];
 
@@ -56,9 +90,12 @@ export const executionHandlers = [
                 ? '삼성전자'
                 : randomEvent.stockCode === '000660'
                   ? 'SK하이닉스'
-                  : 'NAVER',
+                  : randomEvent.stockCode === '035420'
+                    ? 'NAVER'
+                    : '기타종목',
             orderType: Math.random() > 0.5 ? 'BUY' : 'SELL',
             execTime: Date.now(),
+            priceType: randomEvent.priceType || 'LIMIT',
           };
 
           console.log('MSW: 체결통보 이벤트 전송:', event);

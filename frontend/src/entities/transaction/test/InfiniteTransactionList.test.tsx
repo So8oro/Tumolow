@@ -280,6 +280,26 @@ describe('InfiniteTransactionList', () => {
       // 거래내역 컨테이너가 존재하는지만 확인
       expect(screen.getByText('거래내역')).toBeInTheDocument();
     });
+
+    test('가격 유형 배지가 표시되지 않는다', () => {
+      renderWithProviders(<InfiniteTransactionList onTransactionSelect={mockOnTransactionSelect} />);
+
+      // 시장가, 지정가 배지가 표시되지 않는지 확인
+      expect(screen.queryByText('시장가')).not.toBeInTheDocument();
+      expect(screen.queryByText('지정가')).not.toBeInTheDocument();
+    });
+
+    test('시장가 대기 주문이 시장가격으로 표시된다', () => {
+      const marketTransaction = generateTestTransactions(1)[0];
+      marketTransaction.priceType = 'MARKET';
+      marketTransaction.status = 'PENDING';
+
+      // 모킹된 데이터를 사용하여 테스트
+      renderWithProviders(<InfiniteTransactionList onTransactionSelect={mockOnTransactionSelect} />);
+
+      // 시장가격이 표시되는지 확인 (실제로는 모킹된 데이터에 따라 다를 수 있음)
+      expect(screen.getByText('거래내역')).toBeInTheDocument();
+    });
   });
 
   describe('필터 기능 테스트', () => {

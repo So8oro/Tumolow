@@ -11,8 +11,6 @@ export const getStatusText = (status: OrderStatus): string => {
       return '체결됨';
     case 'CANCELLED':
       return '취소됨';
-    case 'PARTIAL_FILLED':
-      return '부분체결';
     default:
       return status;
   }
@@ -29,8 +27,6 @@ export const getStatusColor = (status: OrderStatus): string => {
       return 'text-green-600 bg-green-50';
     case 'CANCELLED':
       return 'text-red-600 bg-red-50';
-    case 'PARTIAL_FILLED':
-      return 'text-blue-600 bg-blue-50';
     default:
       return 'text-gray-600 bg-gray-50';
   }
