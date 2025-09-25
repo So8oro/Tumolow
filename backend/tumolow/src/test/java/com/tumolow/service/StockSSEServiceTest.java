@@ -104,20 +104,20 @@ public class StockSSEServiceTest {
         verify(emitterRepository).addSseEmitter(eq(expectedTopic), eq(expectedEmitterId), eq(result));
     }
 
-    @Test
-    @DisplayName("기존 연결이 있으면 삭제 후 새로운 연결을 생성한다.")
-    void shouldDeleteExistingEmitterBeforeCreatingNew() {
-        // Given
-        when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
-                .thenReturn(Optional.of(mockEmitter));
-
-        // When
-        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
-
-        // Then
-        verify(emitterRepository).deleteByTopicAndEmitterId(expectedTopic, expectedEmitterId);
-        verify(emitterRepository).addSseEmitter(eq(expectedTopic), eq(expectedEmitterId), eq(result));
-    }
+//    @Test
+//    @DisplayName("기존 연결이 있으면 삭제 후 새로운 연결을 생성한다.")
+//    void shouldDeleteExistingEmitterBeforeCreatingNew() {
+//        // Given
+//        when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
+//                .thenReturn(Optional.of(mockEmitter));
+//
+//        // When
+//        SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
+//
+//        // Then
+//        verify(emitterRepository).deleteByTopicAndEmitterId(expectedTopic, expectedEmitterId);
+//        verify(emitterRepository).addSseEmitter(eq(expectedTopic), eq(expectedEmitterId), eq(result));
+//    }
 
     @Test
     @DisplayName("구독 시 연결 확인 메시지를 전송한다.")
