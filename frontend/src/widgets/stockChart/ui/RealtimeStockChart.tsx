@@ -20,6 +20,7 @@ import {
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
 import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
 import useUserStore from '@/entities/user/model/useUserStore';
+import { getMarketStatus, getMarketStatusStyles } from '@/shared/lib/marketUtils';
 
 interface RealtimeStockChartProps {
   stockCode: string;
@@ -30,6 +31,10 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 }) => {
   const chartRef = useRef<any>(null);
   const stock = useStockMetadata(stockCode);
+  
+  // 장중/장마감 상태
+  const marketStatus = getMarketStatus();
+  const statusStyles = getMarketStatusStyles(marketStatus);
 
   // 내부 상태
   const initialLoaded = useRef(false);
@@ -471,9 +476,9 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
           <h3 className="text-[15px] font-semibold text-gray-900">
             실시간 차트
           </h3>
-          <div className="flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-xs text-green-700">
-            <div className="h-2 w-2 animate-pulse rounded-full bg-green-500"></div>
-            실시간
+          <div className={statusStyles.container}>
+            <div className={statusStyles.dot}></div>
+            {marketStatus}
           </div>
         </div>
 
