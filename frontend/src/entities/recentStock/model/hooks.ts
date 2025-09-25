@@ -7,6 +7,7 @@ export const useRecentStock = () => {
     queryKey: ['recentStock'],
     queryFn: getRecentStock,
     staleTime: FIVE_MINUTES_IN_MS,
+    refetchInterval: FIVE_MINUTES_IN_MS,
     retry: false,
   });
 
