@@ -8,7 +8,7 @@ interface RealtimeChartProps {
 }
 
 function RealtimeChart({ className = '' }: RealtimeChartProps) {
-  const [selectedTab, setSelectedTab] = useState('거래대금');
+  const [selectedTab, setSelectedTab] = useState('급상승');
   const { currentTime } = useRealtimeClock();
 
   return (

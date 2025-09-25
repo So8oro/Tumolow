@@ -13,7 +13,7 @@ import { sortStocks } from '@/widgets/sidebar/model';
 describe('RealtimeSidebarContent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    useRealtimeCategoryStore.getState().changeRealtimeCategoryState('거래대금');
+    useRealtimeCategoryStore.getState().changeRealtimeCategoryState('급상승');
   });
 
   test('InterestSidebarContent 컴포넌트가 렌더링 된다.', async () => {

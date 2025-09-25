@@ -1,1 +1,1 @@
-export const REALTIME_TABS = ['거래대금', '거래량', '급상승', '급하락'] as const;
+export const REALTIME_TABS = ['급상승', '급하락', '거래대금', '거래량'] as const;
