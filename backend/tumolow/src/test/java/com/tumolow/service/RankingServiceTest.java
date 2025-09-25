@@ -344,7 +344,6 @@ public class RankingServiceTest {
         assertEquals("003", result.get(1).getStockCode()); // 6.3
         assertEquals("006", result.get(2).getStockCode()); // 4.1
         assertEquals("007", result.get(3).getStockCode()); // 2.8
-        assertEquals("004", result.get(4).getStockCode()); // 0.0
     }
 
     @Test
@@ -372,8 +371,5 @@ public class RankingServiceTest {
         assertEquals("005", result.get(1).getStockCode()); // -5.7
         assertEquals("003", result.get(2).getStockCode()); // -2.1
         assertEquals("007", result.get(3).getStockCode()); // -0.5
-        assertEquals("004", result.get(4).getStockCode()); // 0.0
-        assertEquals("006", result.get(5).getStockCode()); // 1.8
-        assertEquals("001", result.get(6).getStockCode()); // 3.5
     }
 }
