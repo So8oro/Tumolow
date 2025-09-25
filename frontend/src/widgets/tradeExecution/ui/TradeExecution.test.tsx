@@ -3,6 +3,13 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import TradeExecution from './TradeExecution';
 import { TradeExecution as TradeExecutionType } from '@/entities/tradeExecution/model/types';
+import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
+
+// Mock marketUtils
+jest.mock('@/shared/lib/marketUtils', () => ({
+  isMarketClosed: jest.fn(),
+  getMarketCloseMessage: jest.fn(),
+}));
 
 // Mock TradeExecutionTable 컴포넌트
 jest.mock('./TradeExecutionTable', () => {
@@ -25,7 +32,21 @@ jest.mock('./TradeExecutionTable', () => {
   };
 });
 
+const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
+  typeof isMarketClosed
+>;
+const mockGetMarketCloseMessage = getMarketCloseMessage as jest.MockedFunction<
+  typeof getMarketCloseMessage
+>;
+
 describe('TradeExecution', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // 기본값 설정 - 장중 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(false);
+    mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
+  });
+
   const mockExecutions: TradeExecutionType[] = [
     {
       stockCode: 'A005930',
