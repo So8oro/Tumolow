@@ -2,12 +2,17 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import TradeExecutionContainer from './TradeExecutionContainer';
-import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
+import { useTradeExecutionSubscription } from '@/entities/tradeExecution/model/useTradeExecutionSubscription';
 import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
 
-// Mock useTradeExecution hook
-jest.mock('@/entities/tradeExecution/model/hooks', () => ({
-  useTradeExecution: jest.fn(),
+// Mock useTradeExecutionSubscription hook
+jest.mock('@/entities/tradeExecution/model/useTradeExecutionSubscription', () => ({
+  useTradeExecutionSubscription: jest.fn(),
+}));
+
+// Mock useTradeExecutionSSEProvider hook
+jest.mock('@/entities/tradeExecution/model/useTradeExecutionSSEProvider', () => ({
+  useTradeExecutionSSEProvider: jest.fn(),
 }));
 
 // Mock marketUtils
@@ -43,8 +48,8 @@ jest.mock('../TradeExecution', () => {
   };
 });
 
-const mockUseTradeExecution = useTradeExecution as jest.MockedFunction<
-  typeof useTradeExecution
+const mockUseTradeExecutionSubscription = useTradeExecutionSubscription as jest.MockedFunction<
+  typeof useTradeExecutionSubscription
 >;
 
 const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
@@ -55,17 +60,21 @@ const mockGetMarketCloseMessage = getMarketCloseMessage as jest.MockedFunction<
 >;
 
 describe('TradeExecutionContainer', () => {
-  const mockExecutions = [
-    {
-      execId: 1,
-      orderId: 1001,
-      stockCode: 'A005930',
-      execPrice: 81000,
-      execQty: 100,
-      execTotPrice: 8100000,
-      execTime: 1640995200000,
-    },
-  ];
+const mockExecutions = [
+  {
+    stockCode: 'A005930',
+    price: 81000,
+    high: 82000,
+    low: 80000,
+    open: 80500,
+    standard: 80000,
+    change: 1000,
+    changeRate: 1.25,
+    volume: 1000000,
+    amount: 81000000000,
+    baseTime: 1640995200000,
+  },
+];
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -75,10 +84,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('기본 렌더링이 올바르게 동작한다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: mockExecutions,
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: mockExecutions,
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
@@ -90,10 +100,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('로딩 상태일 때 장중 시간에는 로딩 메시지를 표시한다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: true,
       error: null,
+      isConnected: true,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
@@ -103,10 +114,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('로딩 상태일 때 장마감 시간에는 장마감 메시지를 표시한다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: true,
       error: null,
+      isConnected: true,
     });
 
     // 장마감 시간으로 설정
@@ -120,10 +132,11 @@ describe('TradeExecutionContainer', () => {
 
   it('에러 상태일 때 장중 시간에는 에러 메시지를 표시한다', () => {
     const mockError = new Error('API Error');
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: mockError,
+      isConnected: false,
     });
     mockIsMarketClosed.mockReturnValue(false); // 장중 시간
 
@@ -140,10 +153,11 @@ describe('TradeExecutionContainer', () => {
 
   it('에러 상태일 때 장마감 시간에는 장마감 메시지를 표시한다', () => {
     const mockError = new Error('API Error');
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: mockError,
+      isConnected: false,
     });
     mockIsMarketClosed.mockReturnValue(true); // 장마감 시간
     mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
@@ -162,10 +176,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('커스텀 기본 가격이 올바르게 전달된다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: mockExecutions,
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: mockExecutions,
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     const customBasePrice = 90000;
@@ -182,10 +197,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('커스텀 클래스명이 올바르게 전달된다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: mockExecutions,
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: mockExecutions,
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     const customClassName = 'custom-container-class';
@@ -200,10 +216,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('커스텀 최대 높이가 올바르게 전달된다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: mockExecutions,
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: mockExecutions,
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     const customMaxHeight = 'max-h-96';
@@ -218,10 +235,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('빈 체결 데이터를 올바르게 처리한다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
@@ -230,10 +248,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('빈 체결 데이터를 올바르게 처리한다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
@@ -242,23 +261,25 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('useTradeExecution 훅이 올바른 매개변수로 호출된다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: mockExecutions,
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: mockExecutions,
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
 
-    expect(mockUseTradeExecution).toHaveBeenCalledWith('A005930');
+    expect(mockUseTradeExecutionSubscription).toHaveBeenCalledWith('A005930');
   });
 
   it('에러 상태일 때 장중 시간에는 올바른 스타일이 적용된다', () => {
     const mockError = new Error('API Error');
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: mockError,
+      isConnected: false,
     });
     mockIsMarketClosed.mockReturnValue(false); // 장중 시간
 
@@ -273,10 +294,11 @@ describe('TradeExecutionContainer', () => {
 
   it('에러 상태일 때 장마감 시간에는 올바른 스타일이 적용된다', () => {
     const mockError = new Error('API Error');
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: mockError,
+      isConnected: false,
     });
     mockIsMarketClosed.mockReturnValue(true); // 장마감 시간
 
@@ -296,10 +318,11 @@ describe('TradeExecutionContainer', () => {
 
   it('에러 상태일 때 헤더가 올바르게 표시된다', () => {
     const mockError = new Error('API Error');
-    mockUseTradeExecution.mockReturnValue({
-      data: [],
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: [],
       isLoading: false,
       error: mockError,
+      isConnected: false,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
@@ -310,10 +333,11 @@ describe('TradeExecutionContainer', () => {
   });
 
   it('기본 props가 올바르게 설정된다', () => {
-    mockUseTradeExecution.mockReturnValue({
-      data: mockExecutions,
+    mockUseTradeExecutionSubscription.mockReturnValue({
+      executions: mockExecutions,
       isLoading: false,
       error: null,
+      isConnected: true,
     });
 
     render(<TradeExecutionContainer stockCode="A005930" />);
