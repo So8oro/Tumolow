@@ -50,9 +50,10 @@ export const calculateTotalAssets = (
   stockTotals: StockCalculationResult,
 ): AssetCalculationResult => {
   const totalValue = cashBalance + stockTotals.totalStockValue;
-  const totalProfit = stockTotals.totalStockProfit; // 예수금은 변동 없음
+  const initialCapital = 10000000; // 천만원 시작 기준
+  const totalProfit = totalValue - initialCapital; // 천만원 대비 수익
   const totalProfitPercent =
-    totalValue > 0 ? (totalProfit / (totalValue - totalProfit)) * 100 : 0;
+    initialCapital > 0 ? (totalProfit / initialCapital) * 100 : 0;
 
   return {
     totalValue,
