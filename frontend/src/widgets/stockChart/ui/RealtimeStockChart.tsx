@@ -15,6 +15,7 @@ import {
 import { toOHLC, CandleData, getIntervalMs } from '../lib/chartUtils';
 import { useTradeExecutionSSEProvider } from '@/entities/tradeExecution/model/useTradeExecutionSSEProvider';
 import { useTradeExecutionSubscription } from '@/entities/tradeExecution/model/useTradeExecutionSubscription';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
 import useUserStore from '@/entities/user/model/useUserStore';
 
@@ -79,7 +80,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
   // 체결 정보를 기반으로 OHLC 계산하는 함수
   const calculateOHLCFromExecutions = useCallback(
-    (executions: any[], intervalTime: number) => {
+    (executions: TradeExecution[], intervalTime: number) => {
       if (!executions || executions.length === 0) return null;
 
       // 해당 시간대의 체결 정보만 필터링
@@ -128,9 +129,9 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
         low,
         close,
         executions: intervalExecutions.map(exec => ({
-          time: new Date(exec.execTime).toLocaleTimeString(),
-          price: exec.execPrice,
-          qty: exec.execQty,
+          time: new Date(exec.baseTime).toLocaleTimeString(),
+          price: exec.price,
+          qty: exec.volume,
         })),
       });
 

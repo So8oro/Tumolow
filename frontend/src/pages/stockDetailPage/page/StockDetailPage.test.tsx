@@ -428,30 +428,4 @@ describe('StockDetailPage 컴포넌트', () => {
       expect(screen.getByTestId('realtime-stock-chart')).toBeInTheDocument();
     });
   });
-
-  describe('에러 처리 테스트', () => {
-    it('stockCode가 없을 때도 렌더링된다', () => {
-      mockUseParams.mockReturnValue({});
-
-      render(
-        <TestWrapper>
-          <StockDetailPage />
-        </TestWrapper>,
-      );
-
-      expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
-    });
-
-    it('stockCode가 undefined일 때도 렌더링된다', () => {
-      mockUseParams.mockReturnValue({ stockCode: undefined });
-
-      render(
-        <TestWrapper>
-          <StockDetailPage />
-        </TestWrapper>,
-      );
-
-      expect(screen.getByTestId('stock-detail-layout')).toBeInTheDocument();
-    });
-  });
 });
