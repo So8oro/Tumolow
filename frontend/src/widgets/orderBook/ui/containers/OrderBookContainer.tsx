@@ -130,8 +130,34 @@ const OrderBookContainer: React.FC<OrderBookContainerProps> = ({
   }, []);
 
   if (isLoading) {
+    const marketClosed = isMarketClosed();
+    const marketCloseMessage = getMarketCloseMessage();
+
+    if (marketClosed) {
+      return (
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-300">
+          <div className="border-b border-gray-100 bg-white px-4 py-3">
+            <h3 className="text-[15px] font-semibold text-gray-900">
+              호가 정보
+            </h3>
+          </div>
+          <div className="flex h-full items-center justify-center">
+            <div className="text-center">
+              <div className="mb-2 text-2xl">🔒</div>
+              <div className="text-lg font-semibold text-gray-600">
+                {marketCloseMessage}
+              </div>
+              <div className="text-sm text-gray-500">
+                다음 거래일 오전 9시에 다시 시작됩니다
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-300">
         <div className="flex h-full items-center justify-center">
           <div className="text-gray-500">데이터를 불러오는 중...</div>
         </div>
@@ -145,7 +171,12 @@ const OrderBookContainer: React.FC<OrderBookContainerProps> = ({
     const marketCloseMessage = getMarketCloseMessage();
     
     return (
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-300">
+        <div className="border-b border-gray-100 bg-white px-4 py-3">
+          <h3 className="text-[15px] font-semibold text-gray-900">
+            호가 정보
+          </h3>
+        </div>
         <div className="flex h-full items-center justify-center">
           {marketClosed ? (
             <div className="text-center">
@@ -167,7 +198,12 @@ const OrderBookContainer: React.FC<OrderBookContainerProps> = ({
 
   if (!data) {
     return (
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-300">
+        <div className="border-b border-gray-100 bg-white px-4 py-3">
+          <h3 className="text-[15px] font-semibold text-gray-900">
+            호가 정보
+          </h3>
+        </div>
         <div className="flex h-full items-center justify-center">
           <div className="text-gray-500">데이터가 없습니다.</div>
         </div>

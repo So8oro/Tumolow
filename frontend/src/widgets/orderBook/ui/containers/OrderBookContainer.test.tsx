@@ -96,7 +96,7 @@ describe('OrderBookContainer', () => {
     expect(screen.getByTestId('bid-rows-count')).toHaveTextContent('2');
   });
 
-  it('로딩 상태일 때 올바르게 처리한다', () => {
+  it('로딩 상태일 때 장중 시간에는 로딩 메시지를 표시한다', () => {
     mockUseOrderBook.mockReturnValue({
       data: null,
       isLoading: true,
@@ -106,6 +106,23 @@ describe('OrderBookContainer', () => {
     render(<OrderBookContainer stockCode="A005930" />);
 
     expect(screen.getByText('데이터를 불러오는 중...')).toBeInTheDocument();
+    expect(screen.queryByTestId('orderbook-component')).not.toBeInTheDocument();
+  });
+
+  it('로딩 상태일 때 장마감 시간에는 장마감 메시지를 표시한다', () => {
+    mockUseOrderBook.mockReturnValue({
+      data: null,
+      isLoading: true,
+      error: null,
+    });
+
+    // 장마감 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(true);
+
+    render(<OrderBookContainer stockCode="A005930" />);
+
+    expect(screen.getByText('호가 정보')).toBeInTheDocument();
+    expect(screen.getByText('장이 마감되었습니다')).toBeInTheDocument();
     expect(screen.queryByTestId('orderbook-component')).not.toBeInTheDocument();
   });
 
@@ -120,6 +137,7 @@ describe('OrderBookContainer', () => {
 
     render(<OrderBookContainer stockCode="A005930" />);
 
+    expect(screen.getByText('호가 정보')).toBeInTheDocument();
     expect(screen.getByText('데이터를 불러오는데 실패했습니다.')).toBeInTheDocument();
     expect(screen.queryByTestId('orderbook-component')).not.toBeInTheDocument();
   });
@@ -136,6 +154,7 @@ describe('OrderBookContainer', () => {
 
     render(<OrderBookContainer stockCode="A005930" />);
 
+    expect(screen.getByText('호가 정보')).toBeInTheDocument();
     expect(screen.getByText('장이 마감되었습니다')).toBeInTheDocument();
     expect(screen.getByText('다음 거래일 오전 9시에 다시 시작됩니다')).toBeInTheDocument();
     expect(screen.queryByText('데이터를 불러오는데 실패했습니다.')).not.toBeInTheDocument();
@@ -151,6 +170,7 @@ describe('OrderBookContainer', () => {
 
     render(<OrderBookContainer stockCode="A005930" />);
 
+    expect(screen.getByText('호가 정보')).toBeInTheDocument();
     expect(screen.getByText('데이터가 없습니다.')).toBeInTheDocument();
     expect(screen.queryByTestId('orderbook-component')).not.toBeInTheDocument();
   });

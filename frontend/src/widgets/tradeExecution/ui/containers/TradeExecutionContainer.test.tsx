@@ -89,7 +89,7 @@ describe('TradeExecutionContainer', () => {
     expect(screen.getByTestId('base-price')).toHaveTextContent('80000');
   });
 
-  it('로딩 상태일 때 올바르게 처리한다', () => {
+  it('로딩 상태일 때 장중 시간에는 로딩 메시지를 표시한다', () => {
     mockUseTradeExecution.mockReturnValue({
       data: [],
       isLoading: true,
@@ -98,8 +98,24 @@ describe('TradeExecutionContainer', () => {
 
     render(<TradeExecutionContainer stockCode="A005930" />);
 
-    expect(screen.getByTestId('trade-execution-component')).toBeInTheDocument();
-    expect(screen.getByTestId('is-loading')).toHaveTextContent('true');
+    expect(screen.getByText('체결 정보를 불러오는 중...')).toBeInTheDocument();
+    expect(screen.queryByTestId('trade-execution-component')).not.toBeInTheDocument();
+  });
+
+  it('로딩 상태일 때 장마감 시간에는 장마감 메시지를 표시한다', () => {
+    mockUseTradeExecution.mockReturnValue({
+      data: [],
+      isLoading: true,
+      error: null,
+    });
+
+    // 장마감 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(true);
+
+    render(<TradeExecutionContainer stockCode="A005930" />);
+
+    expect(screen.getByText('장이 마감되었습니다')).toBeInTheDocument();
+    expect(screen.queryByTestId('trade-execution-component')).not.toBeInTheDocument();
   });
 
   it('에러 상태일 때 장중 시간에는 에러 메시지를 표시한다', () => {
