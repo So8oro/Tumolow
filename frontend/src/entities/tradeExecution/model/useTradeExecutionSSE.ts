@@ -5,21 +5,43 @@ import { TradeExecution } from './types';
 /**
  * TradeExecution 데이터 유효성 검증
  */
-const isValidTradeExecution = (data: any): data is TradeExecution => {
+const isValidTradeExecution = (
+  data: any,
+): data is {
+  stockCode: string;
+  price: number;
+  high: number;
+  low: number;
+  open: number;
+  standard: number;
+  change: number;
+  changeRate: number;
+  volume: number;
+  amount: number;
+  baseTime: number;
+} => {
   return (
     data &&
     typeof data === 'object' &&
-    typeof data.execId === 'number' &&
-    typeof data.orderId === 'number' &&
     typeof data.stockCode === 'string' &&
-    typeof data.execPrice === 'number' &&
-    typeof data.execQty === 'number' &&
-    typeof data.execTotPrice === 'number' &&
-    typeof data.execTime === 'number' &&
-    data.execPrice > 0 &&
-    data.execQty > 0 &&
-    data.execTotPrice > 0 &&
-    data.execTime > 0
+    typeof data.price === 'number' &&
+    typeof data.high === 'number' &&
+    typeof data.low === 'number' &&
+    typeof data.open === 'number' &&
+    typeof data.standard === 'number' &&
+    typeof data.change === 'number' &&
+    typeof data.changeRate === 'number' &&
+    typeof data.volume === 'number' &&
+    typeof data.amount === 'number' &&
+    typeof data.baseTime === 'number' &&
+    data.price > 0 &&
+    data.high > 0 &&
+    data.low > 0 &&
+    data.open > 0 &&
+    data.standard > 0 &&
+    data.volume >= 0 &&
+    data.amount >= 0 &&
+    data.baseTime > 0
   );
 };
 
@@ -83,9 +105,9 @@ export const useTradeExecutionSSE = (stockCode: string) => {
         console.log('체결 정보 SSE 데이터 수신:', {
           stockCode,
           execution,
-          execPrice: execution.execPrice,
-          execQty: execution.execQty,
-          execTime: new Date(execution.execTime).toLocaleTimeString(),
+          execPrice: execution.price,
+          execQty: execution.volume,
+          execTime: new Date(execution.baseTime).toLocaleTimeString(),
         });
 
         addExecution(stockCode, execution);
