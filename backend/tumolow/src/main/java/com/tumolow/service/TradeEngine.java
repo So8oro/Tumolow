@@ -37,6 +37,7 @@ public class TradeEngine {
     private final CashBalanceService cashBalanceService;
     private final ExecutionService executionService;
     private final MyHoldingsService myHoldingsService;
+    private final SellableQuantityService sellableQuantityService;
 
     private boolean isWithinTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -224,6 +225,17 @@ public class TradeEngine {
                     execPrice,
                     isBuy
             );
+
+            // 매수 체결 시 매도 가능 수량 증가
+            if (isBuy) {
+                sellableQuantityService.addSellableQuantity(
+                        order.getUser().getUserId(),
+                        order.getStockCode(),
+                        order.getOrderQty()
+                );
+                log.debug("Added {} sellable quantity for user {} stock {} after buy execution",
+                        order.getOrderQty(), order.getUser().getUserId(), order.getStockCode());
+            }
 
             // 체결 이벤트 발행 (확장된 정보 포함)
             TradeEvent tradeEvent = new TradeEvent(

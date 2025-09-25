@@ -34,6 +34,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderBookService orderBookService;
     private final MyHoldingsService myHoldingsService;
     private final ExecutionService executionService;
+    private final SellableQuantityService sellableQuantityService;
 
     private void validateTradingHours() {
         ZonedDateTime seoulTime = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
@@ -61,11 +62,11 @@ public class OrderServiceImpl implements OrderService {
             throw new IllegalArgumentException("Invalid Order");
         }
 
-        // 매도 주문인 경우 보유 수량 확인
+        // 매도 주문인 경우 매도 가능 수량 확인 및 차감
         if (newOrder.getSide() == Side.SELL) {
-            long currentHolding = myHoldingsService.getHoldingQuantity(userId, newStockCode);
-            if (currentHolding < newOrderQty) {
-                throw new IllegalArgumentException("Invalid Order");
+            boolean success = sellableQuantityService.reduceSellableQuantity(userId, newStockCode, newOrderQty);
+            if (!success) {
+                throw new IllegalArgumentException("Insufficient sellable quantity");
             }
         }
 
@@ -139,6 +140,23 @@ public class OrderServiceImpl implements OrderService {
                     currentCash, oldOrderAmount, newOrderAmount);
         }
 
+        // 사전 검증: 매도 가능 수량 확인 (매도 주문만)
+        if (existingOrder.getSide() == Side.SELL) {
+            long oldOrderQty = existingOrder.getOrderQty();
+            long qtyDifference = newQty - oldOrderQty;
+
+            // 수량이 증가하는 경우 매도 가능 수량 확인
+            if (qtyDifference > 0) {
+                long currentSellableQty = sellableQuantityService.getSellableQuantity(userId, existingOrder.getStockCode());
+                // 현재 매도 가능 수량 + 기존 주문 수량이 새 주문 수량보다 적으면 실패
+                if (currentSellableQty + oldOrderQty < newQty) {
+                    throw new IllegalArgumentException("Insufficient sellable quantity for order update");
+                }
+            }
+
+            log.debug("Sellable quantity validation passed: updating sell order from {} to {}", oldOrderQty, newQty);
+        }
+
         // 모든 검증 통과 후 OrderBook에서 제거
         boolean removedFromBook = orderBookService.cancelOrder(existingOrder.getStockCode(), orderId);
         if (!removedFromBook) {
@@ -155,6 +173,26 @@ public class OrderServiceImpl implements OrderService {
 
             log.info("Cash balance adjusted for order update: old amount {}, new amount {}",
                     oldOrderAmount, newOrderAmount);
+        }
+
+        // 매도 가능 수량 처리 (매도 주문만)
+        if (existingOrder.getSide() == Side.SELL) {
+            long oldOrderQty = existingOrder.getOrderQty();
+            long qtyDifference = newQty - oldOrderQty;
+
+            // 기존 주문 수량 복구
+            sellableQuantityService.addSellableQuantity(userId, existingOrder.getStockCode(), oldOrderQty);
+
+            // 새 주문 수량 차감
+            boolean success = sellableQuantityService.reduceSellableQuantity(userId, existingOrder.getStockCode(), newQty);
+            if (!success) {
+                // 실패 시 복구했던 수량 다시 차감 (롤백)
+                sellableQuantityService.reduceSellableQuantity(userId, existingOrder.getStockCode(), oldOrderQty);
+                throw new IllegalArgumentException("Failed to adjust sellable quantity for order update");
+            }
+
+            log.info("Sellable quantity adjusted for order update: old qty {}, new qty {}",
+                    oldOrderQty, newQty);
         }
 
         // 기존 주문을 삭제로 표시
@@ -221,6 +259,13 @@ public class OrderServiceImpl implements OrderService {
                 cashBalanceService.updateCashBalance(userId,
                         cashBalanceService.getCashBalance(userId) + refundAmount);
                 log.info("Should refund {} to user {} for cancelled order {}", refundAmount, userId, orderId);
+            }
+
+            // 매도 주문인 경우 매도 가능 수량 복구
+            if (existingOrder.getSide() == Side.SELL) {
+                sellableQuantityService.addSellableQuantity(userId, existingOrder.getStockCode(), existingOrder.getOrderQty());
+                log.info("Restored {} sellable quantity to user {} for cancelled sell order {}",
+                        existingOrder.getOrderQty(), userId, orderId);
             }
         }
 
