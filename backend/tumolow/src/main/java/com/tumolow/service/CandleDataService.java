@@ -302,7 +302,7 @@ public class CandleDataService {
                         minuteCandleRepository.save(candle);
                         ++saveCnt;
                     } catch (Exception e) {
-                        log.warn("Failed to save candle: {}", e.getMessage());
+                        log.debug("Failed to save candle: {}", e.getMessage());
                     }
                 }
                 log.info("Saved {} minute candles for stock: {}", saveCnt, stockCode);
@@ -340,7 +340,7 @@ public class CandleDataService {
                         minuteCandleRepository.save(candle);
                         ++saveCnt;
                     } catch (Exception e) {
-                        log.warn("Failed to save candle: {}", e.getMessage());
+                        log.debug("Failed to save candle: {}", e.getMessage());
                     }
                 }
                 log.info("Saved {} minute candles for stock: {}", saveCnt, stockCode);
@@ -470,7 +470,7 @@ public class CandleDataService {
                     .volume(parseLong(item.getVolume()))
                     .build();
         } catch (Exception e) {
-            log.warn("Failed to convert minute candle data for stock {}: {}", stockCode, e.getMessage());
+            log.debug("Failed to convert minute candle data for stock {}: {}", stockCode, e.getMessage());
             return null;
         }
     }
