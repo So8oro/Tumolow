@@ -2,13 +2,17 @@
  * 체결 정보 타입 정의
  */
 export interface TradeExecution {
-  execId: number;
-  orderId: number;
-  stockCode: string;
-  execPrice: number;
-  execQty: number;
-  execTotPrice: number;
-  execTime: number;
+  stockCode: string; // 종목코드
+  price: number; // 현재가
+  high: number; // 고가
+  low: number; // 저가
+  open: number; // 시가
+  standard: number; // 기준가
+  change: number; // 전일대비
+  changeRate: number; // 등락률(%)
+  volume: number; // 거래량
+  amount: number; // 거래대금
+  baseTime: number; // 기준 시각(타임스탬프)
 }
 
 /**

@@ -8,7 +8,7 @@ describe('TradeExecutionHeader', () => {
     render(<TradeExecutionHeader />);
 
     expect(screen.getByText('체결가')).toBeInTheDocument();
-    expect(screen.getByText('체결량')).toBeInTheDocument();
+    expect(screen.getByText('누적 체결량')).toBeInTheDocument();
     expect(screen.getByText('등락률')).toBeInTheDocument();
     expect(screen.getByText('시간')).toBeInTheDocument();
   });
@@ -23,7 +23,7 @@ describe('TradeExecutionHeader', () => {
 
     const headerContainer = headerTexts[0];
     expect(headerContainer).toHaveTextContent('체결가');
-    expect(headerContainer).toHaveTextContent('체결량');
+    expect(headerContainer).toHaveTextContent('누적 체결량');
     expect(headerContainer).toHaveTextContent('등락률');
     expect(headerContainer).toHaveTextContent('시간');
   });
@@ -39,7 +39,7 @@ describe('TradeExecutionHeader', () => {
     // 체결량 컬럼 (20%)
     const qtyColumns = container.querySelectorAll('.w-\\[20\\%\\]');
     expect(qtyColumns).toHaveLength(3);
-    expect(qtyColumns[0]).toHaveTextContent('체결량');
+    expect(qtyColumns[0]).toHaveTextContent('누적 체결량');
     expect(qtyColumns[1]).toHaveTextContent('등락률');
     expect(qtyColumns[2]).toHaveTextContent('시간');
   });

@@ -41,10 +41,9 @@ public class StockSSEServiceImpl implements StockSSEService {
         sseEmitter.onCompletion(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
         sseEmitter.onTimeout(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
 
-//        TODO: SSE 중복 연결 허용됨 수정 필요
-//        if (emitterRepository.findByTopicAndEmitterId(topic, emitterId).isPresent()) {
-//            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
-//        }
+        if (emitterRepository.findByTopicAndEmitterId(topic, emitterId).isPresent()) {
+            emitterRepository.deleteByTopicAndEmitterId(topic, emitterId);
+        }
 
         emitterRepository.addSseEmitter(topic, emitterId, sseEmitter);
 

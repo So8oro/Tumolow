@@ -18,8 +18,12 @@ import {
   getIntervalMs,
 } from '@/widgets/stockChart/lib/chartUtils';
 import { useTradeExecution } from '@/entities/tradeExecution/model/hooks';
+import { useTradeExecutionSSEProvider } from '@/entities/tradeExecution/model/useTradeExecutionSSEProvider';
+import { useTradeExecutionSubscription } from '@/entities/tradeExecution/model/useTradeExecutionSubscription';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 import InterestStockButton from '@/entities/interestStock/ui/InterestStockButton';
 import useUserStore from '@/entities/user/model/useUserStore';
+import { getMarketStatus, getMarketStatusStyles } from '@/shared/lib/marketUtils';
 
 interface RealtimeStockChartProps {
   stockCode: string;
@@ -30,6 +34,10 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 }) => {
   const chartRef = useRef<any>(null);
   const stock = useStockMetadata(stockCode);
+  
+  // 장중/장마감 상태
+  const marketStatus = getMarketStatus();
+  const statusStyles = getMarketStatusStyles(marketStatus);
 
   // 내부 상태
   const initialLoaded = useRef(false);
@@ -59,8 +67,12 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
     error,
   } = useStockChartData(stockCode, currentInterval);
 
-  // 실시간 체결 정보 훅
-  const { data: tradeExecutions = [] } = useTradeExecution(stockCode);
+  // SSE 연결 관리 (구독자 수 관리)
+  useTradeExecutionSSEProvider(stockCode);
+
+  // 스토어에서 체결 정보 구독
+  const { executions: tradeExecutions = [] } =
+    useTradeExecutionSubscription(stockCode);
 
   // interval 변경 시 차트 데이터 초기화
   useEffect(() => {
@@ -78,12 +90,12 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
   // 체결 정보를 기반으로 OHLC 계산하는 함수
   const calculateOHLCFromExecutions = useCallback(
-    (executions: any[], intervalTime: number) => {
+    (executions: TradeExecution[], intervalTime: number) => {
       if (!executions || executions.length === 0) return null;
 
       // 해당 시간대의 체결 정보만 필터링
       const intervalExecutions = executions.filter(exec => {
-        const execTime = exec.execTime;
+        const execTime = exec.baseTime;
         const isInInterval =
           execTime >= intervalTime &&
           execTime < intervalTime + getIntervalMs(currentInterval);
@@ -95,7 +107,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
             intervalTime + getIntervalMs(currentInterval),
           ).toLocaleTimeString(),
           isInInterval,
-          execPrice: exec.execPrice,
+          execPrice: exec.price,
         });
 
         return isInInterval;
@@ -104,18 +116,18 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
       if (intervalExecutions.length === 0) return null;
 
       // 시간순으로 정렬
-      intervalExecutions.sort((a, b) => a.execTime - b.execTime);
+      intervalExecutions.sort((a, b) => a.baseTime - b.baseTime);
 
       const firstExecution = intervalExecutions[0];
       const lastExecution = intervalExecutions[intervalExecutions.length - 1];
 
       // OHLC 계산
-      const open = firstExecution.execPrice;
-      const close = lastExecution.execPrice;
-      const high = Math.max(...intervalExecutions.map(exec => exec.execPrice));
-      const low = Math.min(...intervalExecutions.map(exec => exec.execPrice));
+      const open = firstExecution.price;
+      const close = lastExecution.price;
+      const high = Math.max(...intervalExecutions.map(exec => exec.price));
+      const low = Math.min(...intervalExecutions.map(exec => exec.price));
       const volume = intervalExecutions.reduce(
-        (sum, exec) => sum + exec.execQty,
+        (sum, exec) => sum + exec.volume,
         0,
       );
 
@@ -127,9 +139,9 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
         low,
         close,
         executions: intervalExecutions.map(exec => ({
-          time: new Date(exec.execTime).toLocaleTimeString(),
-          price: exec.execPrice,
-          qty: exec.execQty,
+          time: new Date(exec.baseTime).toLocaleTimeString(),
+          price: exec.price,
+          qty: exec.volume,
         })),
       });
 
@@ -170,15 +182,15 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
     // 최신 체결 정보 가져오기
     const latestExecution = tradeExecutions[0];
-    const execTime = latestExecution.execTime;
-    const execPrice = latestExecution.execPrice;
+    const execTime = latestExecution.baseTime;
+    const execPrice = latestExecution.price;
 
     // 체결 시간을 기준으로 해당하는 인터벌 시간 계산
     const execIntervalTime = Math.floor(execTime / intervalMs) * intervalMs;
 
     // 해당 시간대의 모든 체결 정보 필터링
     const intervalExecutions = tradeExecutions.filter(exec => {
-      const execTime = exec.execTime;
+      const execTime = exec.baseTime;
       return (
         execTime >= execIntervalTime && execTime < execIntervalTime + intervalMs
       );
@@ -190,13 +202,13 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
     }
 
     // 시간순으로 정렬
-    intervalExecutions.sort((a, b) => a.execTime - b.execTime);
+    intervalExecutions.sort((a, b) => a.baseTime - b.baseTime);
 
     // OHLC 계산
     const firstExecution = intervalExecutions[0];
     const lastExecution = intervalExecutions[intervalExecutions.length - 1];
-    const high = Math.max(...intervalExecutions.map(exec => exec.execPrice));
-    const low = Math.min(...intervalExecutions.map(exec => exec.execPrice));
+    const high = Math.max(...intervalExecutions.map(exec => exec.price));
+    const low = Math.min(...intervalExecutions.map(exec => exec.price));
 
     console.log('체결 정보 기반 시간 비교:', {
       execTime: new Date(execTime).toLocaleTimeString(),
@@ -206,7 +218,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
       shouldCreateNewCandle: execIntervalTime > lastTime,
       execPrice: execPrice,
       // OHLC 정보
-      open: firstExecution.execPrice,
+      open: firstExecution.price,
       high: high,
       low: low,
       close: execPrice,
@@ -219,7 +231,7 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
 
       const newPoint = [
         execIntervalTime,
-        firstExecution.execPrice, // open = 첫 번째 체결가
+        firstExecution.price, // open = 첫 번째 체결가
         high, // high = 최고 체결가
         low, // low = 최저 체결가
         execPrice, // close = 마지막 체결가
@@ -443,8 +455,6 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
     }
   }, [tradeExecutions, updateRealtimeData]);
 
-  // setInterval 제거로 인한 정리 코드 불필요
-
   // 로딩 상태일 때 스켈레톤 표시
   if (isLoading) {
     return <StockChartSkeleton />;
@@ -471,9 +481,9 @@ const RealtimeStockChart: React.FC<RealtimeStockChartProps> = ({
           <h3 className="text-[15px] font-semibold text-gray-900">
             실시간 차트
           </h3>
-          <div className="flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-xs text-green-700">
-            <div className="h-2 w-2 animate-pulse rounded-full bg-green-500"></div>
-            실시간
+          <div className={statusStyles.container}>
+            <div className={statusStyles.dot}></div>
+            {marketStatus}
           </div>
         </div>
 

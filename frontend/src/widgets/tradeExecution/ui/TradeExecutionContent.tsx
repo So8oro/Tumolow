@@ -38,7 +38,7 @@ const TradeExecutionContent: React.FC<TradeExecutionContentProps> = ({
           <div className="divide-y divide-gray-100">
             {executions.map((execution, index) => (
               <div
-                key={execution.execId}
+                key={execution.baseTime}
                 className={index === executions.length - 1 ? 'mb-0' : ''}
               >
                 <TradeExecutionRow

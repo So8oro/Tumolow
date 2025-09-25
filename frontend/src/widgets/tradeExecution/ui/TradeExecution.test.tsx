@@ -3,6 +3,13 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import TradeExecution from './TradeExecution';
 import { TradeExecution as TradeExecutionType } from '@/entities/tradeExecution/model/types';
+import { isMarketClosed, getMarketCloseMessage } from '@/shared/lib/marketUtils';
+
+// Mock marketUtils
+jest.mock('@/shared/lib/marketUtils', () => ({
+  isMarketClosed: jest.fn(),
+  getMarketCloseMessage: jest.fn(),
+}));
 
 // Mock TradeExecutionTable 컴포넌트
 jest.mock('./TradeExecutionTable', () => {
@@ -25,25 +32,47 @@ jest.mock('./TradeExecutionTable', () => {
   };
 });
 
+const mockIsMarketClosed = isMarketClosed as jest.MockedFunction<
+  typeof isMarketClosed
+>;
+const mockGetMarketCloseMessage = getMarketCloseMessage as jest.MockedFunction<
+  typeof getMarketCloseMessage
+>;
+
 describe('TradeExecution', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // 기본값 설정 - 장중 시간으로 설정
+    mockIsMarketClosed.mockReturnValue(false);
+    mockGetMarketCloseMessage.mockReturnValue('장이 마감되었습니다');
+  });
+
   const mockExecutions: TradeExecutionType[] = [
     {
-      execId: 1,
-      orderId: 1001,
       stockCode: 'A005930',
-      execPrice: 81000,
-      execQty: 100,
-      execTotPrice: 8100000,
-      execTime: 1640995200000, // 2022-01-01 00:00:00
+      price: 81000,
+      high: 82000,
+      low: 80000,
+      open: 80500,
+      standard: 80000,
+      change: 1000,
+      changeRate: 1.25,
+      volume: 100,
+      amount: 8100000,
+      baseTime: 1640995200000, // 2022-01-01 00:00:00
     },
     {
-      execId: 2,
-      orderId: 1002,
       stockCode: 'A005930',
-      execPrice: 82000,
-      execQty: 200,
-      execTotPrice: 16400000,
-      execTime: 1640995260000, // 2022-01-01 00:01:00
+      price: 82000,
+      high: 83000,
+      low: 81000,
+      open: 81500,
+      standard: 81000,
+      change: 1000,
+      changeRate: 1.23,
+      volume: 200,
+      amount: 16400000,
+      baseTime: 1640995260000, // 2022-01-01 00:01:00
     },
   ];
 
