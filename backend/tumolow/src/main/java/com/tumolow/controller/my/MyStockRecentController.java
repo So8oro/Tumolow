@@ -6,6 +6,7 @@ import com.tumolow.dto.StockInfo;
 import com.tumolow.dto.response.my.MyStockRecentItem;
 import com.tumolow.dto.response.my.MyStockRecentOutResponse;
 import com.tumolow.service.StockInfoService;
+import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class MyStockRecentController {
 
     private static final Logger log = LoggerFactory.getLogger(MyStockRecentController.class);
-    private static final String RECENT_STOCK_LIST_COOKIE = "RECENT_STOCK_LIST_KEY";
+    private static final String RECENT_STOCK_LIST_COOKIE = "recentStock";
 
     private final StockInfoService stockInfoService;
     private final ObjectMapper objectMapper;
@@ -82,17 +83,19 @@ public class MyStockRecentController {
             return List.of();
         }
         try {
-            // 쿠키는 stringify된 JSON 배열 문자열로 저장됨
-            List<String> parsed = objectMapper.readValue(cookieValue, new TypeReference<List<String>>() {});
+            // URL 디코딩 후(JSON 배열 문자열) 파싱 시도
+            String decoded = URLDecoder.decode(cookieValue, "UTF-8");
+            List<String> parsed = objectMapper.readValue(decoded, new TypeReference<List<String>>() {});
             return parsed != null ? parsed : List.of();
         } catch (Exception ex) {
             // 작은따옴표로 stringify된 경우를 대비해 대체 파싱 시도
             try {
-                String normalized = cookieValue.replace('\'', '"');
+                String decoded = URLDecoder.decode(cookieValue, "UTF-8");
+                String normalized = decoded.replace('\'', '"');
                 List<String> parsed = objectMapper.readValue(normalized, new TypeReference<List<String>>() {});
                 return parsed != null ? parsed : List.of();
             } catch (Exception nested) {
-                log.warn("Failed to parse RECENT_STOCK_LIST_KEY cookie. value={}", cookieValue);
+                log.warn("Failed to parse '{}' cookie. value={}", RECENT_STOCK_LIST_COOKIE, cookieValue);
                 return List.of();
             }
         }

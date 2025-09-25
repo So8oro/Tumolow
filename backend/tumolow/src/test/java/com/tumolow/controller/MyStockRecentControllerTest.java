@@ -45,7 +45,7 @@ class MyStockRecentControllerTest {
     @DisplayName("GET /api/my/stockrecent: 쿠키에 따라 Out 배열 반환")
     void getRecentStocks_ShouldReturnOutArray() throws Exception {
         // Given
-        Cookie cookie = new Cookie("RECENT_STOCK_LIST_KEY", "[\"005930\",\"096530\"]");
+        Cookie cookie = new Cookie("recentStock", "[\"005930\",\"096530\"]");
 
         given(stockInfoService.getStockInfo("005930")).willReturn(Optional.of(
                 StockInfo.builder().stockCode("005930").price(60100L).change(-900L).changeRate(-1.48).build()
@@ -87,7 +87,7 @@ class MyStockRecentControllerTest {
     @Test
     @DisplayName("GET /api/my/stockrecent: 잘못된 JSON 쿠키면 빈 Out")
     void getRecentStocks_InvalidCookie_ShouldReturnEmpty() throws Exception {
-        Cookie cookie = new Cookie("RECENT_STOCK_LIST_KEY", "invalid_json");
+        Cookie cookie = new Cookie("recentStock", "invalid_json");
 
         mockMvc.perform(get("/api/my/stockrecent")
                         .with(user(principal(1L)))
@@ -104,7 +104,7 @@ class MyStockRecentControllerTest {
     @DisplayName("GET /api/my/stockrecent: 작은따옴표 JSON도 파싱")
     void getRecentStocks_SingleQuotedJson_ShouldParse() throws Exception {
         // Given: 작은따옴표 문자열 JSON
-        Cookie cookie = new Cookie("RECENT_STOCK_LIST_KEY", "['005930','096530']");
+        Cookie cookie = new Cookie("recentStock", "['005930','096530']");
 
         given(stockInfoService.getStockInfo("005930")).willReturn(Optional.of(
                 StockInfo.builder().stockCode("005930").price(60100L).change(-900L).changeRate(-1.48).build()
@@ -127,7 +127,7 @@ class MyStockRecentControllerTest {
     @DisplayName("GET /api/my/stockrecent: 중복 제거 및 순서 보존")
     void getRecentStocks_Duplicates_ShouldDeduplicateAndPreserveOrder() throws Exception {
         // Given: 중복 포함
-        Cookie cookie = new Cookie("RECENT_STOCK_LIST_KEY", "[\"005930\",\"096530\",\"005930\"]");
+        Cookie cookie = new Cookie("recentStock", "[\"005930\",\"096530\",\"005930\"]");
 
         given(stockInfoService.getStockInfo("005930")).willReturn(Optional.of(
                 StockInfo.builder().stockCode("005930").price(60100L).change(-900L).changeRate(-1.48).build()
@@ -144,6 +144,31 @@ class MyStockRecentControllerTest {
                 .andExpect(jsonPath("$.Out.length()").value(2))
                 .andExpect(jsonPath("$.Out[0].stockCode").value("005930"))
                 .andExpect(jsonPath("$.Out[1].stockCode").value("096530"));
+    }
+
+    @Test
+    @DisplayName("GET /api/my/stockrecent: URL 인코딩된 쿠키 값도 파싱")
+    void getRecentStocks_UrlEncodedCookie_ShouldDecodeAndParse() throws Exception {
+        // Given: 브라우저에서 전송되는 퍼센트 인코딩 형태의 쿠키 값
+        String encoded = "[%22034220%22%2C%22003670%22]"; // ["034220","003670"]
+        Cookie cookie = new Cookie("recentStock", encoded);
+
+        given(stockInfoService.getStockInfo("034220")).willReturn(Optional.of(
+                StockInfo.builder().stockCode("034220").price(1000L).change(10L).changeRate(1.0).build()
+        ));
+        given(stockInfoService.getStockInfo("003670")).willReturn(Optional.of(
+                StockInfo.builder().stockCode("003670").price(2000L).change(-20L).changeRate(-1.0).build()
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/my/stockrecent")
+                        .with(user(principal(1L)))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .cookie(cookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.Out").isArray())
+                .andExpect(jsonPath("$.Out[0].stockCode").value("034220"))
+                .andExpect(jsonPath("$.Out[1].stockCode").value("003670"));
     }
 }
 
