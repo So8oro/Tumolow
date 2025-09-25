@@ -15,7 +15,7 @@ interface RealtimeCategoryAction {
 }
 
 const initialState: RealtimeCategoryState = {
-  realtimeCategoryState: RealtimeCategoryLabel.amount,
+  realtimeCategoryState: RealtimeCategoryLabel.up,
 };
 
 const useRealtimeCategoryStore = create<

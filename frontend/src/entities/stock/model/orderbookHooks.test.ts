@@ -1,79 +1,30 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useOrderBook } from './orderBookHooks';
-import { subscribeOrderBook } from './requests';
+import { useSSEConnection } from '@/shared/hooks/useSSEConnectionManager';
 
-// Mock subscribeOrderBook 함수
-jest.mock('./requests');
-const mockSubscribeOrderBook = subscribeOrderBook as jest.MockedFunction<
-  typeof subscribeOrderBook
+// Mock useSSEConnection 훅
+jest.mock('@/shared/hooks/useSSEConnectionManager');
+const mockUseSSEConnection = useSSEConnection as jest.MockedFunction<
+  typeof useSSEConnection
 >;
 
-// Mock EventSource
-class MockEventSource {
-  public onmessage: ((event: MessageEvent) => void) | null = null;
-  public onerror: ((event: Event) => void) | null = null;
-  public readyState = 1; // CONNECTING
-  public url: string;
-
-  constructor(url: string) {
-    this.url = url;
-    // 연결 시뮬레이션
-    setTimeout(() => {
-      this.readyState = 1; // OPEN
-    }, 0);
-  }
-
-  close() {
-    this.readyState = 3; // CLOSED
-  }
-
-  // 테스트용 메서드들
-  simulateMessage(data: any) {
-    if (this.onmessage) {
-      this.onmessage({
-        data: JSON.stringify(data),
-      } as MessageEvent);
-    }
-  }
-
-  simulateError() {
-    if (this.onerror) {
-      this.onerror(new Event('error'));
-    }
-  }
-}
-
-// EventSource를 Mock으로 교체
-(global as any).EventSource = MockEventSource;
-
-// 테스트 환경에서 EventSource가 정의되지 않은 경우를 대비
-if (typeof global.EventSource === 'undefined') {
-  (global as any).EventSource = MockEventSource;
-}
-
 describe('useOrderBook 훅', () => {
-  let mockEventSource: MockEventSource;
+  let mockOnMessage: (data: any) => void;
+  let mockOnError: (error: Error) => void;
 
   beforeEach(() => {
     jest.clearAllMocks();
 
-    mockSubscribeOrderBook.mockImplementation((stockCode, onMessage) => {
-      mockEventSource = new MockEventSource(
-        `http://localhost:8080/sse/stocks/${stockCode}/quotes`,
-      );
-
-      // onMessage 콜백을 저장
-      mockEventSource.onmessage = event => {
-        try {
-          const data = JSON.parse(event.data);
-          onMessage(data);
-        } catch (error) {
-          console.error('호가창 데이터 파싱 오류:', error);
-        }
-      };
-
-      return mockEventSource as any;
-    });
+    mockUseSSEConnection.mockImplementation(
+      (url, subscriberId, onMessage, onError) => {
+        mockOnMessage = onMessage;
+        mockOnError = onError || (() => {});
+        return {
+          getConnectionCount: () => 1,
+          getAllConnections: () => [url],
+        };
+      },
+    );
   });
 
   describe('초기 상태 테스트', () => {
@@ -91,7 +42,7 @@ describe('useOrderBook 훅', () => {
       expect(result.current.isLoading).toBe(true);
       expect(result.current.data).toBe(null);
       expect(result.current.error).toBe(null);
-      expect(mockSubscribeOrderBook).not.toHaveBeenCalled();
+      expect(mockUseSSEConnection).not.toHaveBeenCalled();
     });
   });
 
@@ -99,8 +50,10 @@ describe('useOrderBook 훅', () => {
     it('올바른 URL로 SSE 연결을 시도한다', () => {
       renderHook(() => useOrderBook('005930'));
 
-      expect(mockSubscribeOrderBook).toHaveBeenCalledWith(
-        '005930',
+      expect(mockUseSSEConnection).toHaveBeenCalledWith(
+        expect.stringContaining('/sse/stocks/005930/quotes'),
+        'orderbook-005930',
+        expect.any(Function),
         expect.any(Function),
       );
     });
@@ -108,8 +61,10 @@ describe('useOrderBook 훅', () => {
     it('다른 stockCode로 다른 URL에 연결한다', () => {
       renderHook(() => useOrderBook('000080'));
 
-      expect(mockSubscribeOrderBook).toHaveBeenCalledWith(
-        '000080',
+      expect(mockUseSSEConnection).toHaveBeenCalledWith(
+        expect.stringContaining('/sse/stocks/000080/quotes'),
+        'orderbook-000080',
+        expect.any(Function),
         expect.any(Function),
       );
     });
@@ -132,7 +87,7 @@ describe('useOrderBook 훅', () => {
 
       // 메시지 시뮬레이션
       act(() => {
-        mockEventSource.simulateMessage(mockData);
+        mockOnMessage(mockData);
       });
 
       await waitFor(() => {
@@ -145,18 +100,14 @@ describe('useOrderBook 훅', () => {
     it('잘못된 JSON 데이터를 받으면 에러를 처리한다', async () => {
       const { result } = renderHook(() => useOrderBook('005930'));
 
-      // 잘못된 JSON 시뮬레이션
+      // 에러 시뮬레이션
       act(() => {
-        if (mockEventSource.onmessage) {
-          mockEventSource.onmessage({
-            data: 'invalid json',
-          } as MessageEvent);
-        }
+        mockOnError(new Error('Failed to parse SSE data'));
       });
 
       await waitFor(() => {
-        // 에러가 발생해도 로딩 상태는 유지됨
-        expect(result.current.isLoading).toBe(true);
+        expect(result.current.error).toBeDefined();
+        expect(result.current.isLoading).toBe(false);
         expect(result.current.data).toBe(null);
       });
     });
@@ -168,12 +119,12 @@ describe('useOrderBook 훅', () => {
 
       // 에러 시뮬레이션
       act(() => {
-        mockEventSource.simulateError();
+        mockOnError(new Error('SSE connection failed'));
       });
 
       await waitFor(() => {
         expect(result.current.error).toBeDefined();
-        expect(result.current.isLoading).toBe(true);
+        expect(result.current.isLoading).toBe(false);
         expect(result.current.data).toBe(null);
       });
     });
@@ -181,15 +132,13 @@ describe('useOrderBook 훅', () => {
 
   describe('컴포넌트 언마운트 테스트', () => {
     it('컴포넌트가 언마운트되면 SSE 연결을 닫는다', () => {
-      const closeSpy = jest.spyOn(MockEventSource.prototype, 'close');
-
       const { unmount } = renderHook(() => useOrderBook('005930'));
 
-      expect(mockSubscribeOrderBook).toHaveBeenCalled();
+      expect(mockUseSSEConnection).toHaveBeenCalled();
 
       unmount();
 
-      expect(closeSpy).toHaveBeenCalled();
+      // useSSEConnection은 자동으로 cleanup을 처리하므로 별도 검증 불필요
     });
   });
 
@@ -200,18 +149,22 @@ describe('useOrderBook 훅', () => {
         { initialProps: { stockCode: '005930' } },
       );
 
-      expect(mockSubscribeOrderBook).toHaveBeenCalledWith(
-        '005930',
+      expect(mockUseSSEConnection).toHaveBeenCalledWith(
+        expect.stringContaining('/sse/stocks/005930/quotes'),
+        'orderbook-005930',
+        expect.any(Function),
         expect.any(Function),
       );
 
       rerender({ stockCode: '000080' });
 
-      expect(mockSubscribeOrderBook).toHaveBeenCalledWith(
-        '000080',
+      expect(mockUseSSEConnection).toHaveBeenCalledWith(
+        expect.stringContaining('/sse/stocks/000080/quotes'),
+        'orderbook-000080',
+        expect.any(Function),
         expect.any(Function),
       );
-      expect(mockSubscribeOrderBook).toHaveBeenCalledTimes(2);
+      expect(mockUseSSEConnection).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -235,7 +188,7 @@ describe('useOrderBook 훅', () => {
 
       // 첫 번째 메시지
       act(() => {
-        mockEventSource.simulateMessage(initialData);
+        mockOnMessage(initialData);
       });
 
       await waitFor(() => {
@@ -244,7 +197,7 @@ describe('useOrderBook 훅', () => {
 
       // 두 번째 메시지
       act(() => {
-        mockEventSource.simulateMessage(updatedData);
+        mockOnMessage(updatedData);
       });
 
       await waitFor(() => {

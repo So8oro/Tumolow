@@ -73,10 +73,10 @@ const mockOrderHistory: OrderHistoryItem[] = [
     orderPrice: 73000,
     orderQty: 8,
     stockCode: '000660',
-    status: 'PARTIAL_FILLED',
+    status: 'FILLED',
     execPrice: 73000,
-    execQty: 5,
-    execTotPrice: 365000,
+    execQty: 8,
+    execTotPrice: 584000,
     orderTime: Date.now() - 432000000, // 5일 전
     execTime: Date.now() - 431500000, // 5일 전 + 5분
   },
@@ -105,6 +105,62 @@ const mockOrderHistory: OrderHistoryItem[] = [
     stockCode: '003030',
     status: 'PENDING',
     orderTime: Date.now() - 1800000, // 30분 전
+  },
+  // 시장가 대기 주문들 추가
+  {
+    orderId: 100008,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'MARKET',
+    orderPrice: 0, // 시장가는 가격이 0
+    orderQty: 15,
+    stockCode: '005930',
+    status: 'PENDING',
+    orderTime: Date.now() - 900000, // 15분 전
+  },
+  {
+    orderId: 100009,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'MARKET',
+    orderPrice: 0,
+    orderQty: 25,
+    stockCode: '000660',
+    status: 'PENDING',
+    orderTime: Date.now() - 600000, // 10분 전
+  },
+  {
+    orderId: 100010,
+    side: 'SELL',
+    orderType: 'NORMAL',
+    priceType: 'MARKET',
+    orderPrice: 0,
+    orderQty: 8,
+    stockCode: '035420',
+    status: 'PENDING',
+    orderTime: Date.now() - 300000, // 5분 전
+  },
+  {
+    orderId: 100011,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'MARKET',
+    orderPrice: 0,
+    orderQty: 20,
+    stockCode: '207940',
+    status: 'PENDING',
+    orderTime: Date.now() - 120000, // 2분 전
+  },
+  {
+    orderId: 100012,
+    side: 'BUY',
+    orderType: 'NORMAL',
+    priceType: 'MARKET',
+    orderPrice: 0,
+    orderQty: 12,
+    stockCode: '006400',
+    status: 'PENDING',
+    orderTime: Date.now() - 60000, // 1분 전
   },
 ];
 

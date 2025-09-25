@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const FIVE_SECONDS_IN_MS = 5 * 1000;
 
 export const useRealtimeChart = (
-  sortBy: string = '거래대금',
+  sortBy: string = '급상승',
   options?: {
     refetchInterval?: number;
     refetchIntervalInBackground?: boolean;

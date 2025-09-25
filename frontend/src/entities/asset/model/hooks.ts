@@ -21,14 +21,14 @@ export const useCashBalance = () => {
 
 // 보유종목 조회 훅
 export const useHoldings = () => {
-  const { data, error } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['holdings'],
     queryFn: getHoldings,
     staleTime: TEN_SECONDS_IN_MS,
     retry: false,
   });
 
-  return { data, error };
+  return { data, isLoading, error };
 };
 
 // 자산 데이터를 함께 조회하는 훅

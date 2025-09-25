@@ -9,6 +9,7 @@ import {
 import { useCreateOrder } from '@/entities/order/model/hooks';
 import { useOrderStore } from '@/shared/store/orderStore';
 import { useCashBalance } from '@/entities/user/model/hooks';
+import { useHoldings } from '@/entities/asset/model/hooks';
 import useUserStore from '@/entities/user/model/useUserStore';
 
 const OrderForm: React.FC<OrderFormProps> = ({
@@ -27,10 +28,33 @@ const OrderForm: React.FC<OrderFormProps> = ({
   const { nickname } = useUserStore();
   const { data: cashBalance, isLoading: isCashBalanceLoading } =
     useCashBalance();
+  const { data: holdings, isLoading: isHoldingsLoading } = useHoldings();
   const navigate = useNavigate();
 
   // 전역 상태
   const { orderPrice, setOrderPrice } = useOrderStore();
+
+  // 현재 종목의 보유 수량 조회
+  const getCurrentHoldingQty = () => {
+    if (!holdings?.Out) return 0;
+    const holding = holdings.Out.find(h => h.stockCode === stockCode);
+    return holding?.qty || 0;
+  };
+
+  // 최대 수량 계산 (매수/매도 구분)
+  const getMaxQty = () => {
+    if (side === 'BUY') {
+      // 매수: 현금 잔고 기준
+      if (!cashBalance?.cashBalance) return 0;
+      const currentOrderPrice =
+        priceType === 'LIMIT' ? orderPrice : currentPrice;
+      if (currentOrderPrice <= 0) return 0;
+      return Math.floor(cashBalance.cashBalance / currentOrderPrice);
+    } else {
+      // 매도: 보유 수량 기준
+      return getCurrentHoldingQty();
+    }
+  };
 
   // 현재가 변동 시 지정가 기본값 갱신 (전역 상태가 0일 때만)
   useEffect(() => {
@@ -46,52 +70,37 @@ const OrderForm: React.FC<OrderFormProps> = ({
     }
   }, [priceType, currentPrice, setOrderPrice]);
 
-  // 가격 변경 시 수량 재계산 (구매 가능 금액 대비)
+  // 가격 변경 시 수량 재계산 (매수/매도 구분)
   useEffect(() => {
-    if (!cashBalance?.cashBalance) return;
-
-    const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
-    if (currentOrderPrice <= 0) return;
-
-    // 현재 수량으로 계산된 총 금액
-    const currentTotalAmount = orderQty * currentOrderPrice;
-
-    // 구매 가능 금액을 초과하는 경우 수량 조정
-    if (currentTotalAmount > cashBalance.cashBalance) {
-      const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
-      if (maxQty >= 1) {
-        setOrderQty(maxQty);
-      }
+    const maxQty = getMaxQty();
+    if (maxQty > 0 && orderQty > maxQty) {
+      setOrderQty(maxQty);
     }
-  }, [orderPrice, currentPrice, priceType, cashBalance?.cashBalance]);
+  }, [
+    orderPrice,
+    currentPrice,
+    priceType,
+    side,
+    cashBalance?.cashBalance,
+    holdings?.Out,
+  ]);
 
   // 수량 조절
   const handleQtyChange = (value: number) => {
     const newQty = Math.max(1, value);
+    const maxQty = getMaxQty();
 
-    // 구매 가능 금액 검증
-    if (cashBalance?.cashBalance) {
-      const currentOrderPrice =
-        priceType === 'LIMIT' ? orderPrice : currentPrice;
-      if (currentOrderPrice > 0) {
-        const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
-        setOrderQty(Math.min(newQty, maxQty));
-        return;
-      }
+    if (maxQty > 0) {
+      setOrderQty(Math.min(newQty, maxQty));
+    } else {
+      setOrderQty(newQty);
     }
-
-    setOrderQty(newQty);
   };
 
   const handleQtyPercentage = (percentage: number) => {
-    if (!cashBalance?.cashBalance) return;
+    const maxQty = getMaxQty();
+    if (maxQty <= 0) return;
 
-    // 현재 가격 (지정가면 orderPrice, 시장가면 currentPrice)
-    const currentOrderPrice = priceType === 'LIMIT' ? orderPrice : currentPrice;
-    if (currentOrderPrice <= 0) return;
-
-    // 구매 가능 금액 대비 수량 계산
-    const maxQty = Math.floor(cashBalance.cashBalance / currentOrderPrice);
     const newQty = Math.floor((maxQty * percentage) / 100);
     setOrderQty(Math.max(1, newQty));
   };
@@ -228,19 +237,15 @@ const OrderForm: React.FC<OrderFormProps> = ({
         <div>
           <label className="mb-1 block text-xs text-gray-500">
             수량
-            {cashBalance?.cashBalance && (
-              <span className="ml-2 text-gray-400">
-                (최대:{' '}
-                {(() => {
-                  const currentOrderPrice =
-                    priceType === 'LIMIT' ? orderPrice : currentPrice;
-                  return currentOrderPrice > 0
-                    ? Math.floor(cashBalance.cashBalance / currentOrderPrice)
-                    : 0;
-                })()}
-                주)
-              </span>
-            )}
+            {(() => {
+              const maxQty = getMaxQty();
+              if (maxQty > 0) {
+                return (
+                  <span className="ml-2 text-gray-400">(최대: {maxQty}주)</span>
+                );
+              }
+              return null;
+            })()}
           </label>
           <div className="flex gap-1">
             <input
@@ -248,14 +253,7 @@ const OrderForm: React.FC<OrderFormProps> = ({
               value={orderQty}
               onChange={e => handleQtyChange(Number(e.target.value))}
               min={1}
-              max={(() => {
-                if (!cashBalance?.cashBalance) return undefined;
-                const currentOrderPrice =
-                  priceType === 'LIMIT' ? orderPrice : currentPrice;
-                return currentOrderPrice > 0
-                  ? Math.floor(cashBalance.cashBalance / currentOrderPrice)
-                  : undefined;
-              })()}
+              max={getMaxQty() || undefined}
               className="w-full border border-gray-300 px-3 py-2 text-center text-sm focus:outline-none"
             />
             <button
@@ -298,32 +296,71 @@ const OrderForm: React.FC<OrderFormProps> = ({
           </div>
         </div>
 
+        {/* 매도 시 보유 수량 안내 */}
+        {side === 'SELL' && getCurrentHoldingQty() === 0 && (
+          <div className="rounded-md border border-orange-200 bg-orange-50 p-3 text-sm text-orange-700">
+            <div className="flex items-center gap-2">
+              <span className="text-orange-500">⚠️</span>
+              <span>보유하지 않은 종목입니다. 매도할 수 없습니다.</span>
+            </div>
+          </div>
+        )}
+
         {/* 요약 */}
         <div className="rounded-md bg-gray-50 p-3 text-sm">
-          <div className="flex justify-between">
-            <span>구매가능 금액</span>
-            <span className="font-medium">
-              {isCashBalanceLoading ? (
-                <span className="text-gray-400">로딩 중...</span>
-              ) : (
-                `${(cashBalance?.cashBalance || 0).toLocaleString()}원`
-              )}
-            </span>
-          </div>
-          <div className="mt-1 flex justify-between">
-            <span>총 주문 금액</span>
-            <span className="font-medium">
-              {priceType === 'MARKET'
-                ? `${(currentPrice * orderQty).toLocaleString()}원 (예상)`
-                : `${(orderPrice * orderQty).toLocaleString()}원`}
-            </span>
-          </div>
+          {side === 'BUY' ? (
+            <>
+              <div className="flex justify-between">
+                <span>구매가능 금액</span>
+                <span className="font-medium">
+                  {isCashBalanceLoading ? (
+                    <span className="text-gray-400">로딩 중...</span>
+                  ) : (
+                    `${(cashBalance?.cashBalance || 0).toLocaleString()}원`
+                  )}
+                </span>
+              </div>
+              <div className="mt-1 flex justify-between">
+                <span>총 주문 금액</span>
+                <span className="font-medium">
+                  {priceType === 'MARKET'
+                    ? `${(currentPrice * orderQty).toLocaleString()}원 (예상)`
+                    : `${(orderPrice * orderQty).toLocaleString()}원`}
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-between">
+                <span>보유 수량</span>
+                <span className="font-medium">
+                  {isHoldingsLoading ? (
+                    <span className="text-gray-400">로딩 중...</span>
+                  ) : (
+                    `${getCurrentHoldingQty()}주`
+                  )}
+                </span>
+              </div>
+              <div className="mt-1 flex justify-between">
+                <span>총 주문 금액</span>
+                <span className="font-medium">
+                  {priceType === 'MARKET'
+                    ? `${(currentPrice * orderQty).toLocaleString()}원 (예상)`
+                    : `${(orderPrice * orderQty).toLocaleString()}원`}
+                </span>
+              </div>
+            </>
+          )}
         </div>
 
         {/* 하단 CTA 버튼 */}
         <button
           type="submit"
-          disabled={isLoading || orderQty <= 0}
+          disabled={
+            isLoading ||
+            orderQty <= 0 ||
+            (side === 'SELL' && getCurrentHoldingQty() === 0)
+          }
           className={`w-full rounded-md px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${
             side === 'BUY'
               ? 'bg-[#F04452] hover:bg-[#E03A47]'

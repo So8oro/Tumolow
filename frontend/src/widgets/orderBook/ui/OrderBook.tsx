@@ -3,6 +3,10 @@ import { Check, X } from 'lucide-react';
 import OrderBookRowContainer from './containers/OrderBookRowContainer';
 import { OrderBookRowData } from '@/entities/stock/model/orderBookTypes';
 import { formatNumber } from '@/shared/lib/orderBookUtils';
+import {
+  isMarketClosed,
+  getMarketCloseMessage,
+} from '@/shared/lib/marketUtils';
 
 interface OrderBookProps {
   rows: OrderBookRowData[];
@@ -75,6 +79,9 @@ const OrderBook: React.FC<OrderBookProps> = ({
   onPointerCancel,
   onPointerLeave,
 }) => {
+  const marketClosed = isMarketClosed();
+  const marketCloseMessage = getMarketCloseMessage();
+
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-sm">
       <SectionHeader
@@ -87,27 +94,41 @@ const OrderBook: React.FC<OrderBookProps> = ({
       />
 
       <div className="flex-1 overflow-hidden border-t border-gray-100">
-        <div
-          ref={scrollRef}
-          className="mx-auto h-full max-w-[520px] cursor-grab overflow-y-auto px-2 py-2 select-none"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerCancel}
-          onPointerLeave={onPointerLeave}
-        >
-          <div className="h-1" />
-          {rows.map(row => (
-            <OrderBookRowContainer
-              key={row.key}
-              row={row}
-              basePrice={basePrice}
-              maxAsk={maxAsk}
-              maxBid={maxBid}
-            />
-          ))}
-          <div className="h-1" />
-        </div>
+        {marketClosed ? (
+          <div className="flex h-full items-center justify-center">
+            <div className="text-center">
+              <div className="mb-2 text-2xl">🔒</div>
+              <div className="text-lg font-semibold text-gray-600">
+                {marketCloseMessage}
+              </div>
+              <div className="text-sm text-gray-500">
+                다음 거래일 오전 9시에 다시 시작됩니다
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div
+            ref={scrollRef}
+            className="mx-auto h-full max-w-[520px] cursor-grab overflow-y-auto px-2 py-2 select-none"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerCancel}
+            onPointerLeave={onPointerLeave}
+          >
+            <div className="h-1" />
+            {rows.map(row => (
+              <OrderBookRowContainer
+                key={row.key}
+                row={row}
+                basePrice={basePrice}
+                maxAsk={maxAsk}
+                maxBid={maxBid}
+              />
+            ))}
+            <div className="h-1" />
+          </div>
+        )}
       </div>
 
       <div className="border-t border-gray-100" />

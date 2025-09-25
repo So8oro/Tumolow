@@ -134,7 +134,13 @@ export default function InfiniteTransactionList({ onTransactionSelect }: Infinit
                         </span>
                       </div>
                       <div className="text-base text-gray-600 font-medium">
-                        {formatQuantity(transaction.execQty || transaction.orderQty)}주 · {formatPrice(transaction.execTotPrice || transaction.orderPrice * transaction.orderQty)}원
+                        {formatQuantity(transaction.execQty || transaction.orderQty)}주 · {
+                          transaction.execTotPrice 
+                            ? formatPrice(transaction.execTotPrice) + '원'
+                            : transaction.priceType === 'MARKET'
+                              ? '시장가'
+                              : formatPrice(transaction.orderPrice * transaction.orderQty) + '원'
+                        }
                       </div>
                     </div>
                     <div className="text-right">
