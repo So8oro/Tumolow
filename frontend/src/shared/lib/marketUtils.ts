@@ -3,7 +3,7 @@
  */
 
 /**
- * 현재 시장 상태 확인 (9:00-15:30 장중, 나머지 장마감)
+ * 현재 시장 상태 확인 (9:00-15:20 장중, 나머지 장마감)
  */
 export const getMarketStatus = (): '장중' | '장마감' => {
   const now = new Date();
@@ -12,7 +12,7 @@ export const getMarketStatus = (): '장중' | '장마감' => {
   const currentTime = hour * 60 + minute;
   
   const marketOpen = 9 * 60; // 9:00
-  const marketClose = 15 * 60 + 30; // 15:30
+  const marketClose = 15 * 60 + 20; // 15:20
   
   return currentTime >= marketOpen && currentTime <= marketClose ? '장중' : '장마감';
 };

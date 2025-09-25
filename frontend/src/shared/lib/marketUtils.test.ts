@@ -11,7 +11,7 @@ describe('marketUtils', () => {
 
   describe('getMarketStatus', () => {
     test('장중 시간에 장중을 반환한다', () => {
-      // 10:30은 장중 시간 (9:00-15:30)
+      // 10:30은 장중 시간 (9:00-15:20)
       const mockDate = new Date('2024-01-15T10:30:00');
       const originalDate = global.Date;
       
@@ -46,9 +46,21 @@ describe('marketUtils', () => {
       global.Date = originalDate;
     });
 
+    test('장 마감 직전 시간에 장중을 반환한다', () => {
+      // 15:20은 장 마감 직전 시간 (15:20까지 장중)
+      const mockDate = new Date('2024-01-15T15:20:00');
+      const originalDate = global.Date;
+      
+      global.Date = jest.fn(() => mockDate) as any;
+      
+      expect(getMarketStatus()).toBe('장중');
+      
+      global.Date = originalDate;
+    });
+
     test('장 마감 시간에 장마감을 반환한다', () => {
-      // 15:31은 장 마감 시간 (15:30까지 장중)
-      const mockDate = new Date('2024-01-15T15:31:00');
+      // 15:21은 장 마감 시간 (15:20까지 장중)
+      const mockDate = new Date('2024-01-15T15:21:00');
       const originalDate = global.Date;
       
       global.Date = jest.fn(() => mockDate) as any;
