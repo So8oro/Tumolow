@@ -112,7 +112,7 @@ const mockOrderHistory: OrderHistoryItem[] = [
     side: 'BUY',
     orderType: 'NORMAL',
     priceType: 'MARKET',
-    orderPrice: 0, // 시장가는 가격이 0
+    orderPrice: 0, // 시장가는 가격이 0 (UI에서 "시장가"로 표시)
     orderQty: 15,
     stockCode: '005930',
     status: 'PENDING',
