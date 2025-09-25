@@ -5,8 +5,8 @@ import StockChartSkeleton from './Skeleton';
 import { ChartHeader } from './ChartHeader';
 import { TimeframeSelector } from './TimeframeSelector';
 import { ChartError } from './ChartError';
-import { useStockChart } from '../lib/useStockChart';
-import { TIMEFRAME_OPTIONS, CHART_CONSTANTS } from '../lib/constants';
+import { useStockChart } from '@/widgets/stockChart/lib/useStockChart';
+import { TIMEFRAME_OPTIONS, CHART_CONSTANTS } from '@/widgets/stockChart/lib/constants';
 
 interface HighchartsStockChartProps {
   stockCode: string;

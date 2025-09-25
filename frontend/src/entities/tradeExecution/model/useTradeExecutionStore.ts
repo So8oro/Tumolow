@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { TradeExecution } from './types';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 
 interface TradeExecutionState {
   // 각 종목별 체결 정보를 저장하는 Map

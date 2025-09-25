@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { useTradeExecutionStore } from './useTradeExecutionStore';
-import { TradeExecution } from './types';
+import { useTradeExecutionStore } from '@/entities/tradeExecution/model/useTradeExecutionStore';
+import { TradeExecution } from '@/entities/tradeExecution/model/types';
 
 /**
  * TradeExecution 데이터 유효성 검증

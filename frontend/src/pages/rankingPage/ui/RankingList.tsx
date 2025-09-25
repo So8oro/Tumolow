@@ -1,5 +1,5 @@
 import { RankingUser, MyRanking } from '@/entities/ranking/model/response';
-import RankingCard from './RankingCard';
+import RankingCard from '@/pages/rankingPage/ui/RankingCard';
 
 interface RankingListProps {
   rankings: RankingUser[];

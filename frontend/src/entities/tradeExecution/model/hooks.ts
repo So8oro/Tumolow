@@ -1,5 +1,5 @@
-import { useTradeExecutionStore } from './useTradeExecutionStore';
-import { useTradeExecutionSSE } from './useTradeExecutionSSE';
+import { useTradeExecutionStore } from '@/entities/tradeExecution/model/useTradeExecutionStore';
+import { useTradeExecutionSSE } from '@/entities/tradeExecution/model/useTradeExecutionSSE';
 
 /**
  * 체결 정보 훅 (Zustand 스토어 기반)

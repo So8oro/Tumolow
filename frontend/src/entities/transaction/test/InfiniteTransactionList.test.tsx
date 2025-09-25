@@ -1,9 +1,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import InfiniteTransactionList from '../ui/InfiniteTransactionList';
+import InfiniteTransactionList from '@/entities/transaction/ui/InfiniteTransactionList';
 import { masterFile } from '@/entities/stock/model/masterFile';
-import type { Transaction } from '../model/types';
+import type { Transaction } from '@/entities/transaction/model/types';
 
 // 마스터파일 기반 테스트 거래내역 데이터 생성
 const generateTestTransactions = (count: number = 10): Transaction[] => {

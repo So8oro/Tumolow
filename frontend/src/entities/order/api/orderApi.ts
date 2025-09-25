@@ -5,7 +5,7 @@ import {
   OrderResponse,
   OrderModifyRequest,
   OrderHistoryResponse,
-} from '../model/types';
+} from '@/entities/order/model/types';
 
 const BASE_URL = '/api/orders';
 
