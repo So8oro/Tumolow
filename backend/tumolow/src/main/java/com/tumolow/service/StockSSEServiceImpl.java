@@ -115,6 +115,7 @@ public class StockSSEServiceImpl implements StockSSEService {
     }
 
     @Override
+    @EventListener
     public void handleTradeEvent(TradeEvent tradeEvent) {
         Long userId = tradeEvent.getOrderDto().getUserId();
         String topic = "trade";
