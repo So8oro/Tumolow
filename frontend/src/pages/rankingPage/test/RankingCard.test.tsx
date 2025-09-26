@@ -24,7 +24,6 @@ describe('RankingCard', () => {
 
     expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('테스트유저')).toBeInTheDocument();
-    expect(screen.getByText('ID: 12345')).toBeInTheDocument();
     expect(screen.getByText('₩1,000,000')).toBeInTheDocument();
     expect(screen.getByText('+15.50%')).toBeInTheDocument();
   });

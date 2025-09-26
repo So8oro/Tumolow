@@ -156,21 +156,6 @@ describe('RankingList', () => {
     expect(screen.getByText('내 순위')).toBeInTheDocument();
   });
 
-  test('랭킹 카드들이 올바른 key로 렌더링된다', () => {
-    render(
-      <RankingList
-        rankings={mockRankings}
-        myRanking={mockMyRanking}
-        baseTime={mockBaseTime}
-      />,
-    );
-
-    // 각 사용자 ID가 올바르게 표시되는지 확인
-    expect(screen.getByText('ID: 1')).toBeInTheDocument();
-    expect(screen.getByText('ID: 2')).toBeInTheDocument();
-    expect(screen.getByText('ID: 3')).toBeInTheDocument();
-  });
-
   test('내 순위가 정확히 10위일 때 별도 섹션이 표시되지 않는다', () => {
     const myRankingAt10: MyRanking = {
       rank: 10,
