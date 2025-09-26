@@ -79,16 +79,16 @@ export function StockTable({
         {stocks.map((stock: StockDetail, index: number) => (
           <tr
             key={stock.stockCode}
-            className="cursor-pointer border-b border-gray-50 transition-colors hover:bg-gray-50"
+            className="cursor-pointer border-b border-gray-50 transition-all duration-200 hover:bg-blue-50 hover:shadow-sm"
+            onClick={() => onStockClick(stock)}
           >
             {/* 종목명 */}
             <td className="flex items-center gap-2 px-3 py-4">
               {/* 종목 즐겨찾기 버튼 */}
-              <InterestStockButton stockCode={stock.stockCode} />
-              <div
-                className="flex items-center space-x-2"
-                onClick={() => onStockClick(stock)}
-              >
+              <div onClick={(e) => e.stopPropagation()}>
+                <InterestStockButton stockCode={stock.stockCode} />
+              </div>
+              <div className="flex items-center space-x-2">
                 {/* 순위 */}
                 <span className="w-5 text-center text-xs font-medium text-gray-500">
                   {(currentPage - 1) * itemsPerPage + index + 1}

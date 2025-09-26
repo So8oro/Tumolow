@@ -171,6 +171,16 @@ public class TradeEngine {
 
             for (Order order : buyLimitOrders) {
                 if (order.getPriceType() == PriceType.LIMIT) {
+                    long oldOrderAmount = order.getOrderPrice() * order.getOrderQty();
+                    //long newOrderAmount = bestSellPrice * order.getOrderQty();
+
+                    cashBalanceService.updateCashBalance(order.getUser().getUserId(),
+                            cashBalanceService.getCashBalance(order.getUser().getUserId()) + oldOrderAmount);
+                    //- newOrderAmount);
+//
+//                    log.info("Cash balance adjusted for best buy: old amount {}, new amount {}",
+//                            oldOrderAmount, newOrderAmount);
+
                     executeOrder(order, bestSellPrice, PriceType.LIMIT);
                     log.info("BUY limit order executed: {} shares at {} (order price: {})",
                             order.getOrderQty(), bestSellPrice, order.getOrderPrice());
@@ -184,6 +194,17 @@ public class TradeEngine {
 
             for (Order order : sellLimitOrders) {
                 if (order.getPriceType() == PriceType.LIMIT) {
+
+//                    long oldOrderAmount = order.getOrderPrice() * order.getOrderQty();
+//                    long newOrderAmount = bestBuyPrice * order.getOrderQty();
+//
+//                    cashBalanceService.updateCashBalance(order.getUser().getUserId(),
+//                            cashBalanceService.getCashBalance(order.getUser().getUserId()) + oldOrderAmount
+//                                    - newOrderAmount);
+//
+//                    log.info("Cash balance adjusted for best sell : old amount {}, new amount {}",
+//                            oldOrderAmount, newOrderAmount);
+
                     executeOrder(order, bestBuyPrice, PriceType.LIMIT);
                     log.info("SELL limit order executed: {} shares at {} (order price: {})",
                             order.getOrderQty(), bestBuyPrice, order.getOrderPrice());

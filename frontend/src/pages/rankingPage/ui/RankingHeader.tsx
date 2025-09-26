@@ -22,6 +22,9 @@ function RankingHeader() {
           <p className="text-lg text-gray-600">
             실시간 투자 순위를 확인해보세요
           </p>
+          <p className="mt-1 text-sm text-gray-500">
+            순위는 10분마다 갱신됩니다.
+          </p>
         </div>
       </div>
 

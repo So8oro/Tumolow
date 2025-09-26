@@ -5,6 +5,7 @@ import com.tumolow.enums.StockDataType;
 import com.tumolow.service.StockSSEService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/sse")
@@ -18,18 +19,20 @@ public class StockSSEController {
 
     @GetMapping(value = "/stocks/{stockCode}/executions", produces = "text/event-stream")
     public SseEmitter subscribeExecutions(
-            @LoginUser Long userId,
-            @PathVariable String stockCode
+            @PathVariable String stockCode,
+            HttpServletRequest request
     ) {
-        return stockSSEService.subscribeStockInfo(userId, stockCode, StockDataType.EXECUTIONS);
+        String sessionId = request.getSession().getId();
+        return stockSSEService.subscribeStockInfo(sessionId, stockCode, StockDataType.EXECUTIONS);
     }
 
     @GetMapping(value = "/stocks/{stockCode}/quotes", produces = "text/event-stream")
     public SseEmitter subscribeQuotes(
-            @LoginUser Long userId,
-            @PathVariable String stockCode
+            @PathVariable String stockCode,
+            HttpServletRequest request
     ) {
-        return stockSSEService.subscribeStockInfo(userId, stockCode, StockDataType.QUOTES);
+        String sessionId = request.getSession().getId();
+        return stockSSEService.subscribeStockInfo(sessionId, stockCode, StockDataType.QUOTES);
     }
 
     @GetMapping(value = "/user/trades", produces = "text/event-stream")

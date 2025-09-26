@@ -48,12 +48,12 @@ const renderWithProviders = (component: React.ReactElement) => {
 
 describe('RealtimeChartContent', () => {
   test('RealtimeChartContent가 렌더링 된다.', () => {
-    renderWithProviders(<RealtimeChartContent selectedTab="거래대금" />);
+    renderWithProviders(<RealtimeChartContent />);
     expect(screen.getByLabelText('실시간차트콘텐츠')).toBeInTheDocument();
   });
 
   test('RealtimeChartContent에 주식 데이터가 렌더링 된다.', () => {
-    renderWithProviders(<RealtimeChartContent selectedTab="거래대금" />);
+    renderWithProviders(<RealtimeChartContent />);
     expect(screen.getByLabelText('주식 데이터')).toBeInTheDocument();
   });
 

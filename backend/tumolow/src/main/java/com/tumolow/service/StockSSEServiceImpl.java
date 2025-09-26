@@ -33,9 +33,9 @@ public class StockSSEServiceImpl implements StockSSEService {
     }
 
     @Override
-    public SseEmitter subscribeStockInfo(Long userId, String stockCode, StockDataType type) {
+    public SseEmitter subscribeStockInfo(String sessionId, String stockCode, StockDataType type) {
         String topic = generateTopic(stockCode, type);
-        String emitterId = generateEmitterId(topic, userId);
+        String emitterId = generateEmitterId(topic, sessionId);
 
         SseEmitter sseEmitter = new SseEmitter(TIMEOUT);
         sseEmitter.onCompletion(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
@@ -59,7 +59,7 @@ public class StockSSEServiceImpl implements StockSSEService {
     @Override
     public SseEmitter subscribeTrade(Long userId) {
         String topic = "trade";
-        String emitterId = generateEmitterId(topic, userId);
+        String emitterId = generateEmitterId(topic, String.valueOf(userId));
 
         SseEmitter sseEmitter = new SseEmitter(TIMEOUT);
         sseEmitter.onCompletion(() -> emitterRepository.deleteByTopicAndEmitterId(topic, emitterId));
@@ -119,7 +119,7 @@ public class StockSSEServiceImpl implements StockSSEService {
     public void handleTradeEvent(TradeEvent tradeEvent) {
         Long userId = tradeEvent.getOrderDto().getUserId();
         String topic = "trade";
-        String emitterId = generateEmitterId(topic, userId);
+        String emitterId = generateEmitterId(topic, String.valueOf(userId));
 
         Optional<SseEmitter> byTopicAndEmitterId = emitterRepository.findByTopicAndEmitterId(topic, emitterId);
         if (byTopicAndEmitterId.isEmpty()) {
@@ -147,8 +147,8 @@ public class StockSSEServiceImpl implements StockSSEService {
     }
 
     @Override
-    public String generateEmitterId(String topic, Long userId) {
-        return topic + ":" + userId;
+    public String generateEmitterId(String topic, String clientId) {
+        return topic + ":" + clientId;
     }
 
 }

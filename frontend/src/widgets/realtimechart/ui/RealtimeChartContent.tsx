@@ -5,14 +5,12 @@ import { Pagination } from '@/shared/ui/Pagination/Pagination';
 import { useRealtimeChartLogic } from '../lib/useRealtimeChartLogic';
 import RealtimeChartSkeleton from './RealtimeChartSkeleton';
 import { useLocation } from 'react-router-dom';
+import { useRealtimeChartStore } from '../model/useRealtimeChartStore';
 
-type RealtimeChartContentProps = {
-  selectedTab: string;
-};
-
-function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
+function RealtimeChartContent() {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const { selectedTab } = useRealtimeChartStore();
 
   // API 데이터 가져오기 - Suspense 모드에서는 data가 항상 존재함
   const { data: realtimeChartData } = useRealtimeChart(selectedTab, {
@@ -28,7 +26,7 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
     totalPages,
     handleStockClick,
     handlePageChange,
-  } = useRealtimeChartLogic({ stocks, selectedTab });
+  } = useRealtimeChartLogic({ stocks });
 
   return (
     <article
@@ -57,12 +55,10 @@ function RealtimeChartContent({ selectedTab }: RealtimeChartContentProps) {
 }
 
 // Suspense로 감싸진 컴포넌트
-export default function RealtimeChartContentWithSuspense(
-  props: RealtimeChartContentProps,
-) {
+export default function RealtimeChartContentWithSuspense() {
   return (
     <Suspense fallback={<RealtimeChartSkeleton />}>
-      <RealtimeChartContent {...props} />
+      <RealtimeChartContent />
     </Suspense>
   );
 }
