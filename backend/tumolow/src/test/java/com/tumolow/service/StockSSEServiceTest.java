@@ -37,7 +37,7 @@
      @Mock
      private SseEmitter mockEmitter;
 
-     private Long userId;
+     private String sessionId;
      private String stockCode;
      private StockDataType stockDataType;
      private String expectedTopic;
@@ -45,11 +45,11 @@
 
      @BeforeEach
      void setUp() {
-         userId = 1L;
+         sessionId = "session123";
          stockCode = "005930";
          stockDataType = StockDataType.QUOTES;
          expectedTopic = stockCode + ":" + stockDataType;
-         expectedEmitterId = expectedTopic + ":" + userId;
+         expectedEmitterId = expectedTopic + ":" + sessionId;
      }
 
      @Test
@@ -63,13 +63,13 @@
      }
 
      @Test
-     @DisplayName("topic과 userId로 emitterId를 생성한다.")
-     void shouldGenerateEmitterIdFromTopicAndUserId() {
+     @DisplayName("topic과 sessionId로 emitterId를 생성한다.")
+     void shouldGenerateEmitterIdFromTopicAndSessionId() {
          // Given
          String topic = expectedTopic;
 
          // When
-         String emitterId = stockSSEService.generateEmitterId(topic, userId);
+         String emitterId = stockSSEService.generateEmitterId(topic, sessionId);
 
          // Then
          assertThat(emitterId).isEqualTo(expectedEmitterId);
@@ -83,7 +83,7 @@
                  .thenReturn(Optional.empty());
 
          // When
-         SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
+         SseEmitter result = stockSSEService.subscribeStockInfo(sessionId, stockCode, stockDataType);
 
          // Then
          assertThat(result).isNotNull();
@@ -98,7 +98,7 @@
                  .thenReturn(Optional.empty());
 
          // When
-         SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
+         SseEmitter result = stockSSEService.subscribeStockInfo(sessionId, stockCode, stockDataType);
 
          // Then
          verify(emitterRepository).addSseEmitter(eq(expectedTopic), eq(expectedEmitterId), eq(result));
@@ -130,7 +130,7 @@
          doNothing().when(spyService).sendSseEmitterData(any(SseEmitter.class), anyString());
 
          // When
-         SseEmitter result = spyService.subscribeStockInfo(userId, stockCode, stockDataType);
+         SseEmitter result = spyService.subscribeStockInfo(sessionId, stockCode, stockDataType);
 
          // Then
          verify(spyService).sendSseEmitterData(eq(result), eq("Connected: " + expectedEmitterId));
@@ -148,7 +148,7 @@
                  .when(spyService).sendSseEmitterData(any(SseEmitter.class), anyString());
 
          // When
-         SseEmitter result = spyService.subscribeStockInfo(userId, stockCode, stockDataType);
+         SseEmitter result = spyService.subscribeStockInfo(sessionId, stockCode, stockDataType);
 
          // Then
          verify(emitterRepository).deleteByTopicAndEmitterId(expectedTopic, expectedEmitterId);
@@ -182,20 +182,20 @@
      }
 
      @Test
-     @DisplayName("다른 userId로 다른 emitterId가 생성된다.")
-     void shouldGenerateDifferentEmitterIdsForDifferentUsers() {
+     @DisplayName("다른 sessionId로 다른 emitterId가 생성된다.")
+     void shouldGenerateDifferentEmitterIdsForDifferentSessions() {
          // Given
          String topic = stockSSEService.generateTopic(stockCode, StockDataType.QUOTES);
-         Long userId1 = 1L;
-         Long userId2 = 2L;
+         String sessionId1 = "session1";
+         String sessionId2 = "session2";
 
          // When
-         String emitterId1 = stockSSEService.generateEmitterId(topic, userId1);
-         String emitterId2 = stockSSEService.generateEmitterId(topic, userId2);
+         String emitterId1 = stockSSEService.generateEmitterId(topic, sessionId1);
+         String emitterId2 = stockSSEService.generateEmitterId(topic, sessionId2);
 
          // Then
-         assertThat(emitterId1).isEqualTo(topic + ":" + userId1);
-         assertThat(emitterId2).isEqualTo(topic + ":" + userId2);
+         assertThat(emitterId1).isEqualTo(topic + ":" + sessionId1);
+         assertThat(emitterId2).isEqualTo(topic + ":" + sessionId2);
          assertThat(emitterId1).isNotEqualTo(emitterId2);
      }
 
@@ -207,7 +207,7 @@
                  .thenReturn(Optional.empty());
 
          // When
-         SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
+         SseEmitter result = stockSSEService.subscribeStockInfo(sessionId, stockCode, stockDataType);
 
          // Then - SseEmitter가 생성되고 repository에 저장됨을 확인
          assertThat(result).isNotNull();
@@ -225,7 +225,7 @@
                  .thenReturn(Optional.empty());
 
          // When
-         SseEmitter result = stockSSEService.subscribeStockInfo(userId, stockCode, stockDataType);
+         SseEmitter result = stockSSEService.subscribeStockInfo(sessionId, stockCode, stockDataType);
 
          // Then - SseEmitter가 생성되고 repository에 저장됨을 확인
          assertThat(result).isNotNull();
@@ -433,7 +433,7 @@
          );
 
          String expectedTopic = "trade";
-         String expectedEmitterId = expectedTopic + ":" + userId;
+         String expectedEmitterId = expectedTopic + ":" + String.valueOf(userId);
 
          when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
                  .thenReturn(Optional.of(mockEmitter));
@@ -476,7 +476,7 @@
          );
 
          String expectedTopic = "trade";
-         String expectedEmitterId = expectedTopic + ":" + userId;
+         String expectedEmitterId = expectedTopic + ":" + String.valueOf(userId);
 
          when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
                  .thenReturn(Optional.empty());
@@ -519,7 +519,7 @@
          );
 
          String expectedTopic = "trade";
-         String expectedEmitterId = expectedTopic + ":" + userId;
+         String expectedEmitterId = expectedTopic + ":" + String.valueOf(userId);
 
          when(emitterRepository.findByTopicAndEmitterId(expectedTopic, expectedEmitterId))
                  .thenReturn(Optional.of(mockEmitter));
