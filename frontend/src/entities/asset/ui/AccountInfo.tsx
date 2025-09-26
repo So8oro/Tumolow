@@ -31,7 +31,7 @@ function AccountInfo({
         {isLoading ? (
           <div className="h-6 w-48 animate-pulse rounded bg-gray-200" />
         ) : (
-          `${isProfit ? '+' : ''}${totalChange.toLocaleString()}원 (${isProfit ? '+' : ''}${totalChangePercent.toFixed(1)}%) 오늘`
+          `${isProfit ? '+' : ''}${totalChange.toLocaleString()}원 (${isProfit ? '+' : ''}${totalChangePercent.toFixed(1)}%)`
         )}
       </div>
     </div>
