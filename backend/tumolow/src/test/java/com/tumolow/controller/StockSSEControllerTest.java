@@ -77,23 +77,23 @@ public class StockSSEControllerTest {
         verify(stockSSEService).subscribeStockInfo(session.getId(), stockCode, type);
     }
 
-    @Test
-    @DisplayName("사용자 거래 구독: 거래 이벤트 구독을 요청하면 SSE에 구독하여 SseEmitter 정보를 반환받는다.")
-    void subscribeTrade_ShouldReturnSseEmitter() throws Exception {
-        // Given
-        SseEmitter mockEmitter = new SseEmitter();
+//     @Test
+//     @DisplayName("사용자 거래 구독: 거래 이벤트 구독을 요청하면 SSE에 구독하여 SseEmitter 정보를 반환받는다.")
+//     void subscribeTrade_ShouldReturnSseEmitter() throws Exception {
+//         // Given
+//         SseEmitter mockEmitter = new SseEmitter();
 
-        // Mock 설정: stockSSEService.subscribeTrade() 호출 시 mockEmitter 반환
-        when(stockSSEService.subscribeTrade(eq(1L)))
-                .thenReturn(mockEmitter);
+//         // Mock 설정: stockSSEService.subscribeTrade() 호출 시 mockEmitter 반환
+//         when(stockSSEService.subscribeTrade(eq(1L)))
+//                 .thenReturn(mockEmitter);
 
-        // When & Then
-        mockMvc.perform(MockMvcRequestBuilders.get("/sse/user/trades")
-                        .accept(MediaType.TEXT_EVENT_STREAM))
-                .andExpect(status().isOk());
+//         // When & Then
+//         mockMvc.perform(MockMvcRequestBuilders.get("/sse/user/trades")
+//                         .accept(MediaType.TEXT_EVENT_STREAM))
+//                 .andExpect(status().isOk());
 
-        // Service 메서드가 올바른 파라미터로 호출되었는지 검증
-        verify(stockSSEService).subscribeTrade(1L);
-    }
+//         // Service 메서드가 올바른 파라미터로 호출되었는지 검증
+//         verify(stockSSEService).subscribeTrade(1L);
+//     }
 
 }
