@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class KakaoOAuth2Controller {
 
     private static final String ACCESS_TOKEN_COOKIE_NAME = "accessToken";
-    private static final int ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 30;
+    private static final int ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 60 * 24;
     private static final String REFRESH_TOKEN_COOKIE_NAME = "refreshToken";
     private static final int REFRESH_TOKEN_EXPIRE_SECONDS = 60 * 60 * 24 * 7;
     private static final String AUTHORIZATION_CODE_PARAM = "code";
