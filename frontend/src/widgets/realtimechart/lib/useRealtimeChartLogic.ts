@@ -1,26 +1,20 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { paginateData, calculateTotalPages } from '@/shared/lib/stockUtils';
 import type { StockDetail } from '@/widgets/realtimechart/model/realtimechartTypes';
+import { useRealtimeChartStore } from '../model/useRealtimeChartStore';
 
 interface UseRealtimeChartLogicProps {
   stocks: StockDetail[];
-  selectedTab: string;
   itemsPerPage?: number;
 }
 
 export const useRealtimeChartLogic = ({
   stocks,
-  selectedTab,
   itemsPerPage = 10,
 }: UseRealtimeChartLogicProps) => {
   const navigate = useNavigate();
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // 탭이 변경될 때 페이지를 1로 리셋
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedTab]);
+  const { selectedTab, currentPage, setCurrentPage } = useRealtimeChartStore();
 
   const totalPages = calculateTotalPages(stocks.length, itemsPerPage);
   const currentItems = paginateData(stocks, currentPage, itemsPerPage);
@@ -34,7 +28,7 @@ export const useRealtimeChartLogic = ({
 
   const handlePageChange = useCallback((page: number) => {
     setCurrentPage(page);
-  }, []);
+  }, [setCurrentPage]);
 
   return {
     currentPage,

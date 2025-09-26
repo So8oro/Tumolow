@@ -1,14 +1,14 @@
-import { useState } from 'react';
 import { RealtimeChartHeader } from './ui/RealtimeChartHeader';
 import RealtimeChartContentWithSuspense from './ui/RealtimeChartContent';
 import { useRealtimeClock } from './lib/useRealtimeClock';
+import { useRealtimeChartStore } from './model/useRealtimeChartStore';
 
 interface RealtimeChartProps {
   className?: string;
 }
 
 function RealtimeChart({ className = '' }: RealtimeChartProps) {
-  const [selectedTab, setSelectedTab] = useState('급상승');
+  const { selectedTab, setSelectedTab } = useRealtimeChartStore();
   const { currentTime } = useRealtimeClock();
 
   return (
@@ -24,7 +24,7 @@ function RealtimeChart({ className = '' }: RealtimeChartProps) {
 
       {/* 콘텐츠: 위젯 크기에 맞게 */}
       <div className="relative w-full flex-1 overflow-hidden px-4 pb-4">
-        <RealtimeChartContentWithSuspense selectedTab={selectedTab} />
+        <RealtimeChartContentWithSuspense />
       </div>
     </div>
   );

@@ -279,6 +279,25 @@ describe('StockTable', () => {
       expect(mockOnStockClick).toHaveBeenCalledWith(mockStocks[0]);
     });
 
+    test('주식 행의 어느 부분을 클릭해도 onStockClick이 호출된다', () => {
+      renderWithQueryClient(
+        <StockTable
+          stocks={mockStocks}
+          selectedTab="거래대금"
+          currentPage={1}
+          itemsPerPage={10}
+          onStockClick={mockOnStockClick}
+        />,
+      );
+
+      // 첫 번째 행의 현재가 셀을 클릭
+      const firstRow = screen.getAllByRole('row')[1]; // 헤더 다음 첫 번째 데이터 행
+      const priceCell = firstRow.querySelector('td:nth-child(2)'); // 현재가 셀
+      fireEvent.click(priceCell!);
+
+      expect(mockOnStockClick).toHaveBeenCalledWith(mockStocks[0]);
+    });
+
     test('InterestStockButton 컴포넌트가 올바르게 렌더링된다', () => {
       renderWithQueryClient(
         <StockTable
