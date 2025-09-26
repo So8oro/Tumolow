@@ -2,9 +2,12 @@ jest.mock('@/entities/asset/model/hooks');
 jest.mock('@/entities/user/model/useUserStore');
 import { render, screen } from '@testing-library/react';
 import MyInvestmentSidebarContent from '@/widgets/sidebar/ui/MyInvestmentSidebarContent';
-import { useHoldings } from '@/entities/asset/model/hooks';
+import { useCashBalance, useHoldings } from '@/entities/asset/model/hooks';
 import { getCompanyName } from '@/entities/stock/model/masterFile';
-import { HoldingsResponse } from '@/entities/asset/model/types';
+import {
+  CashBalanceResponse,
+  HoldingsResponse,
+} from '@/entities/asset/model/types';
 import MemoryRouterWrapped from '@/app/routes/MemoryRouterWrapped';
 import useUserStore from '@/entities/user/model/useUserStore';
 
@@ -37,10 +40,17 @@ const holdingItemMock: HoldingsResponse = {
   ],
 };
 
+const cashBalanceMock: CashBalanceResponse = {
+  cashBalance: 1000000,
+};
+
 describe('MyInvestmentSidebarContent', () => {
   beforeEach(() => {
     (useHoldings as jest.Mock).mockReturnValue({
       data: holdingItemMock,
+    });
+    (useCashBalance as jest.Mock).mockReturnValue({
+      data: cashBalanceMock,
     });
     mockUseUserStore.mockReturnValue({
       nickname: 'John',

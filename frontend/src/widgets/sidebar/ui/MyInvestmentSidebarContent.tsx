@@ -9,6 +9,7 @@ import { useHoldings } from '@/entities/asset/model/hooks';
 import { HoldingItem } from '@/entities/asset/model/types';
 import LoginPrompt from '@/shared/ui/LoginPrompt';
 import useUserStore from '@/entities/user/model/useUserStore';
+import { useCashBalance } from '@/entities/asset/model/hooks';
 
 function MyInvestmentSidebarContent() {
   const nickname = useUserStore(state => state.nickname);
@@ -23,9 +24,9 @@ function MyInvestmentSidebarContent() {
   }
 
   const { data } = useHoldings();
-
+  const { data: cashBalanceData } = useCashBalance();
   const [isShowPrice, setIsShowPrice] = useState(true);
-
+  const cashAmount = cashBalanceData?.cashBalance;
   const handleTogglePrice = () => {
     setIsShowPrice(prev => !prev);
   };
@@ -133,6 +134,12 @@ function MyInvestmentSidebarContent() {
           <span className="text-muted-foreground text-sm">총 평가금액</span>
           <span className="text-foreground font-semibold">
             {totalEvaluationAmount.toLocaleString()}원
+          </span>
+        </div>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-muted-foreground text-sm">내 예수금</span>
+          <span className="text-foreground font-semibold">
+            {cashAmount?.toLocaleString() ?? '-'}원
           </span>
         </div>
         <div className="flex items-center justify-between">
