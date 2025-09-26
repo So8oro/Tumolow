@@ -9,7 +9,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.io.IOException;
 
 public interface StockSSEService {
-    SseEmitter subscribeStockInfo(Long userId, String stockCode, StockDataType type);
+    SseEmitter subscribeStockInfo(String sessionId, String stockCode, StockDataType type);
 
     SseEmitter subscribeTrade(Long userId);
 
@@ -23,5 +23,5 @@ public interface StockSSEService {
 
     String generateTopic(String stockCode, StockDataType type);
 
-    String generateEmitterId(String topic, Long userId);
+    String generateEmitterId(String topic, String clientId);
 }
