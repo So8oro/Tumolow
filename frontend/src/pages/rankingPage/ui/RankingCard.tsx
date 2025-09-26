@@ -58,7 +58,6 @@ function RankingCard({ user, isCurrentUser = false }: RankingCardProps) {
             >
               {user.nickname}
             </h3>
-            <p className="text-sm text-gray-500">ID: {user.userId}</p>
           </div>
         </div>
 
