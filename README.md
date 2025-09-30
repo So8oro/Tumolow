@@ -117,9 +117,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 **지정가, 시장가로 매수, 매도 주문**을 할 수 있어요.   
 **자체 체결 엔진**으로 매도, 매수 주문을 체결하고, **실시간으로 체결 알림**을 제공해요.
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\상세페이지-주문하기.png" width="70%" alt="종목 상세 페이지 - 주문하기" />
-</p> -->
+<p align="center">
+  <img src="assets/상세페이지-주문하기.png" width="70%" alt="종목 상세 페이지 - 주문하기" />
+</p>
 
 ![상세페이지-주문하기](assets/상세페이지-주문하기.png)
 
