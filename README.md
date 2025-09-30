@@ -188,8 +188,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 
 **카카오 OAuth2 연동**으로 복잡한 회원가입 절차 없이 원클릭으로 빠른 로그인이 가능합니다.<br/>
 JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을 통해 안정적인 세션 관리를 제공해요.
+
 <p align="center">
-  <img src="" width="70%" alt="카카오 소셜 로그인" />
+  <img src="assets/카카오로그인.png" width="70%" alt="카카오 소셜 로그인" />
 </p>
 
 <br/>
