@@ -230,7 +230,7 @@ JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을
 
 | 이찬 | 김형진 | 강진규 | 김현수 | 김현우 | 하재민 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="https://github.com/user-attachments/assets/3bc958ec-4303-4559-b20e-465fe1776e17" width="120"> | <img src="https://avatars.githubusercontent.com/u/49364688?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/64190888?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/95575606?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/150016105?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/205485545?v=4" width="120"> |
-| **Frontend** | **Frontend** | **Backend** | **Backend** | **Backend** | **Backend** |
+| <img src="https://github.com/user-attachments/assets/3bc958ec-4303-4559-b20e-465fe1776e17" width="120"> | <img src="https://avatars.githubusercontent.com/u/49364688?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/64190888?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/95575606?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/150016105?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/207831202?v=4" width="120"> |
+| **Frontend** | **Frontend** | **Backend** | **Backend** | **Backend** | **Frontend** |
 | [@today-is-first](https://github.com/today-is-first) | [@hyeongjin-kim](https://github.com/hyeongjin-kim) | [@jin0410](https://github.com/jin0410) | [@hanskim431](https://github.com/hanskim431) | [@So8oro](https://github.com/So8oro) | [@jaemin-ha](https://github.com/jaemin-ha) |
 
