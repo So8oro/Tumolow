@@ -25,14 +25,14 @@
 
 ## 👋 프로젝트 소개
 
-### 🎤 *"AI 기반 실시간 면접 연습 플랫폼"*
+### 🎤📊 *"실시간 시세 기반 모의 투자 플랫폼"*
 
-**Kkori**는 사용자가 **WebSocket과 WebRTC를 활용해 실시간으로 면접을 연습**하고,  
-**AI 기반 음성 인식과 꼬리질문 생성**으로 실제 면접과 같은 경험을 제공하는 **면접 연습 서비스**입니다.
+**Tumolow**는 사용자가 **실시간 시세 기반으로 주식을 주문**하여,
+실제 투자와 같은 경험을 제공하는 **모의 투자 서비스**입니다.
 
-- 사용자는 **혼자 연습** 또는 **둘이서 연습** 모드를 선택할 수 있어요.
-- **실시간 음성 인식(STT)** 으로 답변을 텍스트로 변환하고 **AI가 꼬리질문을 자동 생성**합니다.
-- **WebRTC 기반 영상/음성 통화**와 **실시간 채팅**으로 생생한 면접 환경을 제공해요.
+- KOSPI200을 구성하는 **200개 종목**을 제공해요.
+- 사용자는 **지정가** 또는 **시장가** 로 **매도, 매수 주문**할 수 있어요.
+- 매 10분 마다 **현재 순위가 업데이트**돼요.
 
 <br/>
 <br/>
@@ -98,117 +98,105 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 
 ## 🎯 주요 기능 소개
 
-### 🎤 실시간 면접 세션 관리
-> **"혼자도, 둘이서도! 다양한 면접 연습 모드"**
+### 📊 실시간 차트
+> **"지금 가장 핫한 종목은?"**
 
-**사용자는 SOLO 또는 PAIR 모드를 선택해 면접을 시작**할 수 있습니다.  
-**WebSocket 기반 실시간 통신**으로 면접 상태가 실시간으로 동기화되며,  
-**면접관/면접자 역할을 자유롭게 바꿔가며** 연습할 수 있어요.
+사용자는 **급상승, 급하락, 거래대금, 거래량**을 기준으로 차트를 볼 수 있어요.  
+**실제 시세** 기반으로 실시간 정보를 제공해요.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/SwnBae/kkori_img/main/%EB%91%98%EC%9D%B4.gif" width="70%" alt="면접 세션 관리" />
+  <img src="\S13P21A508\.gitlab\assets\메인페이지.png" width="70%" alt="메인 페이지" />
 </p>
 
 <br/>
-<br/>
 
-### 🤖 AI 기반 꼬리질문 생성
-> **"답변에 따라 달라지는 똑똑한 질문!"**
+### 📈 종목 상세 페이지
+> **"종목의 모든 정보를 한 페이지에서!"**
 
-**사용자의 답변을 실시간으로 분석**하여  
-**GPT API를 통해 맞춤형 꼬리질문을 자동 생성**합니다.  
-**STT(Speech-to-Text) 기술**로 음성 답변을 텍스트로 변환하고,  
-이를 바탕으로 **개인화된 후속 질문**을 제공해요.
+**실시간 시세를 반영**하여  **분봉, 일봉, 주봉, 월봉**을 제공해요.  
+**실시간 호가, 체결가** 정보를 볼 수 있어요.
+
+**지정가, 시장가로 매수, 매도 주문**을 할 수 있어요.   
+**자체 체결 엔진**으로 매도, 매수 주문을 체결하고, **실시간으로 체결 알림**을 제공해요.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/SwnBae/kkori_img/main/STT.gif" width="70%" alt="AI 꼬리질문" />
+  <img src="\S13P21A508\.gitlab\assets\상세페이지-주문하기.png" width="70%" alt="종목 상세 페이지 - 주문하기" />
+</p>
+
+해당 종목의 **주문 내역을 조회하고, 취소**할 수 있어요.
+
+<p align="center">
+  <img src="\S13P21A508\.gitlab\assets\상세페이지-주문내역.png" width="70%" alt="종목 상세 페이지 - 주문내역" />
 </p>
 
 <br/>
-<br/>
 
-### 💬 실시간 채팅 시스템
-> **"면접 중에도 소통은 계속되어야죠!"**
+### 📢 대회 정보
+> **"내가 지금 참여중인 대회는?"**
 
-**WebSocket 기반 실시간 채팅**으로 면접 진행 중  
-**참여자들이 즉시 소통**할 수 있습니다.  
-**방별 채팅방 관리**와 **메시지 브로드캐스팅**으로  
-원활한 커뮤니케이션을 지원해요.
+**현재 참가중인 대회와 과거 대회, 개최 예정인 대회 정보**를 제공해요.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/실시간채팅시스템.gif" width="70%" alt="실시간 채팅 시스템" />
+  <img src="\S13P21A508\.gitlab\assets\대회정보.png" width="70%" alt="대회 정보 페이지" />
+</p>
+
+<br/>
+
+### 🥇 현재 랭킹
+> **"랭킹 상위권과 나의 격차는?"**
+
+현재 대회 참가중인 유저의 **순위**를 볼 수 있어요.   
+순위는 **총 자산 기준으로 10분마다 업데이트**돼요.
+
+<p align="center">
+  <img src="\S13P21A508\.gitlab\assets\현재랭킹.png" width="70%" alt="현재 랭킹 페이지" />
+</p>
+
+<br/>
+
+### 📋 내 투자
+> **"나의 자산 현황을 한 눈에!"**
+
+**총 자산, 보유 주식, 예수금**을 한 눈에 확인할 수 있어요.   
+
+<p align="center">
+  <img src="\S13P21A508\.gitlab\assets\내투자-자산.png" width="70%" alt="내 투자 페이지 - 자산" />
+</p>
+
+**거래 내역**을 통해 매수, 매도 내역을 확인할 수 있어요.
+
+<p align="center">
+  <img src="\S13P21A508\.gitlab\assets\내투자-거래내역.png" width="70%" alt="내 투자 페이지 - 거래내역" />
+</p>
+
+<br/>
+
+### ➕ 사이드바
+> **"어디서나 쉽게!"**
+
+어디서나 **내 투자, 관심종목, 최근 본 종목, 실시간 차트**를 볼 수 있어요.   
+**챗봇**과 대화를 통해 서비스 이용방법을 안내받을 수 있어요.
+
+<p align="center">
+  <img src="\S13P21A508\.gitlab\assets\사이드바.png" width="70%" alt="사이드바" />
 </p>
 
 <br/>
 
 ### 🔐 카카오 소셜 로그인
-> "간편하고 안전한 로그인!"
+> **"간편하고 안전한 로그인!"**
 
 **카카오 OAuth2 연동**으로 복잡한 회원가입 절차 없이 원클릭으로 빠른 로그인이 가능합니다.<br/>
 JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을 통해 안정적인 세션 관리를 제공해요.
 <p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/카카오로그인.gif" width="70%" alt="카카오 소셜 로그인" />
-</p>
-
-### 👤 게스트 로그인
-> "회원가입 없이도 바로 체험!"
-
-**익명 사용자**도 즉시 면접 연습을 시작할 수 있습니다.<br/>
-임시 게스트 계정 생성으로 서비스 제한 없이 모든 기능을 자유롭게 이용할 수 있어요.<br/>
-부담 없는 서비스 체험이 가능합니다.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/게스트로그인.gif" width="70%" alt="익명 게스트 로그인" />
-</p>
-
-### 📋 질문 세트 조회
-> "모든 질문 세트를 깔끔하게!"
-
-**태그별 필터링 시스템**으로 태그 기반 검색과 페이징 처리로 효율적인 질문 세트 탐색이 가능합니다.<br/>
-**내 질문세트(/my)**와 공개 질문세트 분리 조회로 체계적인 관리가 가능해요.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/질문세트조회.gif" width="70%" alt="질문 세트 조회" />
-</p>
-
-### ➕ 질문 세트 생성
-> "나만의 맞춤 질문 세트 만들기!"
-
-직관적인 UI로 **질문과 예상 답변**을 한 번에 등록하고, 태그 시스템으로 체계적인 분류가 가능합니다.<br/>
-**공개/비공개 설정**으로 다른 사용자와의 공유 여부를 자유롭게 결정할 수 있어요.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/질문세트추가.gif" width="70%" alt="질문 세트 생성" />
-</p>
-
-### 📥 질문 세트 가져오기
-> "마음에 드는 질문을 내 것으로!"
-
-다른 사용자가 공유한 질문 세트를 발견했다면 클릭 한 번으로 내 계정에 복사할 수 있습니다.<br/>
-제목과 설명을 자유롭게 수정할 수 있어요.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/질문세트가져오기.gif" width="70%" alt="질문 세트 가져오기기" />
-</p>
-
-### ✏️ 질문 세트 수정
-> "기존 질문의 답을 더 좋게 만들어보세요!"
-
-**내 소유의 질문 세트를 수정**해 기존 답변을 더 좋게 개선할 수 있습니다.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/질문세트수정.gif" width="70%" alt="질문 세트 수정" />
-</p>
-
-### 🗑️ 질문 세트 삭제
-> "실수도 걱정없는 소프트 삭제!"
-
-**내가 만든 질문 세트만 삭제**할 수 있어요.
-더 이상 필요하지 않은 질문 세트는 삭제해 내 질문 세트를 관리할 수 있습니다.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/llcodingll/kkori_img/main/질문세트삭제.gif" width="70%" alt="질문 세트 삭제" />
+  <img src="" width="70%" alt="카카오 소셜 로그인" />
 </p>
 
 <br/>
 
 ## ✅ 서비스 구조도
 
-<img src="architecture.png" width="700" alt="Kkori 서비스 아키텍처" />
+<img src="\S13P21A508\.gitlab\assets\architecture.png" width="700" alt="tumolow 서비스 아키텍처" />
 
 <br/>
 <br/>
