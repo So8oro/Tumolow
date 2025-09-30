@@ -17,7 +17,12 @@
 | **김현수** | |
 | **김형진** | - 사이드바 콘텐츠(내 투자, 관심 종목, 최근 본 종목, 실시간 차트, 챗봇) 구현<br>- 사이드바 콘텐츠 별 전용 스켈레톤 구현<br>- API 구현 및 react suspenseQuery를 이용한 최적화<br>- 체결 통보 토스트 알림 구현<br>- 대회 정보 / 대회 랭킹 / 대회 디테일 페이지 구현<br>- Zustand를 활용한 상태 관리<br>- React Testing Library를 이용한 컴포넌트 단위 테스트 작성(TDD)
  |
-| **김현우** | |
+| **김현우** | - ERD 설계 및 데이터베이스 구조화<br>
+- 대회/마이페이지 중심 REST API 설계 및 구현<br>
+- 내부 비즈니스 로직 및 재사용 함수 설계<br>
+- 스냅샷 로직 설계 (자산 상태 저장/조회)<br>
+- OpenAI API 연동 기반 챗봇 기능 구현<br>
+ |
 | **하재민** | |
 
 <br/>
@@ -230,7 +235,7 @@ JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을
 
 | 이찬 | 김형진 | 강진규 | 김현수 | 김현우 | 하재민 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="https://github.com/user-attachments/assets/3bc958ec-4303-4559-b20e-465fe1776e17" width="120"> | <img src="https://avatars.githubusercontent.com/u/49364688?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/64190888?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/128581113?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/105447233?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/205485545?v=4" width="120"> |
+| <img src="https://github.com/user-attachments/assets/3bc958ec-4303-4559-b20e-465fe1776e17" width="120"> | <img src="https://avatars.githubusercontent.com/u/49364688?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/64190888?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/128581113?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/150016105?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/205485545?v=4" width="120"> |
 | **Frontend** | **Frontend** | **Backend** | **Backend** | **Backend** | **Backend** |
-| [@today-is-first](https://github.com/today-is-first) | [@hyeongjin-kim](https://github.com/hyeongjin-kim) | [@jin0410](https://github.com/jin0410) | [@SwnBae](https://github.com/SwnBae) | [@llcodingll](https://github.com/llcodingll) | [@SuitGGam](https://github.com/SuitGGam) |
+| [@today-is-first](https://github.com/today-is-first) | [@hyeongjin-kim](https://github.com/hyeongjin-kim) | [@jin0410](https://github.com/jin0410) | [@SwnBae](https://github.com/SwnBae) | [@So8oro](https://github.com/So8oro) | [@SuitGGam](https://github.com/SuitGGam) |
 
