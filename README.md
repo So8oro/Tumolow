@@ -13,7 +13,7 @@
 | 담당자 | 주요 작업                                                                                                                                                                                       |
 |--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **이찬** | - 실시간 차트 컴포넌트 모듈화 및 리팩토링<br>- 실시간 주식 데이터 처리 및 SSE 최적화<br>- OAuth 로그인 플로우 설계 및 구현<br>- 체결 정보 실시간 처리 및 캔들 차트 연동<br>- 주문 내역 조회 및 취소 기능 구현<br>- 전역 에러 핸들링 및 사용자 경험 개선<br>- 프론트엔드 테스트 코드 작성 및 TDD 도입<br>- CI/CD 파이프라인 구축 및 배포 자동화 |
-| **강진규** |  |
+| **강진규** | - 모의 투자 자체 체결 엔진 전반 개발<br>- [TimescaleDB 연동을 통한 시계열 데이터 최적화](https://velog.io/@jin0410/TimescaleDB-%EC%82%AC%EC%9A%A9%EC%9D%84-%EA%B3%A0%EB%AF%BC%ED%95%98%EA%B3%A0-%EA%B3%84%EC%8B%A0%EA%B0%80%EC%9A%94)<br>- 매수/매도 및 지정가/시장가 주문 로직 구현<br>- 주문 취소, 정정 및 조회 기능 구현<br>- 호가, 체결가 이벤트 발행 로직 설계 및 구현<br>- 백엔드 테스트 코드 작성<br>- [증권사 API 연동](https://velog.io/@jin0410/%EC%82%AC%EB%A6%AC%EC%A7%84-2%EC%A3%BC%EC%B0%A8-%EC%B0%BE%EC%95%84%EC%9A%94#%EC%99%B8%EB%B6%80-api-%ED%98%B8%EC%B6%9C-%EB%A1%9C%EC%A7%81-%ED%85%8C%EC%8A%A4%ED%8A%B8) |
 | **김현수** | |
 | **김형진** | - 사이드바 콘텐츠(내 투자, 관심 종목, 최근 본 종목, 실시간 차트, 챗봇) 구현<br>- 사이드바 콘텐츠 별 전용 스켈레톤 구현<br>- API 구현 및 react suspenseQuery를 이용한 최적화<br>- 체결 통보 토스트 알림 구현<br>- 대회 정보 / 대회 랭킹 / 대회 디테일 페이지 구현<br>- Zustand를 활용한 상태 관리<br>- React Testing Library를 이용한 컴포넌트 단위 테스트 작성(TDD) |
 | **김현우** | - ERD 설계 및 데이터베이스 구조화<br>- 대회/마이페이지 중심 REST API 설계 및 구현<br>- 내부 비즈니스 로직 및 재사용 함수 설계<br>- 스냅샷 로직 설계 (자산 상태 저장/조회)<br>- OpenAI API 연동 기반 챗봇 기능 구현<br>- 각 컨트롤러, 서비스, 리포지토리 단위 테스트 코드 작성(TDD) |
@@ -56,17 +56,15 @@ AI 툴을 활용해 프로토타입을 빠르게 제작하고, MSW로 백엔드 
 [Wiki로 자세히 보기](https://velog.io/@today-is-first/AI%EB%A1%9C-%EA%B0%9C%EB%B0%9C-%EC%83%9D%EC%82%B0%EC%84%B1%EC%9D%84-%EB%86%92%EC%97%AC%EB%B3%B4%EC%9E%90)
 
 ### 🛡️ **백**
-### 🔄 **WebSocket 재연결 전략으로 안정적인 면접 환경 구축**
+### 🚀 시계열 데이터 조회 성능 최적화
 
-실시간 면접 시스템에서 네트워크 불안정이나 브라우저 강제 종료로 인한 WebSocket 연결 끊김은 치명적인 문제였습니다. 연결이 끊어지면 진행 중인 면접이 중단되고, 사용자는 처음부터 다시 시작해야 하는 상황이 발생할 수 있었습니다.
+주식 모의투자 플랫폼에서 실시간 **캔들 차트(분봉, 일봉, 주봉)** 데이터를 빠르게 조회해야 했지만, PostgreSQL의 단순 GROUP BY 기반 집계 쿼리는 수천만 건의 데이터를 스캔하며 성능 저하가 발생했습니다. 이를 해결하기 위해 **TimescaleDB**를 도입해 시계열 데이터에 특화된 기능(Hypertable, 압축, Continuous Aggregate)을 활용했습니다.
 
-전통적인 heartbeat나 ping/pong 방식은 지속적인 메시지 교환으로 인한 오버헤드가 발생했고, 우리 서비스의 특성상 대부분의 이벤트가 broadcast되어 즉각적인 연결 끊김 감지가 어려웠습니다.
+TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유지하면서, 내부적으로 데이터를 시간 단위로 **청크 분할**해 I/O를 줄이고, **압축**을 통해 스토리지 효율을 높였습니다. 또한, **사전 집계(Continuous Aggregate)** 기능을 활용해 1분봉 데이터를 5분봉·일봉 등으로 미리 집계하여 조회 속도를 개선했습니다.
 
-이를 해결하기 위해 **"마지막 이벤트 재발송"** 전략을 도입했습니다. 각 사용자별로 마지막 발생 이벤트를 메모리에 저장하고, 재연결 시 해당 이벤트를 재전송하여 끊어진 지점부터 자연스럽게 이어갈 수 있도록 구현했습니다.
+그 결과, 동일한 쿼리에서 PostgreSQL 대비 약 7배 이상 빠른 응답 속도를 달성하고, 1억 건 이상의 데이터에서도 안정적인 성능을 유지할 수 있었습니다.
 
-JWT 기반 사용자 인증과 userId 매핑을 통해 재연결 시 이전 세션 상태를 정확히 복구할 수 있었고, 연결 상태 모니터링 오버헤드 없이도 빠른 재연결이 가능한 안정적인 면접 환경을 구축했습니다.
-
-[Wiki로 자세히 보기](https://github.com/today-is-first/kkori/wiki/%F0%9F%94%84-WebSocket-%EC%9E%AC%EC%97%B0%EA%B2%B0-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EA%B5%AC%ED%98%84)
+[Wiki로 자세히 보기](https://lab.ssafy.com/s13-fintech-finance-sub1/S13P21A508/-/wikis/%F0%9F%9A%80-%EC%8B%9C%EA%B3%84%EC%97%B4-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A1%B0%ED%9A%8C-%EC%84%B1%EB%8A%A5-%EC%B5%9C%EC%A0%81%ED%99%94)
 
 <br/>
 
@@ -218,7 +216,7 @@ JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을
 |------|------------------------------------------------------------------------------------------------------|
 | **Frontend** | [![My Skills](https://skillicons.dev/icons?i=react,vite,tailwind,ts,nodejs)](https://skillicons.dev) |
 | **Backend** | [![My Skills](https://skillicons.dev/icons?i=java,spring,hibernate)](https://skillicons.dev)          |
-| **Database / Infra** | [![My Skills](https://skillicons.dev/icons?i=mysql,nginx,aws)](https://skillicons.dev)               |
+| **Database / Infra** | [![My Skills](https://skillicons.dev/icons?i=postgres,nginx,aws)](https://skillicons.dev)               |
 | **배포** | [![My Skills](https://skillicons.dev/icons?i=docker,jenkins)](https://skillicons.dev)                 |
 | **협업 / 개발도구** | [![My Skills](https://skillicons.dev/icons?i=git,gitlab,notion,jira)](https://skillicons.dev)        |
 
