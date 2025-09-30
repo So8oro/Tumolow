@@ -17,7 +17,7 @@
 | **김현수** |- [실시간 통신 프로토콜 사전 부하 테스트](https://lab.ssafy.com/s13-fintech-finance-sub1/S13P21A508/-/wikis/%F0%9F%9A%80-%EC%8B%9C%EA%B3%84%EC%97%B4-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A1%B0%ED%9A%8C-%EC%84%B1%EB%8A%A5-%EC%B5%9C%EC%A0%81%ED%99%94)<br>- 실시간 체결 정보 조회 로직 구현<br>- SSE 연결 관리 시스템 설계 및 구현<br>- 스냅샷 기반 종목 순위 정렬 시스템 설계 및 구현<br>- [GZIP을 통한 네트워크 트래픽 개선 (6 MB/s -> 940 kB/s)](https://lab.ssafy.com/s13-fintech-finance-sub1/S13P21A508/-/wikis/gzip%EC%9D%84-%ED%86%B5%ED%95%9C-%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC-%EC%98%A4%EB%B2%84%ED%97%A4%EB%93%9C-%EC%95%95%EC%B6%95)<br>- 백엔드 계층별 단위 테스트 코드 작성(TDD)|
 | **김형진** | - 사이드바 콘텐츠(내 투자, 관심 종목, 최근 본 종목, 실시간 차트, 챗봇) 구현<br>- 사이드바 콘텐츠 별 전용 스켈레톤 구현<br>- API 구현 및 react suspenseQuery를 이용한 최적화<br>- 체결 통보 토스트 알림 구현<br>- 대회 정보 / 대회 랭킹 / 대회 디테일 페이지 구현<br>- Zustand를 활용한 상태 관리<br>- React Testing Library를 이용한 컴포넌트 단위 테스트 작성(TDD) |
 | **김현우** | - ERD 설계 및 데이터베이스 구조화<br>- 대회/마이페이지 중심 REST API 설계 및 구현<br>- 내부 비즈니스 로직 및 재사용 함수 설계<br>- 스냅샷 로직 설계 (자산 상태 저장/조회)<br>- OpenAI API 연동 기반 챗봇 기능 구현<br>- 각 컨트롤러, 서비스, 리포지토리 단위 테스트 코드 작성(TDD) |
-| **하재민** | |
+| **하재민** | - 화면 구조를 정의한 기초 프로토타입 제작<br>- 실시간 차트 퍼블리싱 및 api 연동<br>- 마이페이지 탭 퍼블리싱 및 api 연동<br> - 검색 바, 모달 구현 및 대회 배너 제작<br>- TDD 방식을 활용한 프론트엔드 테스트 코드 작성<br>- 기능 오류 수정 및 UI/UX 개선|
 
 <br/>
 <br/>
@@ -231,5 +231,5 @@ JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | <img src="https://github.com/user-attachments/assets/3bc958ec-4303-4559-b20e-465fe1776e17" width="120"> | <img src="https://avatars.githubusercontent.com/u/49364688?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/64190888?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/128581113?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/150016105?v=4" width="120"> | <img src="https://avatars.githubusercontent.com/u/205485545?v=4" width="120"> |
 | **Frontend** | **Frontend** | **Backend** | **Backend** | **Backend** | **Backend** |
-| [@today-is-first](https://github.com/today-is-first) | [@hyeongjin-kim](https://github.com/hyeongjin-kim) | [@jin0410](https://github.com/jin0410) | [@SwnBae](https://github.com/SwnBae) | [@So8oro](https://github.com/So8oro) | [@SuitGGam](https://github.com/SuitGGam) |
+| [@today-is-first](https://github.com/today-is-first) | [@hyeongjin-kim](https://github.com/hyeongjin-kim) | [@jin0410](https://github.com/jin0410) | [@SwnBae](https://github.com/SwnBae) | [@So8oro](https://github.com/So8oro) | [@jaemin-ha](https://github.com/jaemin-ha) |
 
