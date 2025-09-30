@@ -108,7 +108,7 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
   <img src="\S13P21A508\assets\메인페이지.png" width="70%" alt="메인 페이지" />
 </p>
 
-![메인페이지](\S13P21A508\assets\메인페이지.png)
+![메인페이지](assets\내투자-거래내역.png)
 
 <br/>
 
