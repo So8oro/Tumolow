@@ -104,7 +104,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 사용자는 **급상승, 급하락, 거래대금, 거래량**을 기준으로 차트를 볼 수 있어요.  
 **실제 시세** 기반으로 실시간 정보를 제공해요.
 
-![메인페이지](assets/내투자-거래내역.png)
+<p align="center">
+  <img src="assets/메인페이지.png" width="70%" alt="메인페이지" />
+</p>
 
 <br/>
 
@@ -121,15 +123,11 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
   <img src="assets/상세페이지-주문하기.png" width="70%" alt="종목 상세 페이지 - 주문하기" />
 </p>
 
-![상세페이지-주문하기](assets/상세페이지-주문하기.png)
-
 해당 종목의 **주문 내역을 조회하고, 취소**할 수 있어요.
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\상세페이지-주문내역.png" width="70%" alt="종목 상세 페이지 - 주문내역" />
-</p> -->
-
-![상세페이지-주문내역](assets/상세페이지-주문내역.png)
+<p align="center">
+  <img src="assets/상세페이지-주문내역.png" width="70%" alt="종목 상세 페이지 - 주문내역" />
+</p>
 
 <br/>
 
@@ -138,11 +136,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 
 **현재 참가중인 대회와 과거 대회, 개최 예정인 대회 정보**를 제공해요.
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\대회정보.png" width="70%" alt="대회 정보 페이지" />
-</p> -->
-
-![대회 정보 페이지](assets/대회정보.png)
+<p align="center">
+  <img src="assets/대회정보.png" width="70%" alt="대회 정보 페이지" />
+</p>
 
 <br/>
 
@@ -152,11 +148,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 현재 대회 참가중인 유저의 **순위**를 볼 수 있어요.   
 순위는 **총 자산 기준으로 10분마다 업데이트**돼요.
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\현재랭킹.png" width="70%" alt="현재 랭킹 페이지" />
-</p> -->
-
-![현재 랭킹 페이지](assets/현재랭킹.png)
+<p align="center">
+  <img src="assets/현재랭킹.png" width="70%" alt="현재 랭킹 페이지" />
+</p>
 
 <br/>
 
@@ -165,19 +159,15 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 
 **총 자산, 보유 주식, 예수금**을 한 눈에 확인할 수 있어요.   
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\내투자-자산.png" width="70%" alt="내 투자 페이지 - 자산" />
-</p> -->
-
-![내투자-자산](assets/내투자-자산.png)
+<p align="center">
+  <img src="assets/내투자-자산.png" width="70%" alt="내 투자 페이지 - 자산" />
+</p>
 
 **거래 내역**을 통해 매수, 매도 내역을 확인할 수 있어요.
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\내투자-거래내역.png" width="70%" alt="내 투자 페이지 - 거래내역" />
-</p> -->
-
-![내투자-거래내역](assets/내투자-거래내역.png)
+<p align="center">
+  <img src="assets/내투자-거래내역.png" width="70%" alt="내 투자 페이지 - 거래내역" />
+</p>
 
 <br/>
 
@@ -187,11 +177,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 어디서나 **내 투자, 관심종목, 최근 본 종목, 실시간 차트**를 볼 수 있어요.   
 **챗봇**과 대화를 통해 서비스 이용방법을 안내받을 수 있어요.
 
-<!-- <p align="center">
-  <img src="\S13P21A508\assets\사이드바.png" width="70%" alt="사이드바" />
-</p> -->
-
-![사이드바](assets/사이드바.png)
+<p align="center">
+  <img src="assets/사이드바.png" width="70%" alt="사이드바" />
+</p>
 
 <br/>
 
@@ -200,11 +188,9 @@ TimescaleDB는 PostgreSQL 기반이라 기존 스키마와 ORM을 그대로 유�
 
 **카카오 OAuth2 연동**으로 복잡한 회원가입 절차 없이 원클릭으로 빠른 로그인이 가능합니다.<br/>
 JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을 통해 안정적인 세션 관리를 제공해요.
-<!-- <p align="center">
+<p align="center">
   <img src="" width="70%" alt="카카오 소셜 로그인" />
-</p> -->
-
-![카카오로그인](assets/카카오로그인.png)
+</p>
 
 <br/>
 
