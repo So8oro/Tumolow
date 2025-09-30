@@ -205,7 +205,7 @@ JWT 토큰 기반 인증으로 보안성을 보장하며, 리프레시 토큰을
 
 ## ✅ 서비스 구조도
 
-<img src="https://lab.ssafy.com/s13-fintech-finance-sub1/S13P21A508/-/blob/README/architecture.png" width="700" alt="Kkori 서비스 아키텍처" />
+<img src="architecture.png" width="700" alt="Kkori 서비스 아키텍처" />
 
 <br/>
 <br/>
